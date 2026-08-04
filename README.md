@@ -4,7 +4,7 @@ The source for Ahmad Hassan's static-first personal website, engineering portfol
 publication.
 
 This repository currently contains the minimal Astro 7 foundation. Content collections, the design
-system, publishing features, discovery, and browser-quality gates will be introduced in later,
+system, publishing features, discovery, and browser-quality gates are being introduced in small,
 independently reviewable phases.
 
 ## Prerequisites
@@ -35,6 +35,7 @@ pnpm install --frozen-lockfile
 ## Architecture constraints
 
 - Astro 7 with strict TypeScript and pnpm
+- Tailwind CSS v4 through its Vite plugin and semantic CSS design tokens
 - Static output with no backend, database, authentication, or CMS
 - No deployment adapter until server-side behavior is genuinely required
-- The `master` branch and existing Git history remain unchanged
+- Development currently uses the master branch.

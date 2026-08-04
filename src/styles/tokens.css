@@ -1,0 +1,31 @@
+:root {
+  color-scheme: light;
+
+  --sys-canvas: #fafaf7;
+  --sys-surface: #ffffff;
+  --sys-text: #17191c;
+  --sys-text-muted: #5b6269;
+  --sys-border: #d8dbd7;
+  --sys-border-strong: #7c858b;
+  --sys-accent: #005f73;
+  --sys-focus: #b84912;
+  --sys-code-surface: #f1f2ed;
+  --sys-selection: #c7e6ec;
+
+  --sys-font-interface: 'Source Sans 3', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --sys-font-prose: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sys-font-code: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+
+  --width-reading: 68ch;
+  --width-content: 52rem;
+  --width-shell: 72rem;
+  --width-wide: 88rem;
+
+  --sys-radius-hairline: 2px;
+  --sys-radius-control: 6px;
+  --sys-radius-media: 12px;
+
+  --motion-fast: 120ms;
+  --motion-standard: 180ms;
+  --motion-slow: 240ms;
+}
