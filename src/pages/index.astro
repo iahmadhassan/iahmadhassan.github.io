@@ -1,0 +1,27 @@
+---
+const title = 'Ahmad Hassan';
+const description = 'The personal technical publication and engineering portfolio of Ahmad Hassan.';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header>
+      <p>{title}</p>
+    </header>
+    <main>
+      <h1>I build intelligent systems and write about how they work, fail, and improve.</h1>
+      <p>This site is being built as a technical publication, portfolio, and research archive.</p>
+    </main>
+    <footer>
+      <small>&copy; {new Date().getUTCFullYear()} Ahmad Hassan</small>
+    </footer>
+  </body>
+</html>

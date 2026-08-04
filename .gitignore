@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Astro and build output
+.astro/
+dist/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Test and tooling output reserved for later phases
+coverage/
+playwright-report/
+test-results/
+
+# Editor and operating-system files
+.DS_Store
+*.swp
