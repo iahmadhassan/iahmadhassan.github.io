@@ -37,6 +37,8 @@ pnpm install --frozen-lockfile
 - Astro 7 with strict TypeScript and pnpm
 - Tailwind CSS v4 through its Vite plugin and semantic CSS design tokens
 - Static Astro header and footer driven by centralized site identity configuration
+- System, light, and dark theme preferences with an accessible native control
+- Print-style foundation with no client-framework hydration
 - System typography fallbacks with no third-party font requests
 - Static output with no backend, database, authentication, or CMS
 - No deployment adapter until server-side behavior is genuinely required

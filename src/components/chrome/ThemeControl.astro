@@ -1,0 +1,53 @@
+<div data-theme-control class="shrink-0">
+  <label for="theme-control" class="sr-only">Theme preference</label>
+  <select
+    id="theme-control"
+    data-theme-select
+    class="min-h-11 max-w-full rounded-control border border-border bg-surface px-3 text-sm font-semibold text-content"
+  >
+    <option value="system">System</option>
+    <option value="light">Light</option>
+    <option value="dark">Dark</option>
+  </select>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const select = document.querySelector('[data-theme-select]');
+
+    if (!(select instanceof HTMLSelectElement) || select.dataset.themeControlReady === 'true') {
+      return;
+    }
+
+    const getPreference = () => {
+      try {
+        const value = localStorage.getItem('theme');
+        return value === 'light' || value === 'dark' ? value : 'system';
+      } catch {
+        return root.dataset.theme === 'light' || root.dataset.theme === 'dark'
+          ? root.dataset.theme
+          : 'system';
+      }
+    };
+
+    const setPreference = (value) => {
+      if (value === 'light' || value === 'dark') {
+        root.dataset.theme = value;
+        try {
+          localStorage.setItem('theme', value);
+        } catch {}
+        return;
+      }
+
+      root.removeAttribute('data-theme');
+      try {
+        localStorage.removeItem('theme');
+      } catch {}
+    };
+
+    select.value = getPreference();
+    select.dataset.themeControlReady = 'true';
+    select.addEventListener('change', () => setPreference(select.value));
+  })();
+</script>

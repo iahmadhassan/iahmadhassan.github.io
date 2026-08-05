@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
+@import './print.css';
 
 @theme inline {
   --color-canvas: var(--sys-canvas);
@@ -66,6 +67,10 @@
   :focus-visible {
     outline: 2px solid var(--sys-focus);
     outline-offset: 3px;
+  }
+
+  [data-js='false'] [data-theme-control] {
+    display: none;
   }
 }
 
