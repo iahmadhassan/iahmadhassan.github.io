@@ -3,9 +3,9 @@
 The source for Ahmad Hassan's static-first personal website, engineering portfolio, and technical
 publication.
 
-This repository currently contains the minimal Astro 7 foundation. Content collections, the design
-system, publishing features, discovery, and browser-quality gates are being introduced in small,
-independently reviewable phases.
+This repository currently contains the Astro 7 foundation, semantic design tokens, and a static
+application shell. Content collections, publishing features, discovery, and browser-quality gates
+are being introduced in small, independently reviewable phases.
 
 ## Prerequisites
 
@@ -36,6 +36,16 @@ pnpm install --frozen-lockfile
 
 - Astro 7 with strict TypeScript and pnpm
 - Tailwind CSS v4 through its Vite plugin and semantic CSS design tokens
+- Static Astro header and footer driven by centralized site identity configuration
+- System typography fallbacks with no third-party font requests
 - Static output with no backend, database, authentication, or CMS
 - No deployment adapter until server-side behavior is genuinely required
 - Development currently uses the master branch.
+
+## Deferred typography work
+
+Local Source Sans 3 and Source Serif 4 assets are deferred to the bounded Phase 1 Slice 1B-B. That
+slice will add only authoritative Latin variable font files, their license and provenance records,
+measured fallback metrics, and validated preload behavior once the approved transfer budgets can be
+met safely. Until then, the application intentionally uses the system fallback stacks defined by
+the semantic font tokens.

@@ -1,0 +1,21 @@
+---
+import { siteConfig } from '../../config/site';
+
+const currentYear = new Date().getUTCFullYear();
+---
+
+<footer class="border-t border-border">
+  <div
+    class="mx-auto flex w-full max-w-shell flex-col gap-3 px-5 py-8 text-sm leading-6 text-muted sm:px-8"
+  >
+    <div class="max-w-content">
+      <p class="font-semibold text-content">{siteConfig.name}</p>
+      <p class="mt-1">{siteConfig.description}</p>
+    </div>
+    <p>
+      <span>{siteConfig.location}</span>
+      <span aria-hidden="true"> · </span>
+      <span>&copy; {currentYear}</span>
+    </p>
+  </div>
+</footer>

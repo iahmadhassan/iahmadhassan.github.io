@@ -1,23 +1,28 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/site';
 
-const title = 'Ahmad Hassan';
-const description = 'The personal technical publication and engineering portfolio of Ahmad Hassan.';
+const title = siteConfig.name;
+const description = siteConfig.description;
 ---
 
 <BaseLayout title={title} description={description}>
   <section
-    class="mx-auto flex min-h-[calc(100svh-8rem)] max-w-content flex-col justify-center py-16 sm:py-24"
+    class="mx-auto flex min-h-[min(40rem,calc(100svh-9rem))] w-full max-w-shell flex-col justify-center px-5 py-16 sm:px-8 sm:py-24"
   >
-    <p class="mb-4 text-sm font-semibold tracking-[0.08em] text-muted uppercase">Ahmad Hassan</p>
+    <p class="mb-4 text-sm font-semibold tracking-[0.08em] text-muted uppercase">
+      {siteConfig.name}
+    </p>
     <h1
       class="max-w-reading font-prose text-[clamp(2.25rem,7vw,3.5rem)] leading-[1.08] font-semibold tracking-[-0.025em] text-balance text-content"
     >
-      I build intelligent systems and write about how they work, fail, and improve.
+      {siteConfig.brandStatement}
     </h1>
     <p class="mt-6 max-w-reading text-[clamp(1.0625rem,2.4vw,1.125rem)] leading-7 text-muted">
-      This site is being developed as a technical publication, engineering portfolio, and research
-      archive.
+      {siteConfig.description}
+    </p>
+    <p class="mt-8 max-w-reading border-l-2 border-border-strong pl-4 text-sm leading-6 text-muted">
+      This publication is being built in small, carefully reviewed stages.
     </p>
   </section>
 </BaseLayout>

@@ -1,6 +1,9 @@
 ---
 import '../styles/global.css';
 
+import SiteFooter from '../components/chrome/SiteFooter.astro';
+import SiteHeader from '../components/chrome/SiteHeader.astro';
+
 interface Props {
   title: string;
   description: string;
@@ -25,8 +28,12 @@ const { title, description } = Astro.props;
     >
       Skip to content
     </a>
-    <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-shell px-5 sm:px-8">
-      <slot />
-    </main>
+    <div class="flex min-h-svh flex-col">
+      <SiteHeader />
+      <main id="main-content" tabindex="-1" class="w-full flex-1">
+        <slot />
+      </main>
+      <SiteFooter />
+    </div>
   </body>
 </html>
