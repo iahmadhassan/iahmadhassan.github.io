@@ -1,0 +1,40 @@
+---
+import { render } from 'astro:content';
+
+import { getBuildPublicationInstant } from '../../../../../../src/lib/content/build-time';
+import { getPublicWork } from '../../../../../../src/lib/content/queries';
+import { createEntryStaticPaths } from '../../../../../../src/lib/content/static-paths';
+
+type PublicWorkEntry = Awaited<ReturnType<typeof getPublicWork>>[number];
+
+interface Props {
+  entry: PublicWorkEntry;
+}
+
+export async function getStaticPaths() {
+  const buildInstant = getBuildPublicationInstant();
+  const entries = await getPublicWork(buildInstant);
+
+  return createEntryStaticPaths(entries);
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{entry.data.title}</title>
+  </head>
+  <body>
+    <main>
+      <article>
+        <h1>{entry.data.title}</h1>
+        <Content />
+      </article>
+    </main>
+  </body>
+</html>

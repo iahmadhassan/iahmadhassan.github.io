@@ -1,0 +1,87 @@
+---
+import { render } from 'astro:content';
+
+import StatusText from '../../components/content/StatusText.astro';
+import { siteConfig } from '../../config/site';
+import ContentLayout from '../../layouts/ContentLayout.astro';
+import { getBuildPublicationInstant } from '../../lib/content/build-time';
+import { formatCalendarRange, formatPublicationDate } from '../../lib/content/dates';
+import { getPublicResearch } from '../../lib/content/queries';
+import { createEntryStaticPaths } from '../../lib/content/static-paths';
+
+type PublicResearchEntry = Awaited<ReturnType<typeof getPublicResearch>>[number];
+
+interface Props {
+  entry: PublicResearchEntry;
+}
+
+export async function getStaticPaths() {
+  const buildInstant = getBuildPublicationInstant();
+  const entries = await getPublicResearch(buildInstant);
+
+  return createEntryStaticPaths(entries);
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const title = `${data.title} — ${siteConfig.name}`;
+---
+
+<ContentLayout title={title} description={data.description}>
+  <Fragment slot="header">
+    <a href="/research" class="text-sm font-semibold">Research</a>
+    <h1
+      class="mt-4 font-prose text-[clamp(2rem,6vw,3rem)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance text-content"
+    >
+      {data.title}
+    </h1>
+    <p class="mt-5 text-[clamp(1.0625rem,2.4vw,1.125rem)] leading-7 text-muted">
+      {data.description}
+    </p>
+    <p class="mt-6 border-l-2 border-border-strong pl-4 leading-7 text-muted">
+      <span class="font-semibold text-content">Research question:</span>{' '}
+      {data.researchQuestion}
+    </p>
+
+    <div class="mt-8 border-y border-border py-6">
+      <StatusText status={data.status} />
+      <dl class="mt-4 grid min-w-0 gap-5 text-sm leading-6 text-muted md:grid-cols-2">
+        <div class="min-w-0">
+          <dt class="font-semibold text-content">Research chronology</dt>
+          <dd>{formatCalendarRange(data.startedOn, data.completedOn)}</dd>
+        </div>
+        <div class="min-w-0">
+          <dt class="font-semibold text-content">Published</dt>
+          <dd>
+            <time datetime={data.publishedAt.toISOString()}>
+              {formatPublicationDate(data.publishedAt)}
+            </time>
+          </dd>
+        </div>
+        {
+          data.updatedAt && (
+            <div class="min-w-0">
+              <dt class="font-semibold text-content">Updated</dt>
+              <dd>
+                <time datetime={data.updatedAt.toISOString()}>
+                  {formatPublicationDate(data.updatedAt)}
+                </time>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+
+      {
+        data.paperUrl && (
+          <p class="mt-5 text-sm leading-6">
+            <a href={data.paperUrl}>Read the paper</a>
+          </p>
+        )
+      }
+    </div>
+  </Fragment>
+
+  <Content />
+</ContentLayout>

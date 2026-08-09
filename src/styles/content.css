@@ -1,0 +1,59 @@
+.content-flow {
+  overflow-wrap: anywhere;
+}
+
+.content-flow > * + * {
+  margin-block-start: 1rem;
+}
+
+.content-flow :where(h2, h3, h4, h5, h6) {
+  margin-block-start: 2rem;
+  color: var(--sys-text);
+  font-family: var(--sys-font-prose);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.content-flow h2 {
+  font-size: 1.5rem;
+}
+
+.content-flow h3 {
+  font-size: 1.25rem;
+}
+
+.content-flow :where(ul, ol) {
+  padding-inline-start: 1.5rem;
+}
+
+.content-flow ul {
+  list-style: disc;
+}
+
+.content-flow ol {
+  list-style: decimal;
+}
+
+.content-flow li + li {
+  margin-block-start: 0.5rem;
+}
+
+.content-flow blockquote {
+  border-inline-start: 2px solid var(--sys-border-strong);
+  padding-inline-start: 1rem;
+  color: var(--sys-text-muted);
+}
+
+.content-flow :where(img, video, svg) {
+  max-width: 100%;
+  height: auto;
+}
+
+.content-flow pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.content-flow :where(code, pre) {
+  font-family: var(--sys-font-code);
+}

@@ -1,0 +1,92 @@
+---
+import { render } from 'astro:content';
+
+import TagList from '../../components/content/TagList.astro';
+import { siteConfig } from '../../config/site';
+import ContentLayout from '../../layouts/ContentLayout.astro';
+import { getBuildPublicationInstant } from '../../lib/content/build-time';
+import { formatPublicationDate } from '../../lib/content/dates';
+import { getPublicWriting } from '../../lib/content/queries';
+import { createEntryStaticPaths } from '../../lib/content/static-paths';
+
+type PublicWritingEntry = Awaited<ReturnType<typeof getPublicWriting>>[number];
+
+interface Props {
+  entry: PublicWritingEntry;
+}
+
+export async function getStaticPaths() {
+  const buildInstant = getBuildPublicationInstant();
+  const entries = await getPublicWriting(buildInstant);
+
+  return createEntryStaticPaths(entries);
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const title = `${data.title} — ${siteConfig.name}`;
+const layoutProps = {
+  title,
+  description: data.description,
+  ...(data.canonicalUrl === undefined ? {} : { canonicalUrl: data.canonicalUrl }),
+};
+---
+
+<ContentLayout {...layoutProps}>
+  <Fragment slot="header">
+    <a href="/writing" class="text-sm font-semibold">Writing</a>
+    <h1
+      class="mt-4 font-prose text-[clamp(2rem,6vw,3rem)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance text-content"
+    >
+      {data.title}
+    </h1>
+    <p class="mt-5 text-[clamp(1.0625rem,2.4vw,1.125rem)] leading-7 text-muted">
+      {data.description}
+    </p>
+
+    <dl
+      class="mt-8 grid min-w-0 gap-5 border-y border-border py-6 text-sm leading-6 text-muted md:grid-cols-2"
+    >
+      <div class="min-w-0">
+        <dt class="font-semibold text-content">Published</dt>
+        <dd>
+          <time datetime={data.publishedAt.toISOString()}>
+            {formatPublicationDate(data.publishedAt)}
+          </time>
+        </dd>
+      </div>
+      {
+        data.updatedAt && (
+          <div class="min-w-0">
+            <dt class="font-semibold text-content">Updated</dt>
+            <dd>
+              <time datetime={data.updatedAt.toISOString()}>
+                {formatPublicationDate(data.updatedAt)}
+              </time>
+            </dd>
+          </div>
+        )
+      }
+    </dl>
+
+    {
+      data.tags.length > 0 && (
+        <div class="mt-6">
+          <p class="mb-1 text-sm font-semibold text-content">Tags</p>
+          <TagList tags={data.tags} />
+        </div>
+      )
+    }
+
+    {
+      data.canonicalUrl && (
+        <p class="mt-6 text-sm leading-6">
+          <a href={data.canonicalUrl}>Canonical source</a>
+        </p>
+      )
+    }
+  </Fragment>
+
+  <Content />
+</ContentLayout>

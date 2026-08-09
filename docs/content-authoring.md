@@ -131,7 +131,11 @@ Research currently does not support `venue`, `codeUrl`, `doi`, `authors`, `datas
 ## MDX Policy
 
 The current policy permits ordinary static MDX prose, Markdown headings, lists, links, and normal
-static authoring. Although `@astrojs/mdx` supports broader behavior, Phase 2 does not establish
+static authoring. The route template owns the page's only `<h1>`, so an authored MDX body must not
+introduce another level-one heading. Begin body sections at `##` and descend semantically from
+there.
+
+Although `@astrojs/mdx` supports broader behavior, the current publishing pipeline does not establish
 custom MDX components, React components, hydration directives, arbitrary browser scripts, math,
 citations, Mermaid, advanced code presentation, or custom remark, rehype, or recma processors.
 

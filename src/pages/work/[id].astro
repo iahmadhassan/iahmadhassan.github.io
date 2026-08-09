@@ -1,0 +1,93 @@
+---
+import { render } from 'astro:content';
+
+import StatusText from '../../components/content/StatusText.astro';
+import { siteConfig } from '../../config/site';
+import ContentLayout from '../../layouts/ContentLayout.astro';
+import { getBuildPublicationInstant } from '../../lib/content/build-time';
+import { formatCalendarRange, formatPublicationDate } from '../../lib/content/dates';
+import { getPublicWork } from '../../lib/content/queries';
+import { createEntryStaticPaths } from '../../lib/content/static-paths';
+
+type PublicWorkEntry = Awaited<ReturnType<typeof getPublicWork>>[number];
+
+interface Props {
+  entry: PublicWorkEntry;
+}
+
+export async function getStaticPaths() {
+  const buildInstant = getBuildPublicationInstant();
+  const entries = await getPublicWork(buildInstant);
+
+  return createEntryStaticPaths(entries);
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const title = `${data.title} — ${siteConfig.name}`;
+---
+
+<ContentLayout title={title} description={data.description} width="content">
+  <Fragment slot="header">
+    <a href="/work" class="text-sm font-semibold">Work</a>
+    <h1
+      class="mt-4 font-prose text-[clamp(2rem,6vw,3rem)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance text-content"
+    >
+      {data.title}
+    </h1>
+    <p class="mt-5 max-w-reading text-[clamp(1.0625rem,2.4vw,1.125rem)] leading-7 text-muted">
+      {data.description}
+    </p>
+
+    <div class="mt-8 border-y border-border py-6">
+      <StatusText status={data.status} />
+      <dl class="mt-4 grid min-w-0 gap-5 text-sm leading-6 text-muted md:grid-cols-2">
+        <div class="min-w-0">
+          <dt class="font-semibold text-content">Role</dt>
+          <dd>{data.role}</dd>
+        </div>
+        <div class="min-w-0">
+          <dt class="font-semibold text-content">Project chronology</dt>
+          <dd>{formatCalendarRange(data.startedOn, data.completedOn)}</dd>
+        </div>
+        {
+          data.technologies.length > 0 && (
+            <div class="min-w-0 md:col-span-2">
+              <dt class="font-semibold text-content">Technologies</dt>
+              <dd>
+                <ul class="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                  {data.technologies.map((technology) => (
+                    <li>{technology}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )
+        }
+        <div class="min-w-0">
+          <dt class="font-semibold text-content">Published</dt>
+          <dd>
+            <time datetime={data.publishedAt.toISOString()}>
+              {formatPublicationDate(data.publishedAt)}
+            </time>
+          </dd>
+        </div>
+        {
+          data.updatedAt && (
+            <div class="min-w-0">
+              <dt class="font-semibold text-content">Updated</dt>
+              <dd>
+                <time datetime={data.updatedAt.toISOString()}>
+                  {formatPublicationDate(data.updatedAt)}
+                </time>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+    </div>
+  </Fragment>
+
+  <Content />
+</ContentLayout>

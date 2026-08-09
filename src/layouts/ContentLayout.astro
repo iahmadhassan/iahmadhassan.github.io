@@ -1,0 +1,33 @@
+---
+import '../styles/content.css';
+
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalUrl?: string;
+  noindex?: boolean;
+  width?: 'reading' | 'content';
+}
+
+const { title, description, canonicalUrl, noindex = false, width = 'reading' } = Astro.props;
+const widthClass = width === 'content' ? 'max-w-content' : 'max-w-reading';
+const baseLayoutProps = {
+  title,
+  description,
+  noindex,
+  ...(canonicalUrl === undefined ? {} : { canonicalUrl }),
+};
+---
+
+<BaseLayout {...baseLayoutProps}>
+  <article class:list={['mx-auto w-full min-w-0 px-5 py-16 sm:px-8 sm:py-24', widthClass]}>
+    <header>
+      <slot name="header" />
+    </header>
+    <div class="content-flow mt-12 min-w-0">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>
