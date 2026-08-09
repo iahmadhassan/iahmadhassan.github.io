@@ -1,0 +1,18 @@
+---
+import EmptyState from '../components/content/EmptyState.astro';
+import PageHeader from '../components/content/PageHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Research — Ahmad Hassan';
+const description =
+  'Research questions, experiments, and technical reports, labeled by their current status.';
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="mx-auto w-full max-w-shell px-5 py-16 sm:px-8 sm:py-24">
+    <PageHeader title="Research" description={description} />
+    <div class="mt-10 border-y border-border py-8">
+      <EmptyState message="No public research is available yet." />
+    </div>
+  </div>
+</BaseLayout>

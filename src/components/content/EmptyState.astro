@@ -1,0 +1,9 @@
+---
+interface Props {
+  message: string;
+}
+
+const { message } = Astro.props;
+---
+
+<p class="border-l-2 border-border-strong pl-4 text-sm leading-6 text-muted">{message}</p>

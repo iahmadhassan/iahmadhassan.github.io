@@ -1,0 +1,30 @@
+---
+import PageHeader from '../components/content/PageHeader.astro';
+import { primaryNavigation } from '../config/navigation';
+import { siteConfig } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'About — Ahmad Hassan';
+const description = siteConfig.description;
+const aboutLinks = primaryNavigation.filter(({ href }) => href !== '/about');
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="mx-auto w-full max-w-shell px-5 py-16 sm:px-8 sm:py-24">
+    <PageHeader title="About" />
+    <div class="mt-8 max-w-reading space-y-5 text-[1.0625rem] leading-7 text-muted">
+      <p>{siteConfig.description}</p>
+      <p class="font-prose text-xl leading-8 text-content">{siteConfig.brandStatement}</p>
+      <p><span class="font-semibold text-content">Location:</span> {siteConfig.location}</p>
+    </div>
+    <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-3" aria-label="Explore the portfolio">
+      {
+        aboutLinks.map(({ label, href }) => (
+          <li>
+            <a href={href}>{label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>

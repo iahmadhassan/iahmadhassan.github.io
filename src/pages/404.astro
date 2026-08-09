@@ -1,0 +1,16 @@
+---
+import PageHeader from '../components/content/PageHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Page not found — Ahmad Hassan';
+const description = 'The page you requested does not exist or has moved.';
+---
+
+<BaseLayout title={title} description={description} noindex>
+  <div class="mx-auto w-full max-w-shell px-5 py-16 sm:px-8 sm:py-24">
+    <PageHeader title="Page not found" description={description} />
+    <p class="mt-8">
+      <a href="/">Return home</a>
+    </p>
+  </div>
+</BaseLayout>

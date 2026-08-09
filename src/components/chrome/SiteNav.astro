@@ -1,0 +1,44 @@
+---
+import { primaryNavigation } from '../../config/navigation';
+
+interface Props {
+  currentPathname: string;
+}
+
+const { currentPathname } = Astro.props;
+const currentPath = normalizePathname(currentPathname);
+
+function normalizePathname(pathname: string): string {
+  if (pathname === '/') return '/';
+
+  return pathname.replace(/\/+$/, '');
+}
+---
+
+<nav aria-label="Primary" class="min-w-0">
+  <ul class="flex flex-wrap gap-x-5 gap-y-1">
+    {
+      primaryNavigation.map(({ label, href }) => {
+        const isCurrentPage = currentPath === href;
+        const isCurrentLocation = href !== '/about' && currentPath.startsWith(`${href}/`);
+        const isCurrent = isCurrentPage || isCurrentLocation;
+        const ariaCurrent = isCurrentPage ? 'page' : isCurrentLocation ? 'location' : undefined;
+
+        return (
+          <li>
+            <a
+              href={href}
+              aria-current={ariaCurrent}
+              class:list={[
+                'inline-flex min-h-11 items-center text-sm text-content decoration-border-strong transition-colors duration-150 hover:text-accent focus:text-accent',
+                isCurrent && 'font-semibold decoration-2',
+              ]}
+            >
+              {label}
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>

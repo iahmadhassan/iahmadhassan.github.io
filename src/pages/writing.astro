@@ -1,0 +1,18 @@
+---
+import EmptyState from '../components/content/EmptyState.astro';
+import PageHeader from '../components/content/PageHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Writing — Ahmad Hassan';
+const description =
+  'Notes and articles on intelligent systems, applied research, and software engineering.';
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="mx-auto w-full max-w-shell px-5 py-16 sm:px-8 sm:py-24">
+    <PageHeader title="Writing" description={description} />
+    <div class="mt-10 border-y border-border py-8">
+      <EmptyState message="No public writing is available yet." />
+    </div>
+  </div>
+</BaseLayout>

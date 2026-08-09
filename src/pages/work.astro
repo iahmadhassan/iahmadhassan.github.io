@@ -1,0 +1,18 @@
+---
+import EmptyState from '../components/content/EmptyState.astro';
+import PageHeader from '../components/content/PageHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Work — Ahmad Hassan';
+const description =
+  'Engineering projects and technical systems, documented as concise case studies.';
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="mx-auto w-full max-w-shell px-5 py-16 sm:px-8 sm:py-24">
+    <PageHeader title="Work" description={description} />
+    <div class="mt-10 border-y border-border py-8">
+      <EmptyState message="No public work is available yet." />
+    </div>
+  </div>
+</BaseLayout>
