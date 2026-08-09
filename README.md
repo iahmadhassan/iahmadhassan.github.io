@@ -32,6 +32,11 @@ pnpm install --frozen-lockfile
 | `pnpm format`       | Format supported project files          |
 | `pnpm format:check` | Check formatting without changing files |
 
+## Content authoring
+
+See [Content Authoring](docs/content-authoring.md) for collection layouts, frontmatter contracts,
+and publication rules.
+
 ## Architecture constraints
 
 - Astro 7 with strict TypeScript and pnpm
