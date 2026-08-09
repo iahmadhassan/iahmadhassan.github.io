@@ -15,7 +15,7 @@ const { title, description, canonicalUrl, noindex = false } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" data-js="false">
+<html lang="en" data-js="false" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -35,8 +35,10 @@ const { title, description, canonicalUrl, noindex = false } = Astro.props;
 
           if (theme === 'light' || theme === 'dark') {
             root.dataset.theme = theme;
-          } else {
+          } else if (theme === 'system') {
             root.removeAttribute('data-theme');
+          } else {
+            root.dataset.theme = 'light';
             if (theme !== null) localStorage.removeItem('theme');
           }
         } catch {}
@@ -47,7 +49,7 @@ const { title, description, canonicalUrl, noindex = false } = Astro.props;
     <a
       href="#main-content"
       data-skip-link
-      class="fixed top-4 left-4 z-50 -translate-y-24 rounded-control bg-content px-4 py-3 font-semibold text-canvas transition-transform duration-150 focus:translate-y-0"
+      class="fixed top-4 left-4 z-50 -translate-y-24 rounded-control bg-content px-4 py-3 font-normal text-canvas transition-transform duration-150 focus:translate-y-0"
     >
       Skip to content
     </a>

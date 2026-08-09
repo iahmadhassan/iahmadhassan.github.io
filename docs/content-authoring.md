@@ -103,8 +103,36 @@ Phase 2 does not support these Work fields: `repositoryUrl`, `demoUrl`, `paperUr
 
 ## Writing Frontmatter
 
-Writing adds only `canonicalUrl`. It is optional and, when present, must be an absolute HTTP or
-HTTPS URL containing at most 2,048 characters. Shared `tags` serve as article topics.
+Writing adds:
+
+- `canonicalUrl`: optional; when present, it must be an absolute HTTP or HTTPS URL containing at
+  most 2,048 characters.
+- `heroImage`: optional and currently supported only by Writing. Its vendor-neutral public URL,
+  descriptive alt text, and intrinsic pixel dimensions are authored together:
+
+```yaml
+heroImage:
+  src: 'https://cdn.example.com/public/editorial-image.jpg'
+  alt: 'Descriptive text explaining the editorial image'
+  width: 1600
+  height: 1000
+```
+
+The image URL must use public HTTP or HTTPS. `alt` is required, trimmed, single-line, and 3–300
+characters. `width` and `height` are required positive integers representing the source file's
+actual intrinsic pixels. The model contains no provider-specific field, `aspectRatio`, caption, or
+credit. Writing feeds may crop the image for presentation, while the Writing detail page preserves
+the authored source ratio.
+
+Current media-authoring workflow:
+
+1. Upload the image through an external media service.
+2. Copy its public CDN URL.
+3. Record the file's actual intrinsic width and height.
+4. Author the `heroImage` frontmatter.
+5. Build the static site and review both feed and detail output.
+
+Shared `tags` serve as article topics.
 
 Writing currently does not support `topics`, `series`, `readingTime`, `wordCount`, `featured`, or
 `slug`.

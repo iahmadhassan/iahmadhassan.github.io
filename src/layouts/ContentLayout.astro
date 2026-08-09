@@ -9,10 +9,19 @@ interface Props {
   canonicalUrl?: string;
   noindex?: boolean;
   width?: 'reading' | 'content';
+  variant?: 'plain' | 'publication';
 }
 
-const { title, description, canonicalUrl, noindex = false, width = 'reading' } = Astro.props;
+const {
+  title,
+  description,
+  canonicalUrl,
+  noindex = false,
+  width = 'reading',
+  variant = 'plain',
+} = Astro.props;
 const widthClass = width === 'content' ? 'max-w-content' : 'max-w-reading';
+const hasBefore = Astro.slots.has('before');
 const baseLayoutProps = {
   title,
   description,
@@ -22,17 +31,39 @@ const baseLayoutProps = {
 ---
 
 <BaseLayout {...baseLayoutProps}>
-  <article
-    class:list={[
-      'mx-auto w-full min-w-0 px-5 py-16 [overflow-wrap:anywhere] sm:px-8 sm:py-24',
-      widthClass,
-    ]}
-  >
-    <header>
-      <slot name="header" />
-    </header>
-    <div class="content-flow mt-12 min-w-0">
-      <slot />
-    </div>
-  </article>
+  {
+    variant === 'publication' ? (
+      <div class="mx-auto w-full px-3 py-16 sm:px-8 sm:py-24">
+        {hasBefore && (
+          <div class="mx-auto mb-4 w-full max-w-frame">
+            <slot name="before" />
+          </div>
+        )}
+        <article class="mx-auto w-full max-w-frame min-w-0 bg-canvas px-5 py-10 [overflow-wrap:anywhere] sm:px-10 sm:py-14 lg:px-[4.5rem] lg:py-[4.5rem]">
+          <div class="mx-auto w-full max-w-reading">
+            <header>
+              <slot name="header" />
+            </header>
+            <div class="content-flow publication-content mt-10 min-w-0">
+              <slot />
+            </div>
+          </div>
+        </article>
+      </div>
+    ) : (
+      <article
+        class:list={[
+          'mx-auto w-full min-w-0 px-5 py-16 [overflow-wrap:anywhere] sm:px-8 sm:py-24',
+          widthClass,
+        ]}
+      >
+        <header>
+          <slot name="header" />
+        </header>
+        <div class="content-flow mt-12 min-w-0">
+          <slot />
+        </div>
+      </article>
+    )
+  }
 </BaseLayout>

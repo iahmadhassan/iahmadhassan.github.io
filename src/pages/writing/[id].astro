@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 
 import TagList from '../../components/content/TagList.astro';
+import EditorialImage from '../../components/media/EditorialImage.astro';
 import { siteConfig } from '../../config/site';
 import ContentLayout from '../../layouts/ContentLayout.astro';
 import { getBuildPublicationInstant } from '../../lib/content/build-time';
@@ -31,61 +32,60 @@ const layoutProps = {
   description: data.description,
   ...(data.canonicalUrl === undefined ? {} : { canonicalUrl: data.canonicalUrl }),
 };
+const publishedDateTime = data.publishedAt.toISOString();
+const hasSecondaryMetadata =
+  data.updatedAt !== undefined || data.tags.length > 0 || data.canonicalUrl !== undefined;
 ---
 
-<ContentLayout {...layoutProps}>
+<ContentLayout {...layoutProps} variant="publication">
+  <Fragment slot="before">
+    <a href="/writing" class="text-sm font-normal">Writing</a>
+  </Fragment>
+
   <Fragment slot="header">
-    <a href="/writing" class="text-sm font-semibold">Writing</a>
+    <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm leading-[1.5] text-muted">
+      <span class="font-normal text-content">{siteConfig.name}</span>
+      <span aria-hidden="true">·</span>
+      <time datetime={publishedDateTime}>{formatPublicationDate(data.publishedAt)}</time>
+    </p>
     <h1
-      class="mt-4 font-prose text-[clamp(2rem,6vw,3rem)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance text-content"
+      class="mt-5 font-prose text-[clamp(2rem,5vw,2.75rem)] leading-[1.2] font-light tracking-[-0.01em] text-balance text-content"
     >
       {data.title}
     </h1>
-    <p class="mt-5 text-[clamp(1.0625rem,2.4vw,1.125rem)] leading-7 text-muted">
+    <p class="mt-5 text-[clamp(1rem,2vw,1.0625rem)] leading-[1.6] text-muted">
       {data.description}
     </p>
 
-    <dl
-      class="mt-8 grid min-w-0 gap-5 border-y border-border py-6 text-sm leading-6 text-muted md:grid-cols-2"
-    >
-      <div class="min-w-0">
-        <dt class="font-semibold text-content">Published</dt>
-        <dd>
-          <time datetime={data.publishedAt.toISOString()}>
-            {formatPublicationDate(data.publishedAt)}
-          </time>
-        </dd>
-      </div>
-      {
-        data.updatedAt && (
-          <div class="min-w-0">
-            <dt class="font-semibold text-content">Updated</dt>
-            <dd>
+    {
+      hasSecondaryMetadata && (
+        <div class="mt-7 space-y-4 text-sm leading-[1.5] text-muted">
+          {data.updatedAt && (
+            <p>
+              <span class="font-normal text-accent">Updated:</span>{' '}
               <time datetime={data.updatedAt.toISOString()}>
                 {formatPublicationDate(data.updatedAt)}
               </time>
-            </dd>
-          </div>
-        )
-      }
-    </dl>
+            </p>
+          )}
 
-    {
-      data.tags.length > 0 && (
-        <div class="mt-6">
-          <p class="mb-1 text-sm font-semibold text-content">Tags</p>
-          <TagList tags={data.tags} />
+          {data.tags.length > 0 && (
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <p class="font-normal text-accent">Tags</p>
+              <TagList tags={data.tags} />
+            </div>
+          )}
+
+          {data.canonicalUrl && (
+            <p class="[overflow-wrap:anywhere]">
+              <a href={data.canonicalUrl}>Canonical source</a>
+            </p>
+          )}
         </div>
       )
     }
 
-    {
-      data.canonicalUrl && (
-        <p class="mt-6 text-sm leading-6">
-          <a href={data.canonicalUrl}>Canonical source</a>
-        </p>
-      )
-    }
+    {data.heroImage && <EditorialImage image={data.heroImage} class="mt-8 h-auto w-full" />}
   </Fragment>
 
   <Content />

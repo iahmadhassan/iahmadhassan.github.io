@@ -1,0 +1,35 @@
+---
+title: 'Notes on Static Technical Publishing'
+description: 'Synthetic notes for testing multi-entry article indexes and restrained long-form technical presentation.'
+publishedAt: '2026-08-06T16:00:00+05:00'
+draft: false
+tags:
+  - astro
+  - publishing
+  - web-engineering
+heroImage:
+  src: 'https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWi115Rm0AYixO3jXrSfplZo8Dh7uBzM2qUNT0'
+  alt: 'Temporary editorial image used to test the Writing publication layout'
+  width: 547
+  height: 365
+---
+
+## Static by Default
+
+This is synthetic test writing for the secondary Writing row and detail route. It does not describe a real publication workflow or claim an external deployment.
+
+A static-first publication resolves content, metadata, and route identity during the build. That keeps the visitor-facing surface small while allowing authoring rules to remain strict.
+
+## Content Models
+
+Folder-based identifiers keep supporting assets beside an entry and separate permanent route identity from an editable title. Strict frontmatter rejects unsupported fields before they reach presentation code.
+
+## Build-Time Decisions
+
+Publication filtering, deterministic ordering, and MDX rendering occur before deployment. The generated site therefore needs no client framework merely to display an article.
+
+## Trade-offs
+
+Static generation shifts validation toward authoring and build time. That is useful for a small technical publication, although every public content change requires a new build.
+
+This temporary entry should be removed after the visual smoke test.

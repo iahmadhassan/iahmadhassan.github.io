@@ -1,0 +1,23 @@
+---
+import type { RemoteImage } from '../../lib/media';
+
+interface Props {
+  image: RemoteImage;
+  class?: string;
+  loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
+}
+
+const { image, class: className, loading = 'lazy', fetchPriority } = Astro.props;
+---
+
+<img
+  src={image.src}
+  alt={image.alt}
+  width={image.width}
+  height={image.height}
+  loading={loading}
+  decoding="async"
+  fetchpriority={fetchPriority}
+  class={className}
+/>

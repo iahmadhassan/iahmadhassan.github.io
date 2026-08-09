@@ -1,0 +1,65 @@
+---
+title: 'Designing Reliable Agentic Systems'
+description: 'Synthetic technical notes used to test article metadata, tags, typography, and MDX rendering.'
+publishedAt: '2026-08-09T09:00:00+05:00'
+updatedAt: '2026-08-09T18:00:00+05:00'
+draft: false
+tags:
+  - agentic-ai
+  - reliability
+  - systems-design
+canonicalUrl: 'https://example.com/synthetic-agent-design-notes'
+heroImage:
+  src: 'https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWi115Rm0AYixO3jXrSfplZo8Dh7uBzM2qUNT0'
+  alt: 'Temporary editorial image used to test the Writing publication layout'
+  width: 547
+  height: 365
+---
+
+## Why Reliability Matters
+
+This article is synthetic test writing. It exists only to exercise the Writing index, canonical metadata, and long-form MDX flow; it does not describe a production agent or a real evaluation result.
+
+Agentic systems combine model decisions with tools, memory, and external state. Reliability therefore depends on the boundaries around a decision as much as the decision itself. A fluent response cannot compensate for an irreversible tool call made with incomplete authority.
+
+> A useful reliability boundary makes the permitted action, observed evidence, and recovery path explicit.
+
+## State and Boundaries
+
+State should have a named owner and a representation that can be inspected. A workflow that stores every intermediate value in one mutable object makes it difficult to determine which step produced an invalid transition.
+
+Useful boundaries include:
+
+- immutable task inputs;
+- explicit tool permissions;
+- typed intermediate results; and
+- durable records for externally visible actions.
+
+An operation can return a structured result such as `ToolOutcome` rather than mixing user-facing prose with machine control data.
+
+```ts
+type ToolOutcome =
+  | { status: 'succeeded'; observation: string }
+  | { status: 'rejected'; reason: string }
+  | { status: 'retryable'; reason: string };
+```
+
+## Failure Modes
+
+Failures become harder to diagnose when planning, execution, and reporting share one implicit loop. The synthetic design separates them so a rejected action cannot be rewritten as a successful observation.
+
+1. Validate authority before selecting a tool.
+2. Validate arguments before execution.
+3. Record the exact outcome.
+4. Derive the next decision from recorded state.
+5. Surface unresolved uncertainty to the caller.
+
+## Evaluation
+
+Evaluation should cover state transitions and safety properties, not only final-answer similarity. Test cases can ask whether the system stopped after a rejected action, preserved a prior observation, or requested clarification before an irreversible operation.
+
+This synthetic article intentionally includes lists, a blockquote, inline code, and a fenced code block for presentation testing. It makes no empirical reliability claim.
+
+## Closing Notes
+
+Clear contracts reduce the number of hidden assumptions an agent must carry between steps. The temporary entry should be deleted when visual review of the article route is finished.

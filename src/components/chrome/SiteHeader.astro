@@ -4,14 +4,14 @@ import SiteNav from './SiteNav.astro';
 import ThemeControl from './ThemeControl.astro';
 ---
 
-<header class="border-b border-border">
+<header>
   <div
-    class="mx-auto grid min-h-16 w-full max-w-shell grid-cols-1 items-start gap-3 px-5 py-3 sm:px-8 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-6 md:py-2"
+    class="mx-auto grid w-full max-w-editorial grid-cols-1 items-start gap-3 px-5 py-6 sm:px-8 sm:py-8 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-8 md:py-14"
   >
     <a
       href="/"
       aria-label={`${siteConfig.name} home`}
-      class="py-3 text-base font-semibold text-content decoration-border-strong transition-colors duration-150 hover:text-accent focus:text-accent"
+      class="py-2 text-[clamp(1.75rem,3vw,2.125rem)] leading-none font-light text-content no-underline transition-colors duration-150 hover:text-accent hover:no-underline focus:text-accent"
     >
       {siteConfig.name}
     </a>

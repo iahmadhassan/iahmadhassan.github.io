@@ -15,7 +15,7 @@ function normalizePathname(pathname: string): string {
 }
 ---
 
-<nav aria-label="Primary" class="min-w-0">
+<nav aria-label="Primary" class="min-w-0 md:justify-self-center">
   <ul class="flex flex-wrap gap-x-5 gap-y-1">
     {
       primaryNavigation.map(({ label, href }) => {
@@ -30,8 +30,10 @@ function normalizePathname(pathname: string): string {
               href={href}
               aria-current={ariaCurrent}
               class:list={[
-                'inline-flex min-h-11 items-center text-sm text-content decoration-border-strong transition-colors duration-150 hover:text-accent focus:text-accent',
-                isCurrent && 'font-semibold decoration-2',
+                'inline-flex min-h-11 items-center text-base font-light transition-colors duration-150 hover:text-accent focus:text-accent',
+                isCurrent
+                  ? 'text-accent underline decoration-1 underline-offset-4'
+                  : 'text-content no-underline hover:no-underline',
               ]}
             >
               {label}

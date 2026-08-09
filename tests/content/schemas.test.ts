@@ -8,6 +8,7 @@ import {
   workSchema,
   writingSchema,
 } from '../../src/lib/content/schemas';
+import { remoteImageSchema } from '../../src/lib/media';
 
 const validCommon = {
   title: 'Synthetic entry',
@@ -32,6 +33,75 @@ const validResearch = {
   researchQuestion: 'How can synthetic research metadata remain precise?',
   startedOn: '2026-01-01',
 };
+
+const validHeroImage = {
+  src: 'https://example.com/editorial-image.jpg',
+  alt: 'A descriptive editorial image',
+  width: 1600,
+  height: 1000,
+};
+
+describe('remote image schema', () => {
+  it('accepts HTTP and HTTPS URLs and trims authored text', () => {
+    expect(
+      remoteImageSchema.parse({
+        ...validHeroImage,
+        src: '  https://example.com/editorial-image.jpg  ',
+        alt: '  A descriptive editorial image  ',
+      }),
+    ).toEqual(validHeroImage);
+    expect(
+      remoteImageSchema.safeParse({ ...validHeroImage, src: 'http://example.com/image.jpg' })
+        .success,
+    ).toBe(true);
+  });
+
+  it.each([
+    ['alt', undefined],
+    ['width', undefined],
+    ['height', undefined],
+  ])('rejects a missing %s', (field, value) => {
+    expect(remoteImageSchema.safeParse({ ...validHeroImage, [field]: value }).success).toBe(false);
+  });
+
+  it.each(['', '   ', 'ab', 'line one\nline two', 'a'.repeat(301)])(
+    'rejects invalid alt text %j',
+    (alt) => {
+      expect(remoteImageSchema.safeParse({ ...validHeroImage, alt }).success).toBe(false);
+    },
+  );
+
+  it.each([
+    ['width', 0],
+    ['height', 0],
+    ['width', -1],
+    ['height', -1],
+    ['width', 1.5],
+    ['height', 1.5],
+  ])('rejects invalid %s value %s', (field, value) => {
+    expect(remoteImageSchema.safeParse({ ...validHeroImage, [field]: value }).success).toBe(false);
+  });
+
+  it.each([
+    '/image.jpg',
+    'not a URL',
+    'ftp://example.com/image.jpg',
+    'mailto:editor@example.com',
+    'javascript:alert(1)',
+  ])('rejects the unsupported image URL %s', (src) => {
+    expect(remoteImageSchema.safeParse({ ...validHeroImage, src }).success).toBe(false);
+  });
+
+  it('rejects an image URL longer than 2,048 characters', () => {
+    const prefix = 'https://example.com/';
+    const oversizedUrl = `${prefix}${'a'.repeat(2049 - prefix.length)}`;
+
+    expect(oversizedUrl).toHaveLength(2049);
+    expect(remoteImageSchema.safeParse({ ...validHeroImage, src: oversizedUrl }).success).toBe(
+      false,
+    );
+  });
+});
 
 describe('publication timestamp schema', () => {
   it.each(['2026-08-05T09:00:00+05:00', '2026-08-05T04:00:00Z', '2026-08-05T09:00:00.250+05:00'])(
@@ -318,6 +388,16 @@ describe('work schema', () => {
 });
 
 describe('writing schema', () => {
+  it('accepts Writing with no heroImage', () => {
+    expect(writingSchema.safeParse(validCommon).success).toBe(true);
+  });
+
+  it('accepts and returns a valid Writing heroImage', () => {
+    const parsed = writingSchema.parse({ ...validCommon, heroImage: validHeroImage });
+
+    expect(parsed.heroImage).toEqual(validHeroImage);
+  });
+
   it.each(['https://example.com/article', 'http://example.com/article'])(
     'accepts the absolute canonical URL %s',
     (canonicalUrl) => {
@@ -428,4 +508,16 @@ describe('research schema', () => {
       );
     },
   );
+});
+
+describe('Writing-only media boundary', () => {
+  it('rejects heroImage on Work', () => {
+    expect(workSchema.safeParse({ ...validWork, heroImage: validHeroImage }).success).toBe(false);
+  });
+
+  it('rejects heroImage on Research', () => {
+    expect(researchSchema.safeParse({ ...validResearch, heroImage: validHeroImage }).success).toBe(
+      false,
+    );
+  });
 });

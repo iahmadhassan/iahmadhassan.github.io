@@ -1,28 +1,30 @@
 :root {
   color-scheme: light;
 
-  --sys-canvas: #fafaf7;
+  --sys-canvas: #ffffff;
   --sys-surface: #ffffff;
-  --sys-text: #17191c;
+  --sys-text: #000000;
   --sys-text-muted: #5b6269;
   --sys-border: #d8dbd7;
   --sys-border-strong: #7c858b;
-  --sys-accent: #005f73;
+  --sys-accent: #075fcf;
   --sys-focus: #b84912;
   --sys-code-surface: #f1f2ed;
   --sys-selection: #c7e6ec;
 
   --sys-print-canvas: #ffffff;
-  --sys-print-text: #17191c;
+  --sys-print-text: #000000;
   --sys-print-muted: #5b6269;
   --sys-print-border: #d8dbd7;
 
-  --sys-font-interface: 'Source Sans 3', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --sys-font-prose: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sys-font-interface: 'lato-light', 'lato-light-fallback', Lato, sans-serif;
+  --sys-font-prose: 'lato-light', 'lato-light-fallback', Lato, sans-serif;
   --sys-font-code: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
 
-  --width-reading: 68ch;
+  --width-reading: 38rem;
+  --width-frame: 47.5rem;
   --width-content: 52rem;
+  --width-editorial: 64rem;
   --width-shell: 72rem;
   --width-wide: 88rem;
 
@@ -55,13 +57,13 @@
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --sys-canvas: #fafaf7;
+  --sys-canvas: #ffffff;
   --sys-surface: #ffffff;
-  --sys-text: #17191c;
+  --sys-text: #000000;
   --sys-text-muted: #5b6269;
   --sys-border: #d8dbd7;
   --sys-border-strong: #7c858b;
-  --sys-accent: #005f73;
+  --sys-accent: #075fcf;
   --sys-focus: #b84912;
   --sys-code-surface: #f1f2ed;
   --sys-selection: #c7e6ec;

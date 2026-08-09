@@ -11,17 +11,17 @@ const { title, description, eyebrow } = Astro.props;
 <div class="max-w-content">
   {
     eyebrow && (
-      <p class="mb-3 text-sm font-semibold tracking-[0.08em] text-muted uppercase">{eyebrow}</p>
+      <p class="mb-3 text-sm font-normal tracking-[0.06em] text-accent uppercase">{eyebrow}</p>
     )
   }
   <h1
-    class="font-prose text-[clamp(2rem,6vw,3rem)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance text-content"
+    class="font-prose text-[clamp(2rem,5vw,2.5rem)] leading-[1.2] font-light tracking-[-0.01em] text-balance text-content"
   >
     {title}
   </h1>
   {
     description && (
-      <p class="mt-5 max-w-reading text-[clamp(1.0625rem,2.4vw,1.125rem)] leading-7 text-muted">
+      <p class="mt-4 max-w-reading text-[clamp(1rem,2vw,1.0625rem)] leading-[1.6] text-muted">
         {description}
       </p>
     )

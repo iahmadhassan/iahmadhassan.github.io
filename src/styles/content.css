@@ -8,9 +8,9 @@
 
 .content-flow :where(h2, h3, h4, h5, h6) {
   margin-block-start: 2rem;
-  color: var(--sys-text);
+  color: var(--sys-accent);
   font-family: var(--sys-font-prose);
-  font-weight: 600;
+  font-weight: 300;
   line-height: 1.25;
 }
 
@@ -39,9 +39,9 @@
 }
 
 .content-flow blockquote {
-  border-inline-start: 2px solid var(--sys-border-strong);
-  padding-inline-start: 1rem;
+  padding-inline: 1rem;
   color: var(--sys-text-muted);
+  font-style: italic;
 }
 
 .content-flow :where(img, video, svg) {
@@ -56,4 +56,22 @@
 
 .content-flow :where(code, pre) {
   font-family: var(--sys-font-code);
+}
+
+.content-flow.publication-content {
+  font-family: var(--sys-font-prose);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.content-flow.publication-content > * + * {
+  margin-block-start: 1.25rem;
+}
+
+.content-flow.publication-content :where(h2, h3, h4, h5, h6) {
+  margin-block-start: 2.75rem;
+}
+
+.content-flow.publication-content > :first-child {
+  margin-block-start: 0;
 }

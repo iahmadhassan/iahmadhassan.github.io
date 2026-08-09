@@ -1,5 +1,7 @@
 import { z } from 'astro/zod';
 
+import { remoteImageSchema } from '../media';
+
 const SINGLE_LINE_PATTERN = /^[^\r\n]*$/;
 const TAG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const CALENDAR_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -126,6 +128,7 @@ const workShape = {
 const writingShape = {
   ...commonMetadataShape,
   canonicalUrl: absoluteHttpUrlSchema.optional(),
+  heroImage: remoteImageSchema.optional(),
 };
 
 const researchShape = {

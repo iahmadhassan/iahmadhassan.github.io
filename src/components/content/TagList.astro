@@ -8,7 +8,10 @@ const { tags } = Astro.props;
 
 {
   tags.length > 0 && (
-    <ul aria-label="Tags" class="flex flex-wrap gap-x-3 gap-y-1 text-sm leading-6 text-muted">
+    <ul
+      aria-label="Tags"
+      class="flex flex-wrap gap-x-3 gap-y-1 text-base leading-[1.5] text-accent"
+    >
       {tags.map((tag) => (
         <li>{tag}</li>
       ))}

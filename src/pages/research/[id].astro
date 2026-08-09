@@ -30,29 +30,29 @@ const title = `${data.title} — ${siteConfig.name}`;
 
 <ContentLayout title={title} description={data.description}>
   <Fragment slot="header">
-    <a href="/research" class="text-sm font-semibold">Research</a>
+    <a href="/research" class="text-sm font-normal">Research</a>
     <h1
-      class="mt-4 font-prose text-[clamp(2rem,6vw,3rem)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance text-content"
+      class="mt-4 font-prose text-[clamp(2rem,5vw,2.75rem)] leading-[1.2] font-light tracking-[-0.01em] text-balance text-content"
     >
       {data.title}
     </h1>
-    <p class="mt-5 text-[clamp(1.0625rem,2.4vw,1.125rem)] leading-7 text-muted">
+    <p class="mt-5 text-[clamp(1rem,2vw,1.0625rem)] leading-[1.6] text-muted">
       {data.description}
     </p>
-    <p class="mt-6 border-l-2 border-border-strong pl-4 leading-7 text-muted">
-      <span class="font-semibold text-content">Research question:</span>{' '}
+    <p class="mt-6 leading-[1.6] text-muted">
+      <span class="font-normal text-accent">Research question:</span>{' '}
       {data.researchQuestion}
     </p>
 
-    <div class="mt-8 border-y border-border py-6">
+    <div class="mt-8 py-2">
       <StatusText status={data.status} />
-      <dl class="mt-4 grid min-w-0 gap-5 text-sm leading-6 text-muted md:grid-cols-2">
+      <dl class="mt-4 grid min-w-0 gap-5 text-sm leading-[1.5] text-muted md:grid-cols-2">
         <div class="min-w-0">
-          <dt class="font-semibold text-content">Research chronology</dt>
+          <dt class="font-normal text-accent">Research chronology</dt>
           <dd>{formatCalendarRange(data.startedOn, data.completedOn)}</dd>
         </div>
         <div class="min-w-0">
-          <dt class="font-semibold text-content">Published</dt>
+          <dt class="font-normal text-accent">Published</dt>
           <dd>
             <time datetime={data.publishedAt.toISOString()}>
               {formatPublicationDate(data.publishedAt)}
@@ -62,7 +62,7 @@ const title = `${data.title} — ${siteConfig.name}`;
         {
           data.updatedAt && (
             <div class="min-w-0">
-              <dt class="font-semibold text-content">Updated</dt>
+              <dt class="font-normal text-accent">Updated</dt>
               <dd>
                 <time datetime={data.updatedAt.toISOString()}>
                   {formatPublicationDate(data.updatedAt)}
@@ -75,7 +75,7 @@ const title = `${data.title} — ${siteConfig.name}`;
 
       {
         data.paperUrl && (
-          <p class="mt-5 text-sm leading-6">
+          <p class="mt-5 text-sm leading-[1.5]">
             <a href={data.paperUrl}>Read the paper</a>
           </p>
         )
