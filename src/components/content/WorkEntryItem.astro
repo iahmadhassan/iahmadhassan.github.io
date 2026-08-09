@@ -15,7 +15,7 @@ const { data } = entry;
 const Heading = mode === 'compact' ? 'h3' : 'h2';
 ---
 
-<article class="min-w-0 py-6 sm:py-8">
+<article class="min-w-0 py-6 [overflow-wrap:anywhere] sm:py-8">
   <Heading class="font-prose text-xl leading-7 font-semibold text-content sm:text-2xl sm:leading-8">
     <a href={`/work/${entry.id}`} class="break-words">{data.title}</a>
   </Heading>

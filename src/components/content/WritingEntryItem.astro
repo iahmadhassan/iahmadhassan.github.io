@@ -17,7 +17,7 @@ const publicationDate = formatPublicationDate(data.publishedAt);
 const publicationDateTime = data.publishedAt.toISOString();
 ---
 
-<article class="min-w-0 py-6 sm:py-8">
+<article class="min-w-0 py-6 [overflow-wrap:anywhere] sm:py-8">
   {
     mode === 'index' && (
       <p class="mb-2 text-sm leading-6 text-muted">

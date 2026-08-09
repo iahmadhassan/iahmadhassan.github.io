@@ -22,7 +22,12 @@ const baseLayoutProps = {
 ---
 
 <BaseLayout {...baseLayoutProps}>
-  <article class:list={['mx-auto w-full min-w-0 px-5 py-16 sm:px-8 sm:py-24', widthClass]}>
+  <article
+    class:list={[
+      'mx-auto w-full min-w-0 px-5 py-16 [overflow-wrap:anywhere] sm:px-8 sm:py-24',
+      widthClass,
+    ]}
+  >
     <header>
       <slot name="header" />
     </header>

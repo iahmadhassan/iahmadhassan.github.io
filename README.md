@@ -3,9 +3,17 @@
 The source for Ahmad Hassan's static-first personal website, engineering portfolio, and technical
 publication.
 
-This repository currently contains the Astro 7 foundation, semantic design tokens, and a static
-application shell. Content collections, publishing features, discovery, and browser-quality gates
-are being introduced in small, independently reviewable phases.
+This repository contains the static public architecture for Ahmad Hassan's portfolio and technical
+publication. Production content remains intentionally empty until separately reviewed real-content
+onboarding begins.
+
+## Stack
+
+- Astro 7 for static routing, content collections, and MDX rendering
+- TypeScript with strict project settings
+- Tailwind CSS v4 backed by semantic CSS design tokens
+- MDX for Git-native Work, Writing, and Research entries
+- Vitest for unit and isolated Astro integration tests
 
 ## Prerequisites
 
@@ -29,18 +37,70 @@ pnpm install --frozen-lockfile
 | `pnpm build`        | Build the static site into `dist/`      |
 | `pnpm preview`      | Preview the static production build     |
 | `pnpm check`        | Run Astro and TypeScript diagnostics    |
+| `pnpm test`         | Run the one-shot Vitest suite           |
 | `pnpm format`       | Format supported project files          |
 | `pnpm format:check` | Check formatting without changing files |
 
-## Content authoring
+## Public routes
 
-See [Content Authoring](docs/content-authoring.md) for collection layouts, frontmatter contracts,
-and publication rules.
+Current static public surfaces:
+
+```text
+/
+/work
+/writing
+/research
+/about
+404.html
+```
+
+Collection detail templates use these route contracts:
+
+```text
+/work/[id]
+/writing/[id]
+/research/[id]
+```
+
+Detail routes are statically generated only for entries that satisfy the centralized public-content
+policy. Empty collections generate no detail artifact.
+
+## Content model
+
+The build-time collections are Work, Writing, and Research. Entries use permanent folder-based IDs,
+strict frontmatter, and MDX bodies. Drafts, entries without a publication timestamp, and scheduled
+entries are excluded from public queries. Public entries use deterministic publication ordering.
+
+See [Content Authoring](docs/content-authoring.md) for the complete entry layout, schema, date,
+scheduling, and MDX heading contracts.
+
+## Time
+
+Publication timestamps represent absolute instants and display in `Asia/Karachi`. Work and Research
+chronology dates remain validated `YYYY-MM-DD` strings and are not converted into JavaScript dates.
+
+## JavaScript policy
+
+The site is static-first and uses no hydrated component or client-framework runtime. The existing
+theme preference enhancement is the only browser JavaScript.
+
+## Current content state
+
+Production Work, Writing, and Research collections are intentionally empty until Phase 3R
+real-content onboarding. The public architecture is complete, but the portfolio is not
+content-complete.
+
+## Phase boundaries
+
+- Phase 3 establishes the public information architecture, indexes, and static detail pipeline.
+- Phase 3R adds only real, user-approved portfolio and publication content.
+- Phase 4 adds technical publishing enhancements after real content is available for review.
 
 ## Architecture constraints
 
 - Astro 7 with strict TypeScript and pnpm
 - Tailwind CSS v4 through its Vite plugin and semantic CSS design tokens
+- Static Astro routes, collection indexes, and publication-safe detail generation
 - Static Astro header and footer driven by centralized site identity configuration
 - System, light, and dark theme preferences with an accessible native control
 - Print-style foundation with no client-framework hydration
