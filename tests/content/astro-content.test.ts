@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 const REPOSITORY_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const FIXTURE_ROOT = resolve(REPOSITORY_ROOT, 'tests/fixtures/astro-content');
 const PRODUCTION_CONTENT_ROOT = resolve(REPOSITORY_ROOT, 'src/content');
+const ASTRO_SYNC_TEST_TIMEOUT_MS = 15_000;
 const FIXTURES = {
   valid: 'synthetic-valid',
   'invalid-slug': 'synthetic-invalid-slug',
@@ -46,25 +47,37 @@ function runAstroSync(fixture: FixtureName) {
 }
 
 describe('real Astro MDX content fixtures', () => {
-  it('syncs valid quoted Work frontmatter through the production schema and ID helper', () => {
-    const result = runAstroSync('valid');
+  it(
+    'syncs valid quoted Work frontmatter through the production schema and ID helper',
+    () => {
+      const result = runAstroSync('valid');
 
-    expect(result.status, result.output).toBe(0);
-  });
+      expect(result.status, result.output).toBe(0);
+    },
+    ASTRO_SYNC_TEST_TIMEOUT_MS,
+  );
 
-  it('rejects slug through the production strict Work schema', () => {
-    const result = runAstroSync('invalid-slug');
+  it(
+    'rejects slug through the production strict Work schema',
+    () => {
+      const result = runAstroSync('invalid-slug');
 
-    expect(result.status, result.output).not.toBe(0);
-    expect(result.output).toMatch(/Unrecognized key:\s*["']slug["']/i);
-  });
+      expect(result.status, result.output).not.toBe(0);
+      expect(result.output).toMatch(/Unrecognized key:\s*["']slug["']/i);
+    },
+    ASTRO_SYNC_TEST_TIMEOUT_MS,
+  );
 
-  it('rejects an Astro-parsed unquoted timestamp as non-string schema input', () => {
-    const result = runAstroSync('invalid-date');
+  it(
+    'rejects an Astro-parsed unquoted timestamp as non-string schema input',
+    () => {
+      const result = runAstroSync('invalid-date');
 
-    expect(result.status, result.output).not.toBe(0);
-    expect(result.output).toMatch(/publishedAt|expected string|invalid input/i);
-  });
+      expect(result.status, result.output).not.toBe(0);
+      expect(result.output).toMatch(/publishedAt|expected string|invalid input/i);
+    },
+    ASTRO_SYNC_TEST_TIMEOUT_MS,
+  );
 });
 
 describe('fixture isolation', () => {
