@@ -17,8 +17,9 @@
   --sys-print-muted: #5b6269;
   --sys-print-border: #d8dbd7;
 
-  --sys-font-interface: 'lato-light', 'lato-light-fallback', Lato, sans-serif;
-  --sys-font-prose: 'lato-light', 'lato-light-fallback', Lato, sans-serif;
+  --sys-font-interface: 'lato-light', Lato, sans-serif;
+  --sys-font-prose: 'lato-light', Lato, sans-serif;
+  --sys-font-body: 'orig_latolight', 'lato-light', Lato, sans-serif;
   --sys-font-code: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
 
   --width-reading: 38rem;

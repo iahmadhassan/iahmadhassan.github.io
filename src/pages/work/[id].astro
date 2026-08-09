@@ -36,13 +36,13 @@ const title = `${data.title} — ${siteConfig.name}`;
     >
       {data.title}
     </h1>
-    <p class="mt-5 max-w-reading text-[clamp(1rem,2vw,1.0625rem)] leading-[1.6] text-muted">
+    <p class="mt-5 max-w-reading text-[20px] leading-[1.5] text-content">
       {data.description}
     </p>
 
     <div class="mt-8 py-2">
       <StatusText status={data.status} />
-      <dl class="mt-4 grid min-w-0 gap-5 text-sm leading-[1.5] text-muted md:grid-cols-2">
+      <dl class="mt-4 grid min-w-0 gap-5 text-[20px] leading-[1.5] text-content md:grid-cols-2">
         <div class="min-w-0">
           <dt class="font-normal text-accent">Role</dt>
           <dd>{data.role}</dd>

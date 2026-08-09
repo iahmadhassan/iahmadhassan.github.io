@@ -43,7 +43,7 @@ const hasSecondaryMetadata =
   </Fragment>
 
   <Fragment slot="header">
-    <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm leading-[1.5] text-muted">
+    <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[20px] leading-[1.5] text-content">
       <span class="font-normal text-content">{siteConfig.name}</span>
       <span aria-hidden="true">·</span>
       <time datetime={publishedDateTime}>{formatPublicationDate(data.publishedAt)}</time>
@@ -53,13 +53,13 @@ const hasSecondaryMetadata =
     >
       {data.title}
     </h1>
-    <p class="mt-5 text-[clamp(1rem,2vw,1.0625rem)] leading-[1.6] text-muted">
+    <p class="mt-5 text-[20px] leading-[1.5] text-content">
       {data.description}
     </p>
 
     {
       hasSecondaryMetadata && (
-        <div class="mt-7 space-y-4 text-sm leading-[1.5] text-muted">
+        <div class="mt-7 space-y-4 text-[20px] leading-[1.5] text-content">
           {data.updatedAt && (
             <p>
               <span class="font-normal text-accent">Updated:</span>{' '}

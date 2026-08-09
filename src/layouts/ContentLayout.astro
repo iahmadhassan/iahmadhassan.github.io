@@ -39,7 +39,7 @@ const baseLayoutProps = {
             <slot name="before" />
           </div>
         )}
-        <article class="mx-auto w-full max-w-frame min-w-0 bg-canvas px-5 py-10 [overflow-wrap:anywhere] sm:px-10 sm:py-14 lg:px-[4.5rem] lg:py-[4.5rem]">
+        <article class="mx-auto w-full max-w-frame min-w-0 bg-canvas px-5 py-10 font-body font-normal [overflow-wrap:anywhere] sm:px-10 sm:py-14 lg:px-[4.5rem] lg:py-[4.5rem]">
           <div class="mx-auto w-full max-w-reading">
             <header>
               <slot name="header" />
@@ -53,7 +53,7 @@ const baseLayoutProps = {
     ) : (
       <article
         class:list={[
-          'mx-auto w-full min-w-0 px-5 py-16 [overflow-wrap:anywhere] sm:px-8 sm:py-24',
+          'mx-auto w-full min-w-0 px-5 py-16 font-body font-normal [overflow-wrap:anywhere] sm:px-8 sm:py-24',
           widthClass,
         ]}
       >

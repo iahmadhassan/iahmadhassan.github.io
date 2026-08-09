@@ -22,8 +22,8 @@ const hasImage = data.heroImage !== undefined;
 
 <article
   class:list={[
-    'min-w-0 [overflow-wrap:anywhere]',
-    mode === 'index' ? 'py-7 md:py-9' : 'py-6 md:py-7',
+    'min-w-0 font-body font-normal [overflow-wrap:anywhere]',
+    mode === 'index' ? 'py-7 md:py-9' : 'py-3 md:py-4',
   ]}
 >
   <div
@@ -32,18 +32,24 @@ const hasImage = data.heroImage !== undefined;
       hasImage &&
         (mode === 'index'
           ? 'grid gap-6 md:grid-cols-[minmax(0,0.38fr)_minmax(0,0.62fr)] md:items-start md:gap-7'
-          : 'grid gap-6 md:grid-cols-[minmax(0,0.36fr)_minmax(0,0.64fr)] md:items-center md:gap-10'),
+          : 'grid gap-5 md:grid-cols-[minmax(0,0.48fr)_minmax(0,0.52fr)] md:items-start md:gap-5'),
     ]}
   >
     {
       data.heroImage && (
-        <EditorialImage image={data.heroImage} class="aspect-[3/2] w-full object-cover" />
+        <EditorialImage
+          image={data.heroImage}
+          class:list={['w-full object-cover', mode === 'compact' ? 'aspect-[4/3]' : 'aspect-[3/2]']}
+        />
       )
     }
 
     <div class="min-w-0">
       <p
-        class="mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-base leading-[1.5] text-muted"
+        class:list={[
+          'flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-[1.5] text-content',
+          mode === 'compact' ? 'mb-2 text-sm' : 'mb-3 text-[20px]',
+        ]}
       >
         <span class="font-normal text-content">{siteConfig.name}</span>
         <span aria-hidden="true">·</span>
@@ -64,11 +70,16 @@ const hasImage = data.heroImage !== undefined;
           {data.title}
         </a>
       </Heading>
-      <p class:list={['mt-3 text-muted', 'text-base leading-[1.55]']}>
+      <p
+        class:list={[
+          'mt-3 text-content',
+          mode === 'compact' ? 'text-base leading-[1.5]' : 'text-[20px] leading-[1.5]',
+        ]}
+      >
         {data.description}
       </p>
       {
-        data.tags.length > 0 && (
+        mode === 'index' && data.tags.length > 0 && (
           <div class="mt-4">
             <TagList tags={data.tags} />
           </div>

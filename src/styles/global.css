@@ -19,10 +19,10 @@
 }
 
 @font-face {
-  font-family: 'lato-light-fallback';
+  font-family: 'orig_latolight';
   src: url('../../2hXzmNaFRuKTSBR9nRGO-A.woff2') format('woff2');
   font-style: normal;
-  font-weight: 300;
+  font-weight: 400;
   font-display: swap;
 }
 
@@ -40,6 +40,7 @@
 
   --font-interface: var(--sys-font-interface);
   --font-prose: var(--sys-font-prose);
+  --font-body: var(--sys-font-body);
   --font-code: var(--sys-font-code);
 
   --container-reading: var(--width-reading);

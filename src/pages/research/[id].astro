@@ -36,17 +36,17 @@ const title = `${data.title} — ${siteConfig.name}`;
     >
       {data.title}
     </h1>
-    <p class="mt-5 text-[clamp(1rem,2vw,1.0625rem)] leading-[1.6] text-muted">
+    <p class="mt-5 text-[20px] leading-[1.5] text-content">
       {data.description}
     </p>
-    <p class="mt-6 leading-[1.6] text-muted">
+    <p class="mt-6 text-[20px] leading-[1.5] text-content">
       <span class="font-normal text-accent">Research question:</span>{' '}
       {data.researchQuestion}
     </p>
 
     <div class="mt-8 py-2">
       <StatusText status={data.status} />
-      <dl class="mt-4 grid min-w-0 gap-5 text-sm leading-[1.5] text-muted md:grid-cols-2">
+      <dl class="mt-4 grid min-w-0 gap-5 text-[20px] leading-[1.5] text-content md:grid-cols-2">
         <div class="min-w-0">
           <dt class="font-normal text-accent">Research chronology</dt>
           <dd>{formatCalendarRange(data.startedOn, data.completedOn)}</dd>
@@ -75,7 +75,7 @@ const title = `${data.title} — ${siteConfig.name}`;
 
       {
         data.paperUrl && (
-          <p class="mt-5 text-sm leading-[1.5]">
+          <p class="mt-5 text-[20px] leading-[1.5]">
             <a href={data.paperUrl}>Read the paper</a>
           </p>
         )

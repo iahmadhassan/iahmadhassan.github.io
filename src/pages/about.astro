@@ -12,7 +12,9 @@ const aboutLinks = primaryNavigation.filter(({ href }) => href !== '/about');
 <BaseLayout title={title} description={description}>
   <div class="mx-auto w-full max-w-frame px-5 py-16 sm:px-8 sm:py-24">
     <PageHeader title="About" />
-    <div class="mt-8 max-w-reading space-y-5 text-base leading-[1.6] text-muted">
+    <div
+      class="mt-8 max-w-reading space-y-5 font-body text-[20px] leading-[1.5] font-normal text-content"
+    >
       <p>{siteConfig.description}</p>
       <p class="font-prose text-xl leading-[1.5] font-light text-content">
         {siteConfig.brandStatement}
