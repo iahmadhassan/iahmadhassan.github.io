@@ -1,0 +1,27 @@
+---
+import type { ResearchData, WorkData } from '../../lib/content/schemas';
+
+type Status = WorkData['status'] | ResearchData['status'];
+
+interface Props {
+  status: Status;
+}
+
+const { status } = Astro.props;
+
+const statusLabels = {
+  exploration: 'Exploration',
+  active: 'Active',
+  paused: 'Paused',
+  completed: 'Completed',
+  maintained: 'Maintained',
+  preprint: 'Preprint',
+  published: 'Published',
+  archived: 'Archived',
+} satisfies Record<Status, string>;
+---
+
+<p class="text-sm leading-6 text-muted">
+  <span class="font-semibold text-content">Status:</span>{' '}
+  {statusLabels[status]}
+</p>

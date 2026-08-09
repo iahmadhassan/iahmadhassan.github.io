@@ -1,9 +1,24 @@
 ---
+import EmptyState from '../components/content/EmptyState.astro';
+import ResearchEntryItem from '../components/content/ResearchEntryItem.astro';
+import WorkEntryItem from '../components/content/WorkEntryItem.astro';
+import WritingEntryItem from '../components/content/WritingEntryItem.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../config/site';
+import { getBuildPublicationInstant } from '../lib/content/build-time';
+import { getPublicResearch, getPublicWork, getPublicWriting } from '../lib/content/queries';
 
 const title = siteConfig.name;
 const description = siteConfig.description;
+const buildInstant = getBuildPublicationInstant();
+const [publicWork, publicWriting, publicResearch] = await Promise.all([
+  getPublicWork(buildInstant),
+  getPublicWriting(buildInstant),
+  getPublicResearch(buildInstant),
+]);
+const latestWork = publicWork.slice(0, 3);
+const latestWriting = publicWriting.slice(0, 3);
+const latestResearch = publicResearch.slice(0, 2);
 ---
 
 <BaseLayout title={title} description={description}>
@@ -21,8 +36,90 @@ const description = siteConfig.description;
     <p class="mt-6 max-w-reading text-[clamp(1.0625rem,2.4vw,1.125rem)] leading-7 text-muted">
       {siteConfig.description}
     </p>
-    <p class="mt-8 max-w-reading border-l-2 border-border-strong pl-4 text-sm leading-6 text-muted">
-      This publication is being built in small, carefully reviewed stages.
-    </p>
   </section>
+
+  <div class="mx-auto w-full max-w-shell space-y-16 px-5 pb-16 sm:px-8 sm:pb-24">
+    <section aria-labelledby="home-work-heading">
+      <div
+        class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-border pb-4"
+      >
+        <h2 id="home-work-heading" class="font-prose text-2xl font-semibold text-content">Work</h2>
+        <a href="/work" class="text-sm font-semibold">View all work</a>
+      </div>
+      {
+        latestWork.length > 0 ? (
+          <ol class="divide-y divide-border border-b border-border">
+            {latestWork.map((entry) => (
+              <li>
+                <WorkEntryItem entry={entry} mode="compact" />
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div class="border-b border-border py-8">
+            <EmptyState message="No public work is available yet." />
+          </div>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="home-writing-heading">
+      <div
+        class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-border pb-4"
+      >
+        <h2 id="home-writing-heading" class="font-prose text-2xl font-semibold text-content">
+          Writing
+        </h2>
+        <a href="/writing" class="text-sm font-semibold">View all writing</a>
+      </div>
+      {
+        latestWriting.length > 0 ? (
+          <ol class="divide-y divide-border border-b border-border">
+            {latestWriting.map((entry) => (
+              <li>
+                <WritingEntryItem entry={entry} mode="compact" />
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div class="border-b border-border py-8">
+            <EmptyState message="No public writing is available yet." />
+          </div>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="home-research-heading">
+      <div
+        class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-border pb-4"
+      >
+        <h2 id="home-research-heading" class="font-prose text-2xl font-semibold text-content">
+          Research
+        </h2>
+        <a href="/research" class="text-sm font-semibold">View all research</a>
+      </div>
+      {
+        latestResearch.length > 0 ? (
+          <ol class="divide-y divide-border border-b border-border">
+            {latestResearch.map((entry) => (
+              <li>
+                <ResearchEntryItem entry={entry} mode="compact" />
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div class="border-b border-border py-8">
+            <EmptyState message="No public research is available yet." />
+          </div>
+        )
+      }
+    </section>
+
+    <section aria-label="About Ahmad" class="border-t border-border pt-6">
+      <p class="flex flex-wrap items-baseline gap-x-5 gap-y-2 text-muted">
+        <span>Based in {siteConfig.location}.</span>
+        <a href="/about" class="font-semibold">About Ahmad</a>
+      </p>
+    </section>
+  </div>
 </BaseLayout>

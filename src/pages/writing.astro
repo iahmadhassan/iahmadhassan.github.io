@@ -1,18 +1,35 @@
 ---
 import EmptyState from '../components/content/EmptyState.astro';
 import PageHeader from '../components/content/PageHeader.astro';
+import WritingEntryItem from '../components/content/WritingEntryItem.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getBuildPublicationInstant } from '../lib/content/build-time';
+import { getPublicWriting } from '../lib/content/queries';
 
 const title = 'Writing — Ahmad Hassan';
 const description =
   'Notes and articles on intelligent systems, applied research, and software engineering.';
+const buildInstant = getBuildPublicationInstant();
+const entries = await getPublicWriting(buildInstant);
 ---
 
 <BaseLayout title={title} description={description}>
   <div class="mx-auto w-full max-w-shell px-5 py-16 sm:px-8 sm:py-24">
     <PageHeader title="Writing" description={description} />
-    <div class="mt-10 border-y border-border py-8">
-      <EmptyState message="No public writing is available yet." />
-    </div>
+    {
+      entries.length > 0 ? (
+        <ol class="mt-10 divide-y divide-border border-y border-border">
+          {entries.map((entry) => (
+            <li>
+              <WritingEntryItem entry={entry} mode="index" />
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <div class="mt-10 border-y border-border py-8">
+          <EmptyState message="No public writing is available yet." />
+        </div>
+      )
+    }
   </div>
 </BaseLayout>

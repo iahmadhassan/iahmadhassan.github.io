@@ -1,0 +1,48 @@
+---
+import type { getPublicWriting } from '../../lib/content/queries';
+import { formatPublicationDate } from '../../lib/content/dates';
+import TagList from './TagList.astro';
+
+type PublicWritingEntry = Awaited<ReturnType<typeof getPublicWriting>>[number];
+
+interface Props {
+  entry: PublicWritingEntry;
+  mode: 'compact' | 'index';
+}
+
+const { entry, mode } = Astro.props;
+const { data } = entry;
+const Heading = mode === 'compact' ? 'h3' : 'h2';
+const publicationDate = formatPublicationDate(data.publishedAt);
+const publicationDateTime = data.publishedAt.toISOString();
+---
+
+<article class="min-w-0 py-6 sm:py-8">
+  {
+    mode === 'index' && (
+      <p class="mb-2 text-sm leading-6 text-muted">
+        <span class="font-semibold text-content">Published:</span>{' '}
+        <time datetime={publicationDateTime}>{publicationDate}</time>
+      </p>
+    )
+  }
+  <Heading class="font-prose text-xl leading-7 font-semibold text-content sm:text-2xl sm:leading-8">
+    <a href={`/writing/${entry.id}`} class="break-words">{data.title}</a>
+  </Heading>
+  <p class="mt-3 max-w-reading leading-7 text-muted">{data.description}</p>
+  {
+    mode === 'compact' && (
+      <p class="mt-4 text-sm leading-6 text-muted">
+        <span class="font-semibold text-content">Published:</span>{' '}
+        <time datetime={publicationDateTime}>{publicationDate}</time>
+      </p>
+    )
+  }
+  {
+    mode === 'index' && data.tags.length > 0 && (
+      <div class="mt-4">
+        <TagList tags={data.tags} />
+      </div>
+    )
+  }
+</article>

@@ -1,18 +1,35 @@
 ---
 import EmptyState from '../components/content/EmptyState.astro';
 import PageHeader from '../components/content/PageHeader.astro';
+import ResearchEntryItem from '../components/content/ResearchEntryItem.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getBuildPublicationInstant } from '../lib/content/build-time';
+import { getPublicResearch } from '../lib/content/queries';
 
 const title = 'Research — Ahmad Hassan';
 const description =
   'Research questions, experiments, and technical reports, labeled by their current status.';
+const buildInstant = getBuildPublicationInstant();
+const entries = await getPublicResearch(buildInstant);
 ---
 
 <BaseLayout title={title} description={description}>
   <div class="mx-auto w-full max-w-shell px-5 py-16 sm:px-8 sm:py-24">
     <PageHeader title="Research" description={description} />
-    <div class="mt-10 border-y border-border py-8">
-      <EmptyState message="No public research is available yet." />
-    </div>
+    {
+      entries.length > 0 ? (
+        <ol class="mt-10 divide-y divide-border border-y border-border">
+          {entries.map((entry) => (
+            <li>
+              <ResearchEntryItem entry={entry} mode="index" />
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <div class="mt-10 border-y border-border py-8">
+          <EmptyState message="No public research is available yet." />
+        </div>
+      )
+    }
   </div>
 </BaseLayout>
