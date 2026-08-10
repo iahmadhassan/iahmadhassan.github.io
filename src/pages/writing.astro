@@ -14,11 +14,11 @@ const entries = await getPublicWriting(buildInstant);
 ---
 
 <BaseLayout title={title} description={description}>
-  <div class="mx-auto w-full max-w-frame px-5 py-16 sm:px-8 sm:py-24">
+  <div class="mx-auto w-full max-w-[62rem] px-5 py-10 sm:px-8 sm:py-16">
     <PageHeader title="Writing" description={description} />
     {
       entries.length > 0 ? (
-        <ol class="mt-10 space-y-8">
+        <ol class="mt-8 space-y-6">
           {entries.map((entry) => (
             <li>
               <WritingEntryItem entry={entry} mode="index" />

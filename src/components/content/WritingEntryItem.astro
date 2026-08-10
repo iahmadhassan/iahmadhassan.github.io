@@ -1,90 +1,89 @@
 ---
 import type { getPublicWriting } from '../../lib/content/queries';
 import { siteConfig } from '../../config/site';
+import { homepageConfig } from '../../config/homepage';
 import { formatPublicationDate } from '../../lib/content/dates';
+import { calculateReadingTime } from '../../lib/content/reading-time';
 import EditorialImage from '../media/EditorialImage.astro';
-import TagList from './TagList.astro';
 
 type PublicWritingEntry = Awaited<ReturnType<typeof getPublicWriting>>[number];
 
 interface Props {
   entry: PublicWritingEntry;
-  mode: 'compact' | 'index';
+  mode?: 'compact' | 'index';
 }
 
-const { entry, mode } = Astro.props;
+const { entry, mode = 'index' } = Astro.props;
 const { data } = entry;
 const Heading = mode === 'compact' ? 'h3' : 'h2';
 const publicationDate = formatPublicationDate(data.publishedAt);
 const publicationDateTime = data.publishedAt.toISOString();
+const readingTime = calculateReadingTime(entry.body ?? '');
 const hasImage = data.heroImage !== undefined;
 ---
 
-<article
-  class:list={[
-    'min-w-0 font-body font-normal [overflow-wrap:anywhere]',
-    mode === 'index' ? 'py-7 md:py-9' : 'py-3 md:py-4',
-  ]}
->
+<article class="min-w-0 py-8 border-b border-border/40 last:border-b-0">
   <div
     class:list={[
-      'min-w-0',
-      hasImage &&
-        (mode === 'index'
-          ? 'grid gap-6 md:grid-cols-[minmax(0,0.38fr)_minmax(0,0.62fr)] md:items-start md:gap-7'
-          : 'grid gap-5 md:grid-cols-[minmax(0,0.48fr)_minmax(0,0.52fr)] md:items-start md:gap-5'),
+      'min-w-0 grid gap-6 items-center',
+      hasImage ? 'grid-cols-1 md:grid-cols-[minmax(0,0.45fr)_minmax(0,0.55fr)] md:gap-8' : 'grid-cols-1',
     ]}
   >
     {
       data.heroImage && (
-        <EditorialImage
-          image={data.heroImage}
-          class:list={['w-full object-cover', mode === 'compact' ? 'aspect-[4/3]' : 'aspect-[3/2]']}
-        />
+        <a
+          href={`/writing/${entry.id}`}
+          class="block overflow-hidden rounded border border-border/60 bg-surface aspect-[4/3] group"
+        >
+          <EditorialImage
+            image={data.heroImage}
+            class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        </a>
       )
     }
 
-    <div class="min-w-0">
-      <p
-        class:list={[
-          'flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-[1.5] text-content',
-          mode === 'compact' ? 'mb-2 text-sm' : 'mb-3 text-[20px]',
-        ]}
-      >
-        <span class="font-normal text-content">{siteConfig.name}</span>
-        <span aria-hidden="true">·</span>
-        <time datetime={publicationDateTime}>{publicationDate}</time>
-      </p>
-      <Heading
-        class:list={[
-          'font-prose font-light text-content',
-          mode === 'index'
-            ? 'text-[clamp(1.375rem,3vw,1.625rem)] leading-[1.25] tracking-[-0.01em]'
-            : 'text-[clamp(1.25rem,2.5vw,1.5rem)] leading-[1.25] tracking-[-0.01em]',
-        ]}
-      >
-        <a
-          href={`/writing/${entry.id}`}
-          class="break-words text-content no-underline hover:text-accent hover:no-underline"
-        >
-          {data.title}
-        </a>
-      </Heading>
-      <p
-        class:list={[
-          'mt-3 text-content',
-          mode === 'compact' ? 'text-base leading-[1.5]' : 'text-[20px] leading-[1.5]',
-        ]}
-      >
-        {data.description}
-      </p>
-      {
-        mode === 'index' && data.tags.length > 0 && (
-          <div class="mt-4">
-            <TagList tags={data.tags} />
+    <div class="flex flex-col justify-between h-full py-1">
+      <div>
+        <div class="flex items-center gap-2.5 text-xs text-content mb-3">
+          <img
+            src={homepageConfig.portrait.src}
+            alt={homepageConfig.portrait.alt}
+            class="h-6 w-6 rounded-full object-cover border border-border"
+            width={24}
+            height={24}
+          />
+          <div class="flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
+            <span class="font-medium text-content">{siteConfig.name}</span>
+            <span aria-hidden="true">·</span>
+            <time datetime={publicationDateTime}>{publicationDate}</time>
+            <span aria-hidden="true">·</span>
+            <span>{readingTime}</span>
           </div>
-        )
-      }
+        </div>
+
+        <Heading class="font-title font-normal text-content text-xl md:text-2xl leading-snug tracking-normal">
+          <a
+            href={`/writing/${entry.id}`}
+            class="text-content hover:text-accent transition-colors no-underline"
+          >
+            {data.title}
+          </a>
+        </Heading>
+
+        <p class="mt-2.5 text-sm md:text-base leading-relaxed text-muted font-publication line-clamp-3">
+          {data.description}
+        </p>
+      </div>
+
+      <div class="mt-5 pt-3 border-t border-border/40 flex items-center justify-between text-xs text-muted">
+        <a
+          href={`/writing/${entry.id}#article-comment-form`}
+          class="hover:text-content transition-colors font-publication"
+        >
+          0 comments
+        </a>
+      </div>
     </div>
   </div>
 </article>
