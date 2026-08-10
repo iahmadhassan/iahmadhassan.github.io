@@ -1,0 +1,93 @@
+---
+import { z } from 'astro/zod';
+
+import { remoteImageSchema } from '../../lib/media';
+
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption?: string;
+  credit?: string;
+}
+
+const captionSchema = z
+  .string()
+  .regex(/^[^\r\n]*$/, 'Figure caption must be a single line.')
+  .transform((value) => value.trim())
+  .pipe(
+    z
+      .string()
+      .min(1, 'Figure caption must not be blank.')
+      .max(500, 'Figure caption must contain at most 500 characters.'),
+  );
+
+const creditSchema = z
+  .string()
+  .regex(/^[^\r\n]*$/, 'Figure credit must be a single line.')
+  .transform((value) => value.trim())
+  .pipe(
+    z
+      .string()
+      .min(1, 'Figure credit must not be blank.')
+      .max(200, 'Figure credit must contain at most 200 characters.'),
+  );
+
+const figureSchema = remoteImageSchema.extend({
+  caption: captionSchema.optional(),
+  credit: creditSchema.optional(),
+});
+
+const result = figureSchema.safeParse(Astro.props);
+
+if (!result.success) {
+  throw new Error(`Invalid Figure props: ${z.prettifyError(result.error)}`);
+}
+
+const { src, alt, width, height, caption, credit } = result.data;
+const hasCaption = caption !== undefined;
+const hasCredit = credit !== undefined;
+---
+
+<figure class="technical-figure">
+  <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+  {
+    (hasCaption || hasCredit) && (
+      <figcaption>
+        {hasCaption && <span class="technical-figure__caption">{caption}</span>}
+        {hasCredit && <span class="technical-figure__credit">{credit}</span>}
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .technical-figure {
+    margin-block: 2rem;
+  }
+
+  .technical-figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--sys-border);
+  }
+
+  .technical-figure figcaption {
+    margin-block-start: 0.65rem;
+    color: var(--sys-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .technical-figure__caption,
+  .technical-figure__credit {
+    display: block;
+  }
+
+  .technical-figure__credit {
+    margin-block-start: 0.25rem;
+    font-size: 0.8125rem;
+  }
+</style>

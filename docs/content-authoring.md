@@ -173,14 +173,156 @@ Use ordinary Markdown syntax for the current technical publishing layer:
 - `>` for restrained blockquotes.
 - `[descriptive link text](https://example.com)` for links.
 - `---` for a horizontal rule when a section needs a structural break.
+- Ordinary Markdown pipe-table syntax for technical tables:
+
+```md
+| Model   | Accuracy | Macro AUC |
+| ------- | -------: | --------: |
+| Agent A |     0.61 |      0.84 |
+| Agent B |     0.68 |      0.87 |
+```
 
 Code syntax highlighting is generated at build time by Astro's Markdown and MDX pipeline. The
 current code-block system does not add a browser syntax-highlighting runtime.
 
+Wide tables scroll horizontally inside the technical content area rather than expanding the whole
+document. Use tables for compact comparisons, measurements, or parameter summaries, not for page
+layout.
+
+### Figures
+
+Use `Figure` when an image is part of the technical narrative and needs semantic caption or credit
+support. A Figure is different from Writing `heroImage`: `heroImage` is optional frontmatter lead
+media for Writing, while `Figure` is explicitly authored inside an MDX body.
+
+From an entry at `src/content/<collection>/<id>/index.mdx`, import the component with:
+
+```mdx
+import Figure from '../../../components/publishing/Figure.astro';
+```
+
+Required Figure props are `src`, `alt`, `width`, and `height`. Optional props are `caption` and
+`credit`.
+
+```mdx
+<Figure
+  src="https://example.com/architecture.webp"
+  alt="Architecture diagram showing the compiler pipeline from parser to virtual machine"
+  width={1600}
+  height={900}
+  caption="The compilation pipeline from source text to bytecode."
+  credit="Diagram by Ahmad Hassan"
+/>
+```
+
+Author the actual intrinsic pixel `width` and `height`. Body figures lazy-load, preserve their
+natural aspect ratio, and are never cropped by the component. Do not use Figure for decorative stock
+imagery.
+
+### Callouts
+
+Use `Callout` sparingly for authored technical notes that are distinct from ordinary prose or
+blockquotes.
+
+From an entry at `src/content/<collection>/<id>/index.mdx`, import the component with:
+
+```mdx
+import Callout from '../../../components/publishing/Callout.astro';
+```
+
+Supported kinds are `note`, `important`, and `warning`. The default kind is `note`. If `title` is
+omitted, the visible label is `Note`, `Important`, or `Warning`.
+
+```mdx
+<Callout>
+  This implementation remains intentionally static and does not require a client runtime.
+</Callout>
+
+<Callout kind="important" title="Design constraint">
+  The verifier runs before bytecode execution.
+</Callout>
+
+<Callout kind="warning">This result should not be interpreted as a clinical diagnosis.</Callout>
+```
+
+### Mathematics
+
+Use `Math` for authored TeX expressions. Do not use `$...$` or `$$...$$` delimiter syntax; the
+current system intentionally uses an explicit component so math behavior is visible in MDX.
+
+From an entry at `src/content/<collection>/<id>/index.mdx`, import the component with:
+
+```mdx
+import Math from '../../../components/publishing/Math.astro';
+```
+
+Inline math flows with prose:
+
+```mdx
+The conditional probability is <Math tex={String.raw`p(y \mid x)`} />.
+```
+
+Use display math for longer expressions:
+
+```mdx
+<Math
+  display
+  tex={String.raw`
+    \operatorname{Attention}(Q,K,V)
+    =
+    \operatorname{softmax}
+    \left(
+      \frac{QK^\top}{\sqrt{d_k}}
+    \right)V
+  `}
+/>
+```
+
+KaTeX renders math at build time into static HTML and MathML. No browser math JavaScript is shipped.
+Invalid TeX fails the build rather than publishing a broken equation. Display equations may scroll
+horizontally inside the content area when the expression is wider than the viewport. Equation
+numbering and cross-references are not implemented yet.
+
+### Footnotes
+
+Native Markdown footnotes are supported by the current Astro Markdown/MDX pipeline:
+
+```md
+A result may depend on evaluation assumptions.[^evaluation]
+
+[^evaluation]: Evaluation protocol details should be reported alongside the headline metric.
+```
+
+Footnotes render as linked references and a semantic footnote section with backlinks. Keep footnote
+text concise, and use ordinary Markdown links for source URLs.
+
+### Citations and References
+
+For source details that need context, use a footnote citation:
+
+```md
+The benchmark should be reported with its evaluation assumptions.[^source-one]
+
+[^source-one]: Author, title, venue/year, and source link.
+```
+
+For research-heavy writing that benefits from a bibliography-like list, author an explicit
+References section:
+
+```md
+## References
+
+1. Author, [Source title](https://example.com/source), venue/year.
+2. Research Group, [Dataset description](https://example.com/dataset), year.
+```
+
+Automatic BibTeX, CSL, DOI lookup, source metadata fetching, citation numbering, and author-year
+formatting are intentionally not implemented yet.
+
 Although `@astrojs/mdx` supports broader behavior, the current publishing pipeline does not establish
-custom MDX components, React components, hydration directives, arbitrary browser scripts, copy
-buttons, line numbers, code titles, callouts, figures, math, citations, Mermaid, a table of
-contents, or custom remark, rehype, or recma processors.
+React components, hydration directives, arbitrary browser scripts, copy buttons, line numbers, code
+titles, automatic citation processing, Mermaid, a table of contents, or custom remark, rehype, or
+recma processors.
 
 ## Draft and Scheduling Policy
 

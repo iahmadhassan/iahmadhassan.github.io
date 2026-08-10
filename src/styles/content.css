@@ -91,6 +91,56 @@
   height: auto;
 }
 
+.content-flow table {
+  display: block;
+  max-width: 100%;
+  margin-block: 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.content-flow caption {
+  margin-block-end: 0.65rem;
+  color: var(--sys-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: start;
+}
+
+.content-flow :where(th, td) {
+  border-block-end: 1px solid var(--sys-border);
+  padding: 0.65rem 0.8rem;
+  text-align: start;
+  vertical-align: top;
+}
+
+.content-flow th {
+  border-block-end-color: var(--sys-border-strong);
+  color: var(--sys-text);
+  font-weight: 700;
+}
+
+.content-flow td {
+  color: var(--sys-text-muted);
+}
+
+.content-flow :where(th, td) code {
+  font-size: 0.9em;
+}
+
+.content-flow :where(th, td)[align='right'],
+.content-flow :where(th, td)[style*='text-align:right'] {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.content-flow :where(th, td)[align='center'],
+.content-flow :where(th, td)[style*='text-align:center'] {
+  text-align: center;
+}
+
 .content-flow pre {
   max-width: 100%;
   margin-block: 0;
@@ -115,6 +165,72 @@
 
 .content-flow .astro-code {
   background: var(--sys-code-surface);
+}
+
+.content-flow .content-math {
+  color: currentColor;
+}
+
+.content-flow .content-math--inline {
+  overflow-wrap: normal;
+}
+
+.content-flow .content-math--display {
+  max-width: 100%;
+  margin-block: 1.75rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.content-flow .content-math--display .katex-display {
+  margin-block: 0;
+}
+
+.content-flow :where(.katex, .katex-display) {
+  color: currentColor;
+}
+
+.content-flow [data-footnote-ref] {
+  font-size: 0.75em;
+  line-height: 1;
+}
+
+.content-flow [data-footnotes] {
+  margin-block-start: 3rem;
+  border-block-start: 1px solid var(--sys-border);
+  padding-block-start: 1.25rem;
+  color: var(--sys-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.content-flow [data-footnotes] .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.content-flow [data-footnotes] ol {
+  padding-inline-start: 1.25rem;
+}
+
+.content-flow [data-footnotes] li {
+  padding-inline-start: 0.25rem;
+}
+
+.content-flow [data-footnotes] p {
+  overflow-wrap: anywhere;
+}
+
+.content-flow [data-footnote-backref] {
+  margin-inline-start: 0.25rem;
+  font-size: 0.875em;
 }
 
 @media (prefers-color-scheme: dark) {

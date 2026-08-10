@@ -13,9 +13,15 @@ technologies:
   - Astro
 ---
 
+import Callout from '../../../../../../../src/components/publishing/Callout.astro';
+import Figure from '../../../../../../../src/components/publishing/Figure.astro';
+import Math from '../../../../../../../src/components/publishing/Math.astro';
+
 ## Technical prose section
 
 This isolated MDX paragraph contains **strong emphasis**, _regular emphasis_, `inline code`, and a [synthetic link](https://example.com/synthetic-publishing-proof).
+
+The conditional probability <Math tex={String.raw`p(y \mid x)`} /> appears inline with prose.[^evaluation]
 
 ### Nested technical section
 
@@ -53,3 +59,68 @@ def prove_publishing_layer(identifier: str) -> dict[str, str]:
 const longLine =
   'This deliberately long synthetic code line proves that code blocks scroll horizontally within the block instead of forcing page-level overflow in narrow viewports.';
 ```
+
+## Technical table section
+
+| Model   | Parameters | Accuracy | Balanced Accuracy | Macro AUC | Notes                                                                             |
+| ------- | ---------: | -------: | ----------------: | --------: | --------------------------------------------------------------------------------- |
+| Agent A |         7B |     0.61 |              0.58 |      0.84 | Synthetic baseline row with enough content to exercise horizontal table overflow. |
+| Agent B |        13B |     0.68 |              0.64 |      0.87 | Synthetic comparison row with a deliberately longer technical note for wrapping.  |
+
+<Figure
+  src="https://example.com/technical-figure.png"
+  alt="Architecture diagram showing a synthetic technical pipeline"
+  width={1600}
+  height={900}
+  caption="The synthetic pipeline from input document to rendered technical publication."
+  credit="Diagram by a synthetic fixture"
+/>
+
+<Figure
+  src="https://example.com/technical-figure-without-caption.png"
+  alt="Synthetic interface screenshot without caption or credit"
+  width={1200}
+  height={800}
+/>
+
+<Callout>
+  This implementation remains intentionally static and does not require a client runtime.
+</Callout>
+
+<Callout kind="important" title="Design constraint">
+  The verifier runs before synthetic publication output is inspected.
+</Callout>
+
+<Callout kind="warning">
+  This synthetic result should not be interpreted as a real project claim.
+</Callout>
+
+## Mathematics section
+
+<Math
+  display
+  tex={String.raw`
+    \mathcal{L}
+    =
+    -\sum_{i=1}^{N} y_i \log \hat{y}_i
+  `}
+/>
+
+<Math
+  display
+  tex={String.raw`
+    \operatorname{Attention}(Q,K,V)
+    =
+    \operatorname{softmax}
+    \left(
+      \frac{QK^\top}{\sqrt{d_k}}
+    \right)V
+  `}
+/>
+
+## References
+
+1. Synthetic Author, [Static Mathematical Rendering](https://example.com/static-math), 2026.
+2. Synthetic Research Group, [Footnote and Reference Authoring](https://example.com/footnotes), 2026.
+
+[^evaluation]: Evaluation protocol details should be reported alongside the headline metric.

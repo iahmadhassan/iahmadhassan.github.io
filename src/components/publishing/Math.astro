@@ -1,0 +1,21 @@
+---
+import 'katex/dist/katex.min.css';
+
+import { renderMath } from '../../lib/math';
+
+interface Props {
+  tex: string;
+  display?: boolean;
+}
+
+const { tex, display = false } = Astro.props;
+const html = renderMath(tex, { display });
+---
+
+{
+  display ? (
+    <div class="content-math content-math--display" set:html={html} />
+  ) : (
+    <span class="content-math content-math--inline" set:html={html} />
+  )
+}
