@@ -1,32 +1,46 @@
 .content-flow {
   overflow-wrap: anywhere;
   font-family: var(--sys-font-body);
-  font-size: 20px;
+  font-size: 1.0625rem;
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.7;
 }
 
 .content-flow > * + * {
-  margin-block-start: 1rem;
+  margin-block-start: 1.25rem;
 }
 
 .content-flow :where(h2, h3, h4, h5, h6) {
-  margin-block-start: 2rem;
+  margin-block-start: 2.75rem;
+  margin-block-end: 0.75rem;
   color: var(--sys-accent);
   font-family: var(--sys-font-prose);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.25;
 }
 
 .content-flow h2 {
-  font-size: 1.5rem;
+  font-size: 1.65rem;
 }
 
 .content-flow h3 {
-  font-size: 1.25rem;
+  font-size: 1.35rem;
+}
+
+.content-flow h4 {
+  font-size: 1.125rem;
+}
+
+.content-flow p {
+  margin-block: 0;
+}
+
+.content-flow strong {
+  font-weight: 700;
 }
 
 .content-flow :where(ul, ol) {
+  margin-block: 0;
   padding-inline-start: 1.5rem;
 }
 
@@ -39,13 +53,37 @@
 }
 
 .content-flow li + li {
-  margin-block-start: 0.5rem;
+  margin-block-start: 0.4rem;
+}
+
+.content-flow li :where(ul, ol) {
+  margin-block-start: 0.4rem;
+}
+
+.content-flow a {
+  overflow-wrap: anywhere;
 }
 
 .content-flow blockquote {
-  padding-inline: 1rem;
+  margin-inline: 0;
+  border-inline-start: 2px solid var(--sys-border-strong);
+  padding-inline: 1rem 0;
   color: var(--sys-text-muted);
   font-style: italic;
+}
+
+.content-flow blockquote > :first-child {
+  margin-block-start: 0;
+}
+
+.content-flow blockquote > :last-child {
+  margin-block-end: 0;
+}
+
+.content-flow hr {
+  margin-block: 2.5rem;
+  border: 0;
+  border-block-start: 1px solid var(--sys-border);
 }
 
 .content-flow :where(img, video, svg) {
@@ -55,18 +93,57 @@
 
 .content-flow pre {
   max-width: 100%;
+  margin-block: 0;
+  border: 1px solid var(--sys-border);
+  background: var(--sys-code-surface);
+  padding: 1rem;
   overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.6;
 }
 
 .content-flow :where(code, pre) {
   font-family: var(--sys-font-code);
 }
 
+.content-flow :not(pre) > code {
+  background: var(--sys-code-surface);
+  padding-inline: 0.2em;
+  font-size: 0.9em;
+  overflow-wrap: break-word;
+}
+
+.content-flow .astro-code {
+  background: var(--sys-code-surface);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .content-flow .astro-code,
+  :root:not([data-theme]) .content-flow .astro-code span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+  }
+
+  :root:not([data-theme]) .content-flow .astro-code {
+    background: var(--shiki-dark-bg, var(--sys-code-surface));
+  }
+}
+
+:root[data-theme='dark'] .content-flow .astro-code,
+:root[data-theme='dark'] .content-flow .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+
+:root[data-theme='dark'] .content-flow .astro-code {
+  background: var(--shiki-dark-bg, var(--sys-code-surface));
+}
+
 .content-flow.publication-content {
   font-family: var(--sys-font-body);
-  font-size: 20px;
+  font-size: 1.0625rem;
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.7;
 }
 
 .content-flow.publication-content > * + * {

@@ -1,0 +1,55 @@
+---
+title: 'Synthetic Publishing Proof'
+description: 'Synthetic Work content used only to prove the isolated technical publishing layer.'
+publishedAt: '2020-02-15T09:00:00Z'
+draft: false
+tags:
+  - synthetic-fixture
+status: completed
+role: 'Synthetic publishing fixture'
+startedOn: '2020-02-01'
+completedOn: '2020-02-10'
+technologies:
+  - Astro
+---
+
+## Technical prose section
+
+This isolated MDX paragraph contains **strong emphasis**, _regular emphasis_, `inline code`, and a [synthetic link](https://example.com/synthetic-publishing-proof).
+
+### Nested technical section
+
+The paragraph includes SYNTHETIC_PUBLISHING_BODY_MARKER so the fixture can prove that production output remains isolated.
+
+- One unordered item with enough text to wrap naturally inside the reading measure.
+- Another unordered item that contains `inline code` without needing a visual badge.
+  - A nested unordered item.
+
+1. One ordered item.
+2. Another ordered item.
+   1. A nested ordered item.
+
+> A restrained blockquote can hold a quotation or important conceptual statement without becoming a callout box.
+
+---
+
+```ts
+type SyntheticResult = {
+  id: string;
+  status: 'proved';
+};
+
+export function provePublishingLayer(id: string): SyntheticResult {
+  return { id, status: 'proved' };
+}
+```
+
+```python
+def prove_publishing_layer(identifier: str) -> dict[str, str]:
+    return {"id": identifier, "status": "proved"}
+```
+
+```js
+const longLine =
+  'This deliberately long synthetic code line proves that code blocks scroll horizontally within the block instead of forcing page-level overflow in narrow viewports.';
+```

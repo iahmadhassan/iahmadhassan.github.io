@@ -1,0 +1,39 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+import { createEntryStaticPaths } from '../../../../../../src/lib/content/static-paths';
+
+type WorkEntry = CollectionEntry<'work'>;
+
+interface Props {
+  entry: WorkEntry;
+}
+
+export async function getStaticPaths() {
+  const entries = await getCollection('work');
+
+  return createEntryStaticPaths(entries);
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{entry.data.title}</title>
+  </head>
+  <body>
+    <main>
+      <article>
+        <h1>{entry.data.title}</h1>
+        <div class="content-flow publication-content">
+          <Content />
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

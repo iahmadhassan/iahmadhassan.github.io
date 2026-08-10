@@ -163,9 +163,24 @@ static authoring. The route template owns the page's only `<h1>`, so an authored
 introduce another level-one heading. Begin body sections at `##` and descend semantically from
 there.
 
+Use ordinary Markdown syntax for the current technical publishing layer:
+
+- `##` for primary body sections, then `###` and `####` for nested sections.
+- Backticks for `inline code`.
+- Fenced code blocks with a language identifier after the opening backticks, such as ` ```ts ` or
+  ` ```python `.
+- Ordered and unordered lists for stepwise or grouped ideas.
+- `>` for restrained blockquotes.
+- `[descriptive link text](https://example.com)` for links.
+- `---` for a horizontal rule when a section needs a structural break.
+
+Code syntax highlighting is generated at build time by Astro's Markdown and MDX pipeline. The
+current code-block system does not add a browser syntax-highlighting runtime.
+
 Although `@astrojs/mdx` supports broader behavior, the current publishing pipeline does not establish
-custom MDX components, React components, hydration directives, arbitrary browser scripts, math,
-citations, Mermaid, advanced code presentation, or custom remark, rehype, or recma processors.
+custom MDX components, React components, hydration directives, arbitrary browser scripts, copy
+buttons, line numbers, code titles, callouts, figures, math, citations, Mermaid, a table of
+contents, or custom remark, rehype, or recma processors.
 
 ## Draft and Scheduling Policy
 
