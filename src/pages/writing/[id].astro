@@ -97,17 +97,100 @@ const hasSecondaryMetadata =
           <span class="text-muted">{readingTime}</span>
         </div>
       </div>
-      <button
-        type="button"
-        aria-label="Article options"
-        class="text-muted hover:text-content p-1 transition-colors rounded hover:bg-canvas"
-      >
-        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-          <path
-            d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
-          ></path>
-        </svg>
-      </button>
+      <div class="relative">
+        <button
+          type="button"
+          id="article-options-btn"
+          aria-label="Article sharing options"
+          aria-expanded="false"
+          class="text-muted hover:text-content p-1.5 transition-colors rounded hover:bg-canvas focus:outline-none cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+            ></path>
+          </svg>
+        </button>
+
+        <div
+          id="article-options-menu"
+          class="hidden absolute right-0 mt-2 w-56 rounded-control border border-border bg-surface shadow-lg z-50 py-1.5 text-sm font-publication"
+        >
+          <div class="px-3 py-1 text-[11px] uppercase tracking-wider text-muted font-medium border-b border-border/40 mb-1">
+            Share Post
+          </div>
+
+          <button
+            type="button"
+            data-share-native
+            class="w-full px-3.5 py-2 text-left text-content hover:bg-canvas flex items-center gap-2.5 transition-colors cursor-pointer text-xs"
+          >
+            <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+            </svg>
+            <span>Share via App...</span>
+          </button>
+
+          <a
+            href={`https://x.com/intent/tweet?text=${encodeURIComponent(data.title)}&url=${encodeURIComponent(pageUrl)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full px-3.5 py-2 text-left text-content hover:bg-canvas flex items-center gap-2.5 transition-colors text-xs"
+          >
+            <svg class="w-4 h-4 text-muted" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+            </svg>
+            <span>Share on X</span>
+          </a>
+
+          <a
+            href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full px-3.5 py-2 text-left text-content hover:bg-canvas flex items-center gap-2.5 transition-colors text-xs"
+          >
+            <svg class="w-4 h-4 text-muted" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"></path>
+            </svg>
+            <span>Share on LinkedIn</span>
+          </a>
+
+          <a
+            href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full px-3.5 py-2 text-left text-content hover:bg-canvas flex items-center gap-2.5 transition-colors text-xs"
+          >
+            <svg class="w-4 h-4 text-muted" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"></path>
+            </svg>
+            <span>Share on Facebook</span>
+          </a>
+
+          <a
+            href={`mailto:?subject=${encodeURIComponent(data.title)}&body=${encodeURIComponent(`Read "${data.title}" by Ahmad Hassan:\n${pageUrl}`)}`}
+            class="w-full px-3.5 py-2 text-left text-content hover:bg-canvas flex items-center gap-2.5 transition-colors text-xs"
+          >
+            <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+            </svg>
+            <span>Send via Email</span>
+          </a>
+
+          <div class="border-t border-border/40 my-1"></div>
+
+          <button
+            type="button"
+            data-share-copy
+            class="w-full px-3.5 py-2 text-left text-content hover:bg-canvas flex items-center gap-2.5 transition-colors cursor-pointer text-xs"
+          >
+            <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+            </svg>
+            <span id="header-copy-text">Copy Link</span>
+          </button>
+        </div>
+      </div>
     </div>
 
     <h1
@@ -168,8 +251,10 @@ const hasSecondaryMetadata =
   <div class="mt-14 pt-8 border-t border-border">
     <div class="flex items-center justify-between text-sm text-muted mb-8">
       <div class="flex items-center gap-3">
-        <button
-          type="button"
+        <a
+          href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`}
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label="Share on Facebook"
           class="hover:text-content transition-colors p-1.5 rounded-full hover:bg-canvas"
         >
@@ -178,9 +263,11 @@ const hasSecondaryMetadata =
               d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
             ></path>
           </svg>
-        </button>
-        <button
-          type="button"
+        </a>
+        <a
+          href={`https://x.com/intent/tweet?text=${encodeURIComponent(data.title)}&url=${encodeURIComponent(pageUrl)}`}
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label="Share on X"
           class="hover:text-content transition-colors p-1.5 rounded-full hover:bg-canvas"
         >
@@ -189,9 +276,11 @@ const hasSecondaryMetadata =
               d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
             ></path>
           </svg>
-        </button>
-        <button
-          type="button"
+        </a>
+        <a
+          href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`}
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label="Share on LinkedIn"
           class="hover:text-content transition-colors p-1.5 rounded-full hover:bg-canvas"
         >
@@ -200,11 +289,12 @@ const hasSecondaryMetadata =
               d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"
             ></path>
           </svg>
-        </button>
+        </a>
         <button
           type="button"
+          id="bottom-copy-btn"
           aria-label="Copy link"
-          class="hover:text-content transition-colors p-1.5 rounded-full hover:bg-canvas"
+          class="hover:text-content transition-colors p-1.5 rounded-full hover:bg-canvas cursor-pointer relative"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path
@@ -277,26 +367,96 @@ const hasSecondaryMetadata =
 
   <script is:inline define:vars={{ articleTitle: data.title }}>
     (() => {
+      // 3-dot dropdown menu handler
+      const menuBtn = document.getElementById('article-options-btn');
+      const menu = document.getElementById('article-options-menu');
+
+      if (menuBtn && menu) {
+        menuBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isHidden = menu.classList.contains('hidden');
+          if (isHidden) {
+            menu.classList.remove('hidden');
+            menuBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            menu.classList.add('hidden');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!menu.contains(e.target) && !menuBtn.contains(e.target)) {
+            menu.classList.add('hidden');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+
+        const nativeBtn = menu.querySelector('[data-share-native]');
+        if (nativeBtn) {
+          nativeBtn.addEventListener('click', async () => {
+            if (navigator.share) {
+              try {
+                await navigator.share({
+                  title: articleTitle,
+                  url: window.location.href,
+                });
+              } catch {}
+            } else {
+              copyUrlToClipboard();
+            }
+            menu.classList.add('hidden');
+          });
+        }
+
+        const copyBtn = menu.querySelector('[data-share-copy]');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', () => {
+            copyUrlToClipboard();
+            const textEl = document.getElementById('header-copy-text');
+            if (textEl) {
+              const orig = textEl.textContent;
+              textEl.textContent = 'Copied!';
+              setTimeout(() => { textEl.textContent = orig; }, 2000);
+            }
+          });
+        }
+      }
+
+      // Bottom copy button handler
+      const bottomCopyBtn = document.getElementById('bottom-copy-btn');
+      if (bottomCopyBtn) {
+        bottomCopyBtn.addEventListener('click', () => {
+          copyUrlToClipboard();
+        });
+      }
+
+      function copyUrlToClipboard() {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(window.location.href).catch(() => {});
+        }
+      }
+
+      // Comment form handler
       const form = document.getElementById('article-comment-form');
-      if (!form) return;
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameInput = document.getElementById('comment-name');
+          const emailInput = document.getElementById('comment-email');
+          const messageInput = document.getElementById('comment-message');
 
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const nameInput = document.getElementById('comment-name');
-        const emailInput = document.getElementById('comment-email');
-        const messageInput = document.getElementById('comment-message');
+          const name = nameInput ? nameInput.value.trim() : '';
+          const email = emailInput ? emailInput.value.trim() : '';
+          const message = messageInput ? messageInput.value.trim() : '';
 
-        const name = nameInput ? nameInput.value.trim() : '';
-        const email = emailInput ? emailInput.value.trim() : '';
-        const message = messageInput ? messageInput.value.trim() : '';
+          const subject = encodeURIComponent(`Comment on: ${articleTitle}`);
+          const body = encodeURIComponent(
+            `Name: ${name}\nEmail: ${email}\n\nComment:\n${message}\n\nArticle: ${window.location.href}`
+          );
 
-        const subject = encodeURIComponent(`Comment on: ${articleTitle}`);
-        const body = encodeURIComponent(
-          `Name: ${name}\nEmail: ${email}\n\nComment:\n${message}\n\nArticle: ${window.location.href}`
-        );
-
-        window.location.href = `mailto:iamahmadhassan.dev@gmail.com?subject=${subject}&body=${body}`;
-      });
+          window.location.href = `mailto:iamahmadhassan.dev@gmail.com?subject=${subject}&body=${body}`;
+        });
+      }
     })();
   </script>
 
