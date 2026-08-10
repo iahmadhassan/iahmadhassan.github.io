@@ -41,6 +41,8 @@
   --font-interface: var(--sys-font-interface);
   --font-prose: var(--sys-font-prose);
   --font-body: var(--sys-font-body);
+  --font-title: var(--sys-font-title);
+  --font-publication: var(--sys-font-publication-body);
   --font-code: var(--sys-font-code);
 
   --container-reading: var(--width-reading);
