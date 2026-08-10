@@ -123,6 +123,7 @@ const workShape = {
   startedOn: calendarDateSchema,
   completedOn: calendarDateSchema.optional(),
   technologies: technologiesSchema,
+  heroImage: remoteImageSchema.optional(),
 };
 
 const writingShape = {

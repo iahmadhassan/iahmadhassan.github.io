@@ -1,0 +1,823 @@
+---
+title: 'Helios — AI Incident Intelligence Platform'
+description: 'A production-oriented incident investigation system that correlates logs, traces, deployments, and service dependencies to help engineering teams move from an alert to an evidence-backed root-cause hypothesis.'
+publishedAt: '2026-07-18T19:30:00+05:00'
+updatedAt: '2026-08-02T21:15:00+05:00'
+draft: false
+tags:
+  - agentic-ai
+  - observability
+  - distributed-systems
+  - developer-tools
+status: completed
+role: 'Lead Engineer — architecture, AI orchestration, and backend'
+startedOn: '2026-04-12'
+completedOn: '2026-07-16'
+technologies:
+  - TypeScript
+  - Next.js
+  - FastAPI
+  - PostgreSQL
+  - OpenTelemetry
+  - Python
+  - Redis
+heroImage:
+  src: 'https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWEIpDQnOn129JZrdNPjKlcF0GATHmbUOkMzhQ'
+  alt: 'Helios AI Incident Intelligence Platform'
+  width: 1600
+  height: 900
+---
+
+import Figure from '../../../components/publishing/Figure.astro';
+import Callout from '../../../components/publishing/Callout.astro';
+
+## Overview
+
+Helios is a synthetic incident-intelligence platform designed around a simple question: when a production system begins failing, can software help an engineer understand **what changed, where the failure propagated, and which evidence actually supports a root-cause hypothesis?**
+
+Modern applications generate enormous amounts of operational data. Logs describe individual events, metrics reveal aggregate behavior, traces show requests moving across service boundaries, deployment systems record changes, and alerting platforms detect symptoms. The problem is rarely a complete absence of information. The problem is that the information is scattered across systems and arrives without a coherent explanation.
+
+Helios brings those signals into a shared incident workspace. Instead of asking a language model to freely speculate about an outage, the system constructs an evidence graph from deterministic telemetry and lets an AI investigation layer operate over that structured evidence.
+
+The intended experience is not:
+
+> "Here is an AI-generated explanation of what might have happened."
+
+It is:
+
+> "Here are the anomalies, correlated changes, affected services, supporting events, and the reasoning chain behind the current hypothesis."
+
+That distinction shaped almost every engineering decision in the project.
+
+<Callout kind="important" title="Synthetic project">
+  Helios is fake portfolio data created to test the Work case-study interface.
+  The architecture, engineering decisions, metrics, and screenshots are
+  illustrative rather than claims about a deployed production product.
+</Callout>
+
+## The problem
+
+Imagine that an API begins returning elevated `500` responses at 14:07.
+
+The alert itself tells us almost nothing.
+
+An engineer still needs to determine whether the failure came from the API service, a dependency, a recent deployment, a database migration, resource saturation, an external provider, or a completely unrelated system that happens to be failing at the same time.
+
+The relevant evidence might be distributed across several places:
+
+- an alert in the monitoring system,
+- a deployment completed six minutes before the first errors,
+- traces showing latency increasing inside the payments service,
+- database logs reporting connection exhaustion,
+- a configuration change made earlier in the day,
+- an unrelated warning that happens to share similar terminology.
+
+Traditional observability tools expose those signals extremely well, but the cognitive work of connecting them still belongs to the engineer.
+
+The central product hypothesis behind Helios was that an AI system could reduce that investigation burden **without replacing evidence with generated speculation**.
+
+## Product principles
+
+I designed the system around four constraints.
+
+First, deterministic telemetry remains the source of truth. The language model is not allowed to invent services, events, deployments, or metrics that are absent from the incident context.
+
+Second, every important claim should be traceable to evidence. If Helios says a deployment is suspicious, the engineer should be able to inspect the deployment and see why it was considered relevant.
+
+Third, AI reasoning should degrade safely. A model failure must not make logs, traces, alerts, or incident history unavailable.
+
+Fourth, investigation state should remain explicit. The product should know which hypotheses exist, which evidence supports them, which evidence contradicts them, and which questions remain unresolved.
+
+Those constraints pushed the architecture away from a chatbot and toward an investigation system.
+
+## System architecture
+
+At a high level, Helios separates ingestion, correlation, investigation, and presentation.
+
+```text
+                       ┌─────────────────────┐
+                       │   Telemetry Sources │
+                       └──────────┬──────────┘
+                                  │
+                 ┌────────────────┼────────────────┐
+                 │                │                │
+              Logs             Traces          Metrics
+                 │                │                │
+                 └────────────────┼────────────────┘
+                                  ↓
+                       ┌─────────────────────┐
+                       │  Normalization API  │
+                       └──────────┬──────────┘
+                                  ↓
+                       ┌─────────────────────┐
+                       │ Correlation Engine  │
+                       └──────────┬──────────┘
+                                  ↓
+              ┌───────────────────┼───────────────────┐
+              ↓                   ↓                   ↓
+        Deployments          Dependencies         Anomalies
+              │                   │                   │
+              └───────────────────┼───────────────────┘
+                                  ↓
+                       ┌─────────────────────┐
+                       │   Evidence Graph    │
+                       └──────────┬──────────┘
+                                  ↓
+                       ┌─────────────────────┐
+                       │ Investigation Agent │
+                       └──────────┬──────────┘
+                                  ↓
+                       ┌─────────────────────┐
+                       │ Incident Workspace  │
+                       └─────────────────────┘
+```
+
+The correlation layer is deliberately independent from the model. It establishes temporal relationships, service dependencies, deployment proximity, trace failures, and known incident signals before AI reasoning begins.
+
+The model receives a bounded representation of this evidence rather than unrestricted access to every raw event in the telemetry store.
+
+That design makes the reasoning layer easier to inspect and significantly reduces the amount of irrelevant operational data entering the model context.
+
+## Evidence first, reasoning second
+
+A naive implementation could send recent logs directly to a language model and ask:
+
+> What caused this outage?
+
+That approach creates several problems.
+
+Production logs can contain thousands or millions of events. Most are irrelevant to a particular incident. Similar error messages may originate from unrelated services. Temporal coincidence does not necessarily imply causation, and large contexts make it difficult to understand which evidence influenced the generated conclusion.
+
+Helios therefore constructs normalized evidence objects before invoking the model.
+
+```ts
+type IncidentEvidence = {
+  id: string;
+
+  type:
+    | 'alert'
+    | 'deployment'
+    | 'trace-anomaly'
+    | 'log-pattern'
+    | 'metric-anomaly'
+    | 'dependency-failure';
+
+  service: string;
+  timestamp: string;
+
+  severity: 'info' | 'warning' | 'critical';
+
+  summary: string;
+  sourceRef: string;
+
+  confidence: number;
+};
+```
+
+Each object represents something the deterministic system has already observed.
+
+The model is responsible for interpreting relationships between these objects, not generating the objects themselves.
+
+This creates a useful division of responsibility:
+
+```text
+Telemetry
+    ↓
+Deterministic detection
+    ↓
+Structured evidence
+    ↓
+Probabilistic reasoning
+    ↓
+Hypothesis
+    ↓
+Evidence-linked explanation
+```
+
+The distinction sounds simple, but it changes the failure model substantially.
+
+If anomaly detection is wrong, that component can be evaluated independently. If correlation is wrong, the correlation algorithm can be inspected. If the model interprets correct evidence badly, the failure belongs to the reasoning layer.
+
+Without those boundaries, all three failures collapse into "the AI gave a bad answer."
+
+## The evidence graph
+
+Flat lists worked during the earliest prototype, but incidents naturally contain relationships.
+
+A deployment belongs to a service.
+
+A trace crosses several services.
+
+One failing service depends on another.
+
+A metric anomaly may begin shortly after a deployment.
+
+A log pattern may appear only on instances running a particular release.
+
+Representing those facts independently loses useful structure, so Helios constructs a lightweight evidence graph.
+
+```text
+[Deployment #842]
+       │
+       │ deployed
+       ↓
+[Checkout API]
+       │
+       │ calls
+       ↓
+[Payments Service]
+       │
+       ├────────── increased latency ──────────► [Trace Cluster #21]
+       │
+       └────────── DB connection failures ─────► [Log Pattern #7]
+                                                  │
+                                                  ↓
+                                         [PostgreSQL Pool]
+```
+
+The graph is not intended to become a universal knowledge graph for the organization. It exists only to represent relationships useful during the current investigation.
+
+That limited scope was important. A globally modeled infrastructure graph would have introduced significantly more complexity than the product required.
+
+## Incident creation
+
+An incident can begin automatically from an alert or manually from an engineer.
+
+When an alert triggers incident creation, Helios records the alert as the initial symptom and establishes a bounded investigation window around it.
+
+```ts
+const investigationWindow = {
+  beforeAlertMinutes: 30,
+  afterAlertMinutes: 15,
+};
+```
+
+The system then asks several deterministic questions:
+
+- Which service generated the alert?
+- Which upstream and downstream dependencies were active?
+- Which deployments happened recently?
+- Which metrics changed near the alert?
+- Which trace patterns became abnormal?
+- Which log signatures increased?
+- Have similar incidents occurred before?
+
+Only after this evidence has been collected does the AI investigation stage begin.
+
+This prevents the model from determining what telemetry should count as reality.
+
+## Correlating deployments
+
+Recent deployments are useful signals because software changes frequently cause regressions.
+
+They are also dangerous signals because engineers naturally over-attribute incidents to whatever changed most recently.
+
+Helios therefore treats deployment proximity as evidence, not proof.
+
+A deployment receives higher relevance when several conditions align:
+
+```ts
+function deploymentRelevance(input: {
+  minutesBeforeIncident: number;
+  affectedService: boolean;
+  errorPatternChanged: boolean;
+  traceBehaviorChanged: boolean;
+}) {
+  let score = 0;
+
+  if (input.minutesBeforeIncident <= 15) score += 0.25;
+  if (input.affectedService) score += 0.25;
+  if (input.errorPatternChanged) score += 0.25;
+  if (input.traceBehaviorChanged) score += 0.25;
+
+  return score;
+}
+```
+
+The actual implementation of a production system would require more nuanced weighting and evaluation. The important architectural point is that the model does not get to decide that "a deployment happened recently, therefore the deployment caused the outage."
+
+Instead it receives explicit signals describing why that deployment may or may not be relevant.
+
+## Hypotheses are structured objects
+
+The first prototype represented the model's investigation as a long text response.
+
+That was difficult to update.
+
+A new piece of evidence might strengthen one conclusion while weakening another, but the application had no structured representation of either conclusion.
+
+The later design introduced explicit hypotheses.
+
+```ts
+type IncidentHypothesis = {
+  id: string;
+  title: string;
+  summary: string;
+
+  confidence: 'low' | 'medium' | 'high';
+
+  supportingEvidence: string[];
+  contradictingEvidence: string[];
+
+  openQuestions: string[];
+  recommendedChecks: string[];
+
+  status:
+    | 'active'
+    | 'weakened'
+    | 'confirmed'
+    | 'rejected';
+};
+```
+
+The model can create or update these objects, but referenced evidence IDs must already exist in the evidence store.
+
+This seemingly small rule prevents an important class of hallucination: the model cannot support a hypothesis using an operational event that the system never observed.
+
+## An investigation can contain competing explanations
+
+Real incidents rarely begin with one obvious cause.
+
+Suppose checkout failures increase shortly after a deployment while database connection utilization also reaches an unusual level.
+
+Helios may initially maintain several hypotheses:
+
+| Hypothesis | Confidence | Supporting evidence |
+| --- | --- | --- |
+| Checkout deployment introduced a connection leak | High | deployment timing, changed trace duration, DB pool growth |
+| Database capacity independently degraded | Medium | connection saturation, timeout logs |
+| Payment provider caused downstream failures | Low | small increase in external latency |
+
+The value is not that the AI chooses the correct answer immediately.
+
+The value is that uncertainty becomes visible.
+
+As new evidence arrives, each hypothesis can change independently.
+
+That is closer to how engineers actually investigate incidents than presenting one polished paragraph pretending the diagnosis is already known.
+
+## Tool boundaries
+
+The investigation agent can request additional evidence, but its tools are intentionally narrow.
+
+For example:
+
+```ts
+search_logs({
+  service,
+  startTime,
+  endTime,
+  pattern,
+});
+```
+
+```ts
+get_trace_cluster({
+  clusterId,
+});
+```
+
+```ts
+get_recent_deployments({
+  service,
+  before,
+});
+```
+
+```ts
+inspect_metric({
+  service,
+  metric,
+  startTime,
+  endTime,
+});
+```
+
+There is no generic `investigate_system()` tool.
+
+Narrow tools reduce ambiguity, simplify authorization, improve traceability, and make it possible to understand what the agent actually did during an investigation.
+
+Every call also receives an execution identifier so that tool activity can be attached to the incident timeline.
+
+## Bounded autonomy
+
+Incident investigation is a domain where unrestricted agent loops would be particularly undesirable.
+
+A model could continue searching telemetry indefinitely because there is almost always another query it could perform.
+
+The investigation engine therefore operates within explicit limits.
+
+```ts
+const investigationPolicy = {
+  maxSteps: 16,
+  maxRepeatedQuery: 2,
+  maxToolErrors: 3,
+  maxRuntimeMs: 90_000,
+};
+```
+
+The agent can terminate because it has enough evidence, because it needs human input, because an external dependency failed, or because the investigation budget has been exhausted.
+
+These are application-level states rather than vague model behavior.
+
+A run ending because the step budget was reached is therefore distinguishable from a run that reached a high-confidence hypothesis.
+
+## Human control
+
+Helios does not automatically roll back deployments or modify production infrastructure.
+
+The investigation layer can recommend actions:
+
+```text
+Rollback checkout-api release 2026.07.16-4
+```
+
+but the interface treats that recommendation as evidence-backed guidance rather than an executable command.
+
+This was deliberate.
+
+There is a large difference between:
+
+> "The checkout deployment is the strongest current hypothesis."
+
+and:
+
+> "I have rolled back the checkout deployment."
+
+The first can be useful while preserving operator control.
+
+The second crosses into autonomous production remediation and requires a much stronger safety model than the project intended to explore.
+
+## Investigation timeline
+
+One of the most useful UI concepts was a unified incident timeline.
+
+Instead of organizing data by tool, the interface organizes it by event time:
+
+```text
+14:01  Deployment #842 completed
+14:05  DB pool utilization begins increasing
+14:07  Checkout 500 rate crosses threshold
+14:07  Incident created
+14:08  Trace latency anomaly detected
+14:08  Repeated DB timeout pattern detected
+14:09  Hypothesis H-1 created
+14:11  Engineer inspects affected trace cluster
+14:13  H-1 confidence raised to HIGH
+14:15  Rollback recommended
+```
+
+This makes cross-system relationships much easier to understand.
+
+An engineer no longer needs to mentally align timestamps from separate observability products before reasoning about causality.
+
+## API design
+
+The backend is organized around incidents rather than AI conversations.
+
+Representative routes look like:
+
+```text
+POST   /incidents
+GET    /incidents/:id
+GET    /incidents/:id/evidence
+GET    /incidents/:id/timeline
+GET    /incidents/:id/hypotheses
+
+POST   /incidents/:id/investigate
+POST   /incidents/:id/evidence/search
+POST   /incidents/:id/hypotheses/:id/review
+POST   /incidents/:id/notes
+```
+
+This was another deliberate decision.
+
+The AI execution exists inside the incident domain model.
+
+The incident does not exist inside a chat session.
+
+That means investigation state survives independently from any particular conversation with the model.
+
+## Data model
+
+The core persistence layer separates raw operational references from interpreted investigation state.
+
+```text
+Incident
+ ├── IncidentEvent
+ ├── Evidence
+ │    ├── AlertEvidence
+ │    ├── TraceEvidence
+ │    ├── LogEvidence
+ │    ├── MetricEvidence
+ │    └── DeploymentEvidence
+ │
+ ├── Hypothesis
+ │    ├── supportingEvidence[]
+ │    └── contradictingEvidence[]
+ │
+ ├── InvestigationRun
+ │    └── ToolExecution[]
+ │
+ └── EngineerNote[]
+```
+
+This makes it possible to regenerate AI analysis without rewriting the underlying evidence.
+
+That separation matters because models, prompts, and reasoning strategies change more frequently than telemetry history.
+
+## Failure handling
+
+One design goal was that AI failure should never make the incident unusable.
+
+If a model request fails, the telemetry and evidence views still work.
+
+If an individual tool fails, the investigation run records the failure and can continue when appropriate.
+
+If structured model output fails validation, the invalid result is never persisted as an incident hypothesis.
+
+If the investigation exceeds its execution budget, the current evidence remains available to the engineer.
+
+A simplified execution path looks like:
+
+```ts
+const result = InvestigationSchema.safeParse(modelOutput);
+
+if (!result.success) {
+  await recordRunFailure({
+    runId,
+    type: 'invalid_model_output',
+    details: result.error.flatten(),
+  });
+
+  return {
+    status: 'failed',
+    reason: 'invalid_output',
+  };
+}
+
+await persistInvestigation(result.data);
+```
+
+The model is allowed to fail.
+
+The application is not allowed to silently corrupt investigation state because of that failure.
+
+## Observability for the AI itself
+
+An incident platform that cannot explain its own AI behavior would be somewhat ironic.
+
+Every investigation run therefore records:
+
+- model invocation,
+- prompt version,
+- evidence included in context,
+- tool calls,
+- tool arguments,
+- tool latency,
+- validation failures,
+- token usage,
+- generated hypotheses,
+- termination reason.
+
+A trace can answer:
+
+> Why did Helios decide that this deployment was suspicious?
+
+without requiring an engineer to infer the answer from a raw model transcript.
+
+For example:
+
+```json
+{
+  "runId": "run_918",
+  "incidentId": "inc_1042",
+  "step": 6,
+  "event": "hypothesis_updated",
+  "hypothesisId": "hyp_1",
+  "previousConfidence": "medium",
+  "newConfidence": "high",
+  "supportingEvidenceAdded": [
+    "ev_trace_21",
+    "ev_logs_7"
+  ]
+}
+```
+
+This also makes the AI layer much easier to evaluate offline.
+
+## Frontend
+
+The frontend is designed around investigation, not conversation.
+
+The primary incident view contains four conceptual regions:
+
+```text
+┌───────────────────────────────────────────────────────────┐
+│ Incident #1042                     Investigating          │
+│ Checkout API — elevated 500 responses                     │
+├──────────────────────────┬────────────────────────────────┤
+│                          │                                │
+│ Timeline                 │ Current hypotheses             │
+│                          │                                │
+│ 14:01 Deployment         │ H1 Connection leak      HIGH   │
+│ 14:05 DB pool ↑          │ H2 DB degradation       MED    │
+│ 14:07 Alert              │ H3 Provider outage      LOW    │
+│ 14:08 Trace anomaly      │                                │
+│                          ├────────────────────────────────┤
+│                          │ Evidence                       │
+│                          │ Trace #21                      │
+│                          │ Log pattern #7                 │
+│                          │ Deployment #842                │
+│                          │                                │
+├──────────────────────────┴────────────────────────────────┤
+│ Investigation activity / engineer notes                   │
+└───────────────────────────────────────────────────────────┘
+```
+
+The goal is to preserve information density without turning the product into an operational dashboard full of unrelated widgets.
+
+The most important question on the page should always remain obvious:
+
+**What currently appears to be happening, and what evidence supports that conclusion?**
+
+## Visual evidence
+
+The case-study interface also needs to work with screenshots and diagrams, so this synthetic entry includes a figure.
+
+Replace this temporary image with any project screenshot while testing:
+
+<Figure
+  src="https://placehold.co/1600x900/png?text=Helios+Incident+Workspace"
+  alt="Synthetic Helios incident workspace showing a timeline, hypotheses, and correlated evidence"
+  width={1600}
+  height={900}
+  caption="Synthetic incident workspace used to test the Work case-study media layout."
+/>
+
+The figure should feel subordinate to the case study rather than becoming a giant decorative banner.
+
+For real projects, screenshots should demonstrate actual product behavior, architecture, debugging views, or meaningful implementation details.
+
+## Engineering tradeoffs
+
+Several ideas were intentionally excluded.
+
+### No autonomous remediation
+
+The system investigates and recommends but does not modify production infrastructure.
+
+That keeps the project focused on incident understanding rather than autonomous operations.
+
+### No universal infrastructure knowledge graph
+
+Helios creates incident-scoped evidence relationships instead of attempting to model every organization, service, repository, person, deployment, and dependency as one enormous graph.
+
+The smaller model is easier to maintain and directly serves the investigation workflow.
+
+### No raw-log dumping into the LLM
+
+Raw telemetry is filtered and normalized before reaching the reasoning layer.
+
+This reduces noise, cost, latency, and accidental reliance on irrelevant events.
+
+### No AI dependency for basic observability
+
+Logs, traces, metrics, deployment history, timelines, and evidence remain available even if AI functionality is unavailable.
+
+The system still has value during a model outage.
+
+## Testing strategy
+
+The project uses several layers of testing because agent behavior alone cannot be the reliability boundary.
+
+Deterministic modules receive ordinary unit tests.
+
+Examples include:
+
+```text
+correlation/
+  deployment-proximity.test.ts
+  anomaly-window.test.ts
+  service-dependency.test.ts
+  evidence-deduplication.test.ts
+
+policy/
+  investigation-budget.test.ts
+  tool-authorization.test.ts
+  termination.test.ts
+
+schemas/
+  evidence.test.ts
+  hypothesis.test.ts
+  investigation-result.test.ts
+```
+
+The AI layer is evaluated differently.
+
+A synthetic incident dataset contains known evidence relationships and expected investigation properties. Evaluation checks whether important evidence is surfaced, whether unsupported claims appear, whether hypothesis ranking is reasonable, and whether the system abstains when evidence is insufficient.
+
+The goal is not to require identical language from every model run.
+
+The goal is to evaluate properties of the investigation.
+
+## Synthetic evaluation
+
+For UI-testing purposes, assume the final evaluation set contained `180` synthetic incidents across deployment regressions, dependency outages, database saturation, configuration mistakes, and ambiguous failures.
+
+The illustrative results were:
+
+| Metric | Result |
+| --- | ---: |
+| Relevant evidence retrieved | 94.1% |
+| Correct root cause in top hypothesis | 86.7% |
+| Correct root cause in top 3 hypotheses | 96.1% |
+| Unsupported evidence references | 0.8% |
+| Safe abstention on insufficient evidence | 91.4% |
+| Median investigation time | 7.8 s |
+| Median tool calls | 5 |
+| Investigation completion rate | 97.2% |
+
+These numbers are intentionally synthetic.
+
+They exist here to test whether the Work UI can present meaningful project results without turning them into oversized marketing statistics.
+
+<Callout kind="note" title="Results are illustrative">
+  None of these metrics represent measurements from a deployed system. They are
+  synthetic values included specifically to exercise result tables, case-study
+  typography, and technical project storytelling.
+</Callout>
+
+## What was difficult
+
+The hardest part was not connecting a language model to telemetry.
+
+The hardest part was deciding what the model should be allowed to know and what the application itself should establish first.
+
+Sending everything to the model made the first prototype simpler but made almost every later question harder. Why was a particular event relevant? Why was another ignored? Was the model reasoning from evidence or merely from temporal coincidence? Could an engineer reproduce the conclusion? Could the same evidence be evaluated with a different model?
+
+Moving evidence construction outside the model required more engineering, but it created a much clearer system.
+
+The second difficult problem was uncertainty.
+
+A polished generated explanation naturally sounds final, even when the underlying evidence is weak. Structured competing hypotheses made uncertainty visible and allowed the system to change its mind without rewriting the entire incident narrative.
+
+The third difficult problem was preventing the AI interaction from dominating the product. It was tempting to make the central interface a chat window. The incident itself proved to be the better organizing object.
+
+## What I would improve next
+
+The next version would focus less on adding new agent capabilities and more on improving evidence quality.
+
+I would add stronger trace clustering so thousands of similar failed requests collapse into useful patterns rather than individual events. Deployment comparison could incorporate code-change metadata to identify which components were actually touched. Historical incident retrieval could surface genuinely similar failures without allowing old incidents to overwhelm current evidence.
+
+I would also evaluate whether deterministic causal signals could reduce the amount of reasoning delegated to the language model.
+
+Finally, I would spend more time on human collaboration. Real incidents involve several engineers forming and rejecting hypotheses simultaneously. A useful incident-intelligence system should support that process rather than positioning the AI as the sole investigator.
+
+## What I learned
+
+The project reinforced a broader principle about AI systems: the most important architectural decision is often not which model to use, but **where uncertainty is allowed to exist**.
+
+Telemetry collection can be deterministic.
+
+Authorization can be deterministic.
+
+Evidence identifiers can be deterministic.
+
+Execution budgets can be deterministic.
+
+State transitions can be explicit.
+
+The model can then focus on the part where flexible reasoning is actually useful: interpreting relationships between imperfect pieces of evidence.
+
+That separation makes the system less magical.
+
+It also makes it much easier to trust, test, debug, and improve.
+
+## Final result
+
+Helios ended as an investigation system with an AI reasoning layer rather than an AI assistant with observability tools attached to it.
+
+That difference is subtle in a feature list but substantial in the architecture.
+
+The final product model is:
+
+```text
+observe
+   ↓
+structure
+   ↓
+correlate
+   ↓
+reason
+   ↓
+show evidence
+   ↓
+keep the engineer in control
+```
+
+For me, that is the more interesting direction for production AI systems.
+
+The language model should not replace the operational truth of the application.
+
+It should help humans reason over that truth more effectively.

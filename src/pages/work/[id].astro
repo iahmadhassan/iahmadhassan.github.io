@@ -1,10 +1,10 @@
 ---
 import { render } from 'astro:content';
 
-import StatusText from '../../components/content/StatusText.astro';
 import RelatedContent from '../../components/publishing/RelatedContent.astro';
 import TableOfContents from '../../components/publishing/TableOfContents.astro';
 import { siteConfig } from '../../config/site';
+import { homepageConfig } from '../../config/homepage';
 import ContentLayout from '../../layouts/ContentLayout.astro';
 import { getBuildPublicationInstant } from '../../lib/content/build-time';
 import { formatCalendarRange, formatPublicationDate } from '../../lib/content/dates';
@@ -12,6 +12,7 @@ import { buildTableOfContents } from '../../lib/content/headings';
 import { getPublicWork } from '../../lib/content/queries';
 import { getRelatedEntries } from '../../lib/content/related';
 import { createEntryStaticPaths } from '../../lib/content/static-paths';
+import EditorialImage from '../../components/media/EditorialImage.astro';
 
 type PublicWorkEntry = Awaited<ReturnType<typeof getPublicWork>>[number];
 
@@ -38,72 +39,89 @@ const relatedWork = getRelatedEntries(entry, publicWork).map((relatedEntry) => (
   description: relatedEntry.data.description,
 }));
 const title = `${data.title} — ${siteConfig.name}`;
+const chronology = formatCalendarRange(data.startedOn, data.completedOn);
 ---
 
 <ContentLayout
   title={title}
   description={data.description}
   width="content"
+  variant="publication"
   pagefindCollection="work"
   pagefindTags={data.tags}
 >
   <Fragment slot="header">
-    <a href="/work" class="text-sm font-normal">Work</a>
+    <div class="mb-6">
+      <a
+        href="/work"
+        class="inline-flex items-center gap-1.5 font-publication text-xs text-muted hover:text-content transition-colors no-underline"
+      >
+        ← Back to Work
+      </a>
+    </div>
+
+    <!-- Case Study Title -->
     <h1
-      class="mt-4 font-prose text-[clamp(2rem,5vw,2.75rem)] leading-[1.2] font-light tracking-[-0.01em] text-balance text-content"
+      class="font-title font-normal text-[32px] sm:text-[42px] leading-[40px] sm:leading-[50px] text-[#6E9FE2] tracking-normal mb-4"
     >
       {data.title}
     </h1>
-    <p class="mt-5 max-w-reading text-[20px] leading-[1.5] text-content">
+
+    <!-- Case Study Subtitle / Executive Summary -->
+    <p class="font-publication text-lg sm:text-[20px] leading-relaxed text-black font-normal mb-8 max-w-reading">
       {data.description}
     </p>
 
-    <div class="mt-8 py-2">
-      <StatusText status={data.status} />
-      <dl class="mt-4 grid min-w-0 gap-5 text-[20px] leading-[1.5] text-content md:grid-cols-2">
-        <div class="min-w-0">
-          <dt class="font-normal text-accent">Role</dt>
-          <dd>{data.role}</dd>
+    <!-- Hero Image Banner -->
+    {
+      data.heroImage && (
+        <div class="aspect-[16/9] w-full overflow-hidden rounded-xs bg-surface mb-8 border border-border/40">
+          <EditorialImage
+            image={data.heroImage}
+            class="w-full h-full object-cover object-top"
+          />
         </div>
-        <div class="min-w-0">
-          <dt class="font-normal text-accent">Project chronology</dt>
-          <dd>{formatCalendarRange(data.startedOn, data.completedOn)}</dd>
+      )
+    }
+
+    <!-- Executive Case Study Metadata Box -->
+    <div class="rounded-control border border-border/60 bg-surface/50 p-6 sm:p-7 font-publication mb-10 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-black pb-3 border-b border-border/40">
+        <div class="flex items-center gap-2.5">
+          <img
+            src={homepageConfig.portrait.src}
+            alt={homepageConfig.portrait.alt}
+            class="h-8 w-8 rounded-full object-cover border border-border/50"
+            width={32}
+            height={32}
+          />
+          <div class="flex flex-wrap items-center gap-x-2 text-xs text-black">
+            <span class="font-medium text-black">{siteConfig.name}</span>
+            <span aria-hidden="true">·</span>
+            <span class="capitalize text-black font-normal">{data.status}</span>
+            <span aria-hidden="true">·</span>
+            <span class="text-black/80">{chronology}</span>
+          </div>
+        </div>
+        <span class="text-xs text-black/70 italic">
+          Published: {formatPublicationDate(data.publishedAt)}
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-black pt-1">
+        <div>
+          <span class="font-medium text-black/80 block mb-0.5">Role:</span>
+          <span class="text-black/90">{data.role}</span>
         </div>
         {
           data.technologies.length > 0 && (
-            <div class="min-w-0 md:col-span-2">
-              <dt class="font-normal text-accent">Technologies</dt>
-              <dd>
-                <ul class="mt-1 flex flex-wrap gap-x-3 gap-y-1">
-                  {data.technologies.map((technology) => (
-                    <li>{technology}</li>
-                  ))}
-                </ul>
-              </dd>
+            <div>
+              <span class="font-medium text-black/80 block mb-0.5">Technologies:</span>
+              <span class="text-black/90">{data.technologies.join(' · ')}</span>
             </div>
           )
         }
-        <div class="min-w-0">
-          <dt class="font-normal text-accent">Published</dt>
-          <dd>
-            <time datetime={data.publishedAt.toISOString()}>
-              {formatPublicationDate(data.publishedAt)}
-            </time>
-          </dd>
-        </div>
-        {
-          data.updatedAt && (
-            <div class="min-w-0">
-              <dt class="font-normal text-accent">Updated</dt>
-              <dd>
-                <time datetime={data.updatedAt.toISOString()}>
-                  {formatPublicationDate(data.updatedAt)}
-                </time>
-              </dd>
-            </div>
-          )
-        }
-      </dl>
+      </div>
     </div>
   </Fragment>
 

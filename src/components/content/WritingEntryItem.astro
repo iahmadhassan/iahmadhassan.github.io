@@ -46,7 +46,7 @@ const hasImage = data.heroImage !== undefined;
     <div class="flex flex-col justify-between h-full pt-1">
       <div>
         <!-- Author Meta Header -->
-        <div class="flex items-center gap-3 text-xs text-content mb-3">
+        <div class="flex items-center gap-3 text-xs text-black mb-3">
           <img
             src={homepageConfig.portrait.src}
             alt={homepageConfig.portrait.alt}
@@ -54,8 +54,8 @@ const hasImage = data.heroImage !== undefined;
             width={36}
             height={36}
           />
-          <div class="flex flex-wrap items-center gap-x-1.5 text-xs text-muted font-publication">
-            <span class="font-normal text-content">{siteConfig.name}</span>
+          <div class="flex flex-wrap items-center gap-x-1.5 text-xs text-black font-publication">
+            <span class="font-normal text-black">{siteConfig.name}</span>
             <span aria-hidden="true">·</span>
             <time datetime={publicationDateTime}>{publicationDate}</time>
             <span aria-hidden="true">·</span>
@@ -64,17 +64,17 @@ const hasImage = data.heroImage !== undefined;
         </div>
 
         <!-- Title -->
-        <Heading class="font-title font-normal text-content text-[24px] sm:text-[28px] leading-[32px] sm:leading-[38px] tracking-normal mb-3">
+        <Heading class="font-title font-normal text-[#6E9FE2] text-[28px] sm:text-[32px] leading-[36px] sm:leading-[42px] tracking-normal mb-3">
           <a
             href={`/writing/${entry.id}`}
-            class="text-content hover:text-accent transition-colors no-underline"
+            class="text-[#6E9FE2] hover:opacity-85 transition-opacity no-underline"
           >
             {data.title}
           </a>
         </Heading>
 
         <!-- Description -->
-        <p class="text-sm sm:text-[15px] leading-relaxed text-muted font-publication line-clamp-4">
+        <p class="text-base sm:text-[17px] leading-relaxed text-black font-publication line-clamp-4">
           {data.description}
         </p>
       </div>
@@ -84,7 +84,7 @@ const hasImage = data.heroImage !== undefined;
         <div class="w-full border-t border-border/50 mb-3"></div>
         <a
           href={`/writing/${entry.id}#article-comment-form`}
-          class="text-xs text-muted hover:text-content transition-colors font-publication"
+          class="text-xs text-black hover:text-[#6E9FE2] transition-colors font-publication font-medium"
         >
           0 comments
         </a>

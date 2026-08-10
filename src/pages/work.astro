@@ -14,17 +14,15 @@ const entries = await getPublicWork(buildInstant);
 ---
 
 <BaseLayout title={title} description={description}>
-  <div class="mx-auto w-full max-w-editorial px-5 py-16 sm:px-8 sm:py-24">
+  <div class="mx-auto w-full max-w-[62rem] px-5 py-10 sm:px-8 sm:py-16">
     <PageHeader title="Work" description={description} />
     {
       entries.length > 0 ? (
-        <ol class="mt-10 space-y-6">
+        <div class="mt-10 space-y-6">
           {entries.map((entry) => (
-            <li>
-              <WorkEntryItem entry={entry} mode="index" />
-            </li>
+            <WorkEntryItem entry={entry} mode="index" />
           ))}
-        </ol>
+        </div>
       ) : (
         <div class="mt-10 py-8">
           <EmptyState message="No public work is available yet." />

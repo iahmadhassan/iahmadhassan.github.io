@@ -15,13 +15,13 @@ const { title, description, eyebrow } = Astro.props;
     )
   }
   <h1
-    class="font-prose text-[clamp(2rem,5vw,2.5rem)] leading-[1.2] font-light tracking-[-0.01em] text-balance text-content"
+    class="font-title text-[clamp(2.25rem,5vw,3rem)] leading-[1.2] font-normal tracking-normal text-balance text-[#6E9FE2]"
   >
     {title}
   </h1>
   {
     description && (
-      <p class="mt-4 max-w-reading font-body text-[20px] leading-[1.5] font-normal text-content">
+      <p class="mt-4 max-w-reading font-publication text-[18px] sm:text-[20px] leading-[1.5] text-black">
         {description}
       </p>
     )
