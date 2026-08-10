@@ -4,7 +4,7 @@
 
 @font-face {
   font-family: 'lato-light';
-  src: url('../assets/fonts/file.woff2') format('woff2');
+  src: url('../assets/fonts/lato-light.woff2') format('woff2');
   font-style: normal;
   font-weight: 300;
   font-display: swap;
@@ -12,7 +12,7 @@
 
 @font-face {
   font-family: 'lato-light';
-  src: url('../assets/fonts/file (1).woff2') format('woff2');
+  src: url('../assets/fonts/lato-regular.woff2') format('woff2');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
