@@ -16,11 +16,7 @@ import Math from '../../../components/publishing/Math.astro';
 
 ## Retrieval is not the difficult part
 
-The first version of a retrieval augmented generation system is almost suspiciously easy to build.
-
-Take a collection of documents. Split them into chunks. Generate embeddings. Store those vectors somewhere. When the user asks a question, embed the query, retrieve the nearest chunks, place them inside a prompt, and ask a language model to answer from the supplied context.
-
-The architecture often fits inside a single diagram.
+The first version of a retrieval augmented generation system is almost suspiciously easy to build. Take a collection of documents. Split them into chunks. Generate embeddings. Store those vectors somewhere. When the user asks a question, embed the query, retrieve the nearest chunks, place them inside a prompt, and ask a language model to answer from the supplied context. The architecture often fits inside a single diagram.
 
 ```text
 Documents
@@ -44,19 +40,11 @@ LLM
 Answer
 ```
 
-This is enough to build something impressive.
-
-Ask a question whose answer appears clearly in one of the indexed documents and the system may immediately retrieve the correct passage and produce a fluent answer grounded in it.
-
-The temptation is to conclude that the problem has been solved.
+This is enough to build something impressive. Ask a question whose answer appears clearly in one of the indexed documents and the system may immediately retrieve the correct passage and produce a fluent answer grounded in it. The temptation is to conclude that the problem has been solved.
 
 It has not.
 
-The first successful retrieval proves that the components can communicate. It does not prove that the system can reliably find the right evidence across thousands of documents, distinguish useful passages from superficially similar ones, handle contradictory sources, preserve metadata, respect document boundaries, recover from poorly phrased questions, expose uncertainty, or explain why a particular answer was produced.
-
-Those problems appear later.
-
-They are also where most of the engineering begins.
+The first successful retrieval proves that the components can communicate. It does not prove that the system can reliably find the right evidence across thousands of documents, distinguish useful passages from superficially similar ones, handle contradictory sources, preserve metadata, respect document boundaries, recover from poorly phrased questions, expose uncertainty, or explain why a particular answer was produced. Those problems appear later. They are also where most of the engineering begins.
 
 > A RAG demo asks whether relevant context can be retrieved. A production RAG system asks whether the right evidence can be found consistently, ranked appropriately, interpreted safely, and traced back to its source.
 
@@ -64,39 +52,11 @@ That distinction affects almost every part of the pipeline.
 
 ## RAG is an information system before it is an LLM system
 
-It is easy to focus on the generation stage because that is the part users directly experience.
+It is easy to focus on the generation stage because that is the part users directly experience. The model produces the prose. It explains the result. It appears intelligent. But when a retrieval system gives a confidently incorrect answer, the model is often blamed for a failure that happened much earlier. Maybe the relevant document was never indexed. Maybe the document was indexed but split badly. Maybe the right chunk existed but the embedding did not rank it highly. Maybe retrieval found it but a reranker pushed it down.
 
-The model produces the prose. It explains the result. It appears intelligent.
+Maybe the correct evidence reached the prompt but was surrounded by several misleading chunks. Maybe metadata was lost, preventing the model from distinguishing a current policy from an outdated one. Maybe the user's question required combining information from three sections but the system only retrieved one. Generation is the final stage of a much larger information pipeline. This means that improving the model does not automatically improve the product. A stronger model cannot reason over evidence that was never retrieved.
 
-But when a retrieval system gives a confidently incorrect answer, the model is often blamed for a failure that happened much earlier.
-
-Maybe the relevant document was never indexed.
-
-Maybe the document was indexed but split badly.
-
-Maybe the right chunk existed but the embedding did not rank it highly.
-
-Maybe retrieval found it but a reranker pushed it down.
-
-Maybe the correct evidence reached the prompt but was surrounded by several misleading chunks.
-
-Maybe metadata was lost, preventing the model from distinguishing a current policy from an outdated one.
-
-Maybe the user's question required combining information from three sections but the system only retrieved one.
-
-Generation is the final stage of a much larger information pipeline.
-
-This means that improving the model does not automatically improve the product.
-
-A stronger model cannot reason over evidence that was never retrieved.
-
-A larger context window cannot restore document structure that was destroyed during preprocessing.
-
-A better prompt cannot repair metadata that was discarded at ingestion.
-
-A sophisticated agent cannot cite a source that the retrieval layer cannot identify.
-
-The quality ceiling of generation is often established before generation begins.
+A larger context window cannot restore document structure that was destroyed during preprocessing. A better prompt cannot repair metadata that was discarded at ingestion. A sophisticated agent cannot cite a source that the retrieval layer cannot identify. The quality ceiling of generation is often established before generation begins.
 
 <Callout kind="important" title="The retrieval ceiling">
   A language model cannot reliably use evidence that never reaches its context.
@@ -106,35 +66,9 @@ The quality ceiling of generation is often established before generation begins.
 
 ## Start with the corpus, not the vector database
 
-Before choosing an embedding model or vector store, I want to understand the documents.
+Before choosing an embedding model or vector store, I want to understand the documents. What kinds of documents exist? Are they long reports, short notes, source code, support tickets, contracts, research papers, policies, product documentation, database records, or scanned PDFs? Do they have stable sections? Do headings carry meaning? Are tables important? Does order matter? Are documents versioned? Can two documents contradict each other? Are there permissions attached to documents? Does a paragraph make sense without its parent section?
 
-What kinds of documents exist?
-
-Are they long reports, short notes, source code, support tickets, contracts, research papers, policies, product documentation, database records, or scanned PDFs?
-
-Do they have stable sections?
-
-Do headings carry meaning?
-
-Are tables important?
-
-Does order matter?
-
-Are documents versioned?
-
-Can two documents contradict each other?
-
-Are there permissions attached to documents?
-
-Does a paragraph make sense without its parent section?
-
-Can an answer require evidence from several files?
-
-These questions matter because retrieval operates over whatever representation we create during ingestion.
-
-If we represent the corpus poorly, retrieval inherits those mistakes.
-
-Consider a policy document containing:
+Can an answer require evidence from several files? These questions matter because retrieval operates over whatever representation we create during ingestion. If we represent the corpus poorly, retrieval inherits those mistakes. Consider a policy document containing:
 
 ```text
 Refund Policy
@@ -151,73 +85,27 @@ If the system chunks these sections independently and retrieves only:
 
 > Customers may request a refund within 30 days of purchase.
 
-then a user asking about an enterprise subscription may receive an answer that is literally supported by the retrieved text and still wrong.
-
-The missing information is not a generation problem.
+then a user asking about an enterprise subscription may receive an answer that is literally supported by the retrieved text and still wrong. The missing information is not a generation problem.
 
 It is a representation problem.
 
 ## Chunking is information architecture
 
-Chunking is sometimes presented as an implementation detail: choose a token count, add some overlap, and continue.
+Chunking is sometimes presented as an implementation detail: choose a token count, add some overlap, and continue. I think of it differently. Chunking defines the units of meaning that retrieval is allowed to discover. That makes it an information architecture decision. A chunk that is too large may contain the relevant answer but also contain enough unrelated material to weaken the retrieval signal. A chunk that is too small may match the query precisely while losing the surrounding context needed to interpret it correctly.
 
-I think of it differently.
+There is no universal chunk size that solves this tradeoff. A technical manual and a legal contract have different internal structures. Source code should not necessarily be segmented like prose. A table may need to remain intact. A section title may need to travel with every child chunk. A single sentence may be useless without its preceding definition. This is why semantic boundaries are usually more interesting than arbitrary token counts. If a document already contains headings and sections, preserve them. If a paragraph belongs to a known document, preserve that relationship.
 
-Chunking defines the units of meaning that retrieval is allowed to discover.
-
-That makes it an information architecture decision.
-
-A chunk that is too large may contain the relevant answer but also contain enough unrelated material to weaken the retrieval signal.
-
-A chunk that is too small may match the query precisely while losing the surrounding context needed to interpret it correctly.
-
-There is no universal chunk size that solves this tradeoff.
-
-A technical manual and a legal contract have different internal structures.
-
-Source code should not necessarily be segmented like prose.
-
-A table may need to remain intact.
-
-A section title may need to travel with every child chunk.
-
-A single sentence may be useless without its preceding definition.
-
-This is why semantic boundaries are usually more interesting than arbitrary token counts.
-
-If a document already contains headings and sections, preserve them.
-
-If a paragraph belongs to a known document, preserve that relationship.
-
-If a chunk was created from a particular section, preserve the section title.
-
-If the document has a version or effective date, preserve it.
-
-The embedding should not become the only surviving representation of the source.
+If a chunk was created from a particular section, preserve the section title. If the document has a version or effective date, preserve it. The embedding should not become the only surviving representation of the source.
 
 ## Metadata is part of retrieval
 
-A vector tells us something about semantic similarity.
-
-It does not tell us everything we need to know.
-
-Suppose two documents contain nearly identical language:
+A vector tells us something about semantic similarity. It does not tell us everything we need to know. Suppose two documents contain nearly identical language:
 
 ```text
 Remote work is permitted up to three days per week.
 ```
 
-The first policy became effective in 2024.
-
-The second became effective in 2026 and replaces the first.
-
-Their embeddings may be nearly indistinguishable.
-
-Their operational meaning is not.
-
-Metadata can encode the information that semantic similarity does not capture naturally.
-
-Useful fields might include:
+The first policy became effective in 2024. The second became effective in 2026 and replaces the first. Their embeddings may be nearly indistinguishable. Their operational meaning is not. Metadata can encode the information that semantic similarity does not capture naturally. Useful fields might include:
 
 ```ts
 type ChunkMetadata = {
@@ -240,21 +128,11 @@ type ChunkMetadata = {
 };
 ```
 
-The exact schema depends on the application.
-
-The principle is more important: retrieval should have enough structure to reason about the provenance and validity of the evidence it finds.
-
-Metadata also improves debugging.
-
-When an irrelevant chunk appears in a result set, engineers should be able to identify exactly where it came from without searching through the original corpus manually.
+The exact schema depends on the application. The principle is more important: retrieval should have enough structure to reason about the provenance and validity of the evidence it finds. Metadata also improves debugging. When an irrelevant chunk appears in a result set, engineers should be able to identify exactly where it came from without searching through the original corpus manually.
 
 ## Similarity is not relevance
 
-Vector similarity is useful because semantically related text tends to occupy nearby regions of embedding space.
-
-But similarity and relevance are not identical.
-
-A user asks:
+Vector similarity is useful because semantically related text tends to occupy nearby regions of embedding space. But similarity and relevance are not identical. A user asks:
 
 > Can contractors access the production analytics dashboard?
 
@@ -264,54 +142,24 @@ The corpus contains these passages:
 2. "Contractors receive temporary accounts that expire after ninety days."
 3. "Production systems may only be accessed by full-time employees in the Engineering and Operations groups."
 
-All three passages may be semantically related to parts of the question.
-
-Only the third actually resolves it.
-
-A retrieval system that returns passages based purely on semantic similarity can therefore produce plausible but insufficient context.
-
-One way to think about retrieval is as a ranking problem.
-
-For a query \(q\) and a candidate document \(d\), we want some relevance score:
+All three passages may be semantically related to parts of the question. Only the third actually resolves it. A retrieval system that returns passages based purely on semantic similarity can therefore produce plausible but insufficient context. One way to think about retrieval is as a ranking problem. For a query \\(q\\) and a candidate document \\(d\\), we want some relevance score:
 
 <Math
   display
-  tex={String.raw`R(q,d) = \alpha S_{\text{semantic}}(q,d) + \beta S_{\text{lexical}}(q,d) + \gamma S_{\text{metadata}}(q,d)`}
+  tex={String.raw`R(q,d) = \alpha S\_{\text{semantic}}(q,d) + \beta S\_{\text{lexical}}(q,d) + \gamma S\_{\text{metadata}}(q,d)`}
 />
 
-The exact equation is illustrative rather than prescriptive.
-
-The useful idea is that several signals can contribute to relevance.
-
-Semantic embeddings capture meaning.
-
-Lexical search captures exact terminology.
-
-Metadata filters capture structural constraints.
-
-Rerankers can evaluate a smaller candidate set more precisely.
-
-Production retrieval frequently benefits from combining these signals rather than assuming a single vector distance contains the entire answer.
+The exact equation is illustrative rather than prescriptive. The useful idea is that several signals can contribute to relevance. Semantic embeddings capture meaning. Lexical search captures exact terminology. Metadata filters capture structural constraints. Rerankers can evaluate a smaller candidate set more precisely. Production retrieval frequently benefits from combining these signals rather than assuming a single vector distance contains the entire answer.
 
 ## Hybrid retrieval is boring for a good reason
 
-Dense vector search became closely associated with RAG because embeddings handle semantic similarity extremely well.
-
-Traditional lexical search never stopped being useful.
-
-Imagine a user asks about an error code:
+Dense vector search became closely associated with RAG because embeddings handle semantic similarity extremely well. Traditional lexical search never stopped being useful. Imagine a user asks about an error code:
 
 ```text
 ERR_AUTH_417
 ```
 
-Semantic embeddings may provide limited value because the exact identifier itself matters.
-
-A lexical index can retrieve the literal occurrence immediately.
-
-The reverse situation also happens.
-
-A user may ask:
+Semantic embeddings may provide limited value because the exact identifier itself matters. A lexical index can retrieve the literal occurrence immediately. The reverse situation also happens. A user may ask:
 
 > Why does the app forget me after I close the browser?
 
@@ -319,13 +167,7 @@ while the documentation describes:
 
 > Session persistence is disabled for ephemeral authentication contexts.
 
-Exact keyword matching may struggle.
-
-Semantic retrieval may succeed.
-
-Hybrid retrieval allows both systems to contribute candidates.
-
-A simplified approach might be:
+Exact keyword matching may struggle. Semantic retrieval may succeed. Hybrid retrieval allows both systems to contribute candidates. A simplified approach might be:
 
 ```ts
 const lexical = await lexicalSearch(query, { limit: 20 });
@@ -339,15 +181,11 @@ const candidates = reciprocalRankFusion([
 return rerank(query, candidates.slice(0, 20));
 ```
 
-This is not always necessary.
-
-But it reflects an important pattern: retrieval quality often improves when different failure modes are allowed to compensate for one another.
+This is not always necessary. But it reflects an important pattern: retrieval quality often improves when different failure modes are allowed to compensate for one another.
 
 ## Retrieval should happen in stages
 
-Searching an entire corpus with the most expensive relevance model would usually be wasteful.
-
-A more practical pipeline narrows the search space progressively.
+Searching an entire corpus with the most expensive relevance model would usually be wasteful. A more practical pipeline narrows the search space progressively.
 
 ```text
 Query
@@ -365,53 +203,13 @@ Context selection
 Generation
 ```
 
-The first stages optimize recall.
-
-We want to avoid losing potentially relevant evidence.
-
-Later stages optimize precision.
-
-We want the final context to contain the strongest evidence rather than every vaguely related passage.
-
-This distinction between recall and precision is fundamental.
-
-Retrieving too little can hide the answer.
-
-Retrieving too much can bury the answer.
-
-The system therefore needs to balance both.
+The first stages optimize recall. We want to avoid losing potentially relevant evidence. Later stages optimize precision. We want the final context to contain the strongest evidence rather than every vaguely related passage. This distinction between recall and precision is fundamental. Retrieving too little can hide the answer. Retrieving too much can bury the answer. The system therefore needs to balance both.
 
 ## More context is not always better
 
-Modern models can accept increasingly large context windows.
+Modern models can accept increasingly large context windows. That creates another tempting shortcut: retrieve many chunks and let the model figure out which ones matter. Sometimes this works. It can also make the system worse. Irrelevant context consumes tokens. Redundant passages increase cost. Contradictory documents create ambiguity. Weak evidence can distract from strong evidence. Long prompts increase latency. Important information may receive less attention when surrounded by large amounts of unrelated material.
 
-That creates another tempting shortcut: retrieve many chunks and let the model figure out which ones matter.
-
-Sometimes this works.
-
-It can also make the system worse.
-
-Irrelevant context consumes tokens.
-
-Redundant passages increase cost.
-
-Contradictory documents create ambiguity.
-
-Weak evidence can distract from strong evidence.
-
-Long prompts increase latency.
-
-Important information may receive less attention when surrounded by large amounts of unrelated material.
-
-The objective is not to maximize context.
-
-The objective is to maximize useful evidence.
-
-A context builder should therefore be selective.
-
-It may need to remove duplicate chunks, prefer newer sources, group passages from the same document, include neighboring sections, enforce token budgets, or preserve relationships between chunks.
-
-The context passed to the model should be treated as a constructed artifact rather than a raw dump of search results.
+The objective is not to maximize context. The objective is to maximize useful evidence. A context builder should therefore be selective. It may need to remove duplicate chunks, prefer newer sources, group passages from the same document, include neighboring sections, enforce token budgets, or preserve relationships between chunks. The context passed to the model should be treated as a constructed artifact rather than a raw dump of search results.
 
 <Callout kind="note" title="Context is a product of retrieval">
   Retrieval does not end when the search engine returns candidates. The system
@@ -422,11 +220,7 @@ The context passed to the model should be treated as a constructed artifact rath
 
 ## Preserve provenance all the way to generation
 
-If the final answer needs citations, source information cannot be reconstructed reliably after the model generates the answer.
-
-It needs to travel through the pipeline.
-
-A retrieved chunk might enter the generation stage as:
+If the final answer needs citations, source information cannot be reconstructed reliably after the model generates the answer. It needs to travel through the pipeline. A retrieved chunk might enter the generation stage as:
 
 ```json
 {
@@ -449,33 +243,15 @@ Section: External Contractors
 External contractors are not permitted to access production...
 ```
 
-The model can then ground references in an identifier that the application controls.
-
-This is much safer than asking the model to invent or reconstruct URLs.
-
-The application can render citations after generation using the source IDs returned by the model.
-
-Provenance is therefore not merely a user-interface feature.
-
-It is part of the data model.
+The model can then ground references in an identifier that the application controls. This is much safer than asking the model to invent or reconstruct URLs. The application can render citations after generation using the source IDs returned by the model. Provenance is therefore not merely a user-interface feature. It is part of the data model.
 
 ## The model should be allowed to say that the corpus is insufficient
 
-One of the most important behaviors in a RAG system is not answering.
-
-Suppose a user asks:
+One of the most important behaviors in a RAG system is not answering. Suppose a user asks:
 
 > What is our reimbursement limit for international conference travel?
 
-The retriever finds documents discussing domestic travel, conference approval, and international airfare.
-
-None of them state a reimbursement limit.
-
-A poorly designed system may synthesize those passages into a plausible number.
-
-A better system should recognize that the retrieved evidence does not resolve the question.
-
-This requires the generation contract to distinguish:
+The retriever finds documents discussing domestic travel, conference approval, and international airfare. None of them state a reimbursement limit. A poorly designed system may synthesize those passages into a plausible number. A better system should recognize that the retrieved evidence does not resolve the question. This requires the generation contract to distinguish:
 
 ```ts
 type GroundedAnswer =
@@ -491,11 +267,7 @@ type GroundedAnswer =
     };
 ```
 
-The ability to abstain is not a weakness.
-
-It is a reliability mechanism.
-
-A system that always produces an answer may appear more capable while actually being less trustworthy.
+The ability to abstain is not a weakness. It is a reliability mechanism. A system that always produces an answer may appear more capable while actually being less trustworthy.
 
 ## Prompt instructions cannot replace evidence quality
 
@@ -507,39 +279,11 @@ RAG prompts often contain instructions such as:
 
 > If the answer is not present, say you do not know.
 
-These instructions are useful.
-
-They are not sufficient.
-
-A model may follow them perfectly and still produce a wrong result if the retrieved context itself is misleading.
-
-Consider a corpus containing an outdated policy and its replacement.
-
-If retrieval only surfaces the outdated policy, the model can faithfully answer from context and still provide obsolete information.
-
-Grounding means more than making the answer consistent with retrieved text.
-
-The retrieved text itself needs to be appropriate evidence.
-
-This is why source freshness, document precedence, permissions, version metadata, and retrieval evaluation belong to the architecture.
+These instructions are useful. They are not sufficient. A model may follow them perfectly and still produce a wrong result if the retrieved context itself is misleading. Consider a corpus containing an outdated policy and its replacement. If retrieval only surfaces the outdated policy, the model can faithfully answer from context and still provide obsolete information. Grounding means more than making the answer consistent with retrieved text. The retrieved text itself needs to be appropriate evidence. This is why source freshness, document precedence, permissions, version metadata, and retrieval evaluation belong to the architecture.
 
 ## Query rewriting can help, but it can also hide problems
 
-Users do not write questions optimized for retrieval systems.
-
-They use abbreviations.
-
-They omit context.
-
-They refer to earlier conversation turns.
-
-They describe symptoms instead of concepts.
-
-They use internal vocabulary inconsistently.
-
-Query rewriting can transform the user request into a representation that retrieval handles more effectively.
-
-For example:
+Users do not write questions optimized for retrieval systems. They use abbreviations. They omit context. They refer to earlier conversation turns. They describe symptoms instead of concepts. They use internal vocabulary inconsistently. Query rewriting can transform the user request into a representation that retrieval handles more effectively. For example:
 
 ```text
 User:
@@ -549,25 +293,11 @@ Rewritten retrieval query:
 "session expiration persistent login authentication timeout"
 ```
 
-This can dramatically improve recall.
-
-But rewriting introduces another probabilistic step.
-
-The model may reinterpret the question incorrectly.
-
-The rewritten query may over-specify something the user never said.
-
-Important keywords may disappear.
-
-For this reason, I prefer treating rewritten queries as additional retrieval signals rather than necessarily replacing the original query.
-
-The system can search using both.
+This can dramatically improve recall. But rewriting introduces another probabilistic step. The model may reinterpret the question incorrectly. The rewritten query may over-specify something the user never said. Important keywords may disappear. For this reason, I prefer treating rewritten queries as additional retrieval signals rather than necessarily replacing the original query. The system can search using both.
 
 ## Multi-query retrieval is useful for ambiguous questions
 
-Some questions contain several concepts.
-
-Imagine:
+Some questions contain several concepts. Imagine:
 
 > How does parental leave affect annual bonus eligibility for employees who join in the middle of the year?
 
@@ -578,83 +308,47 @@ This may require information from:
 - prorating rules,
 - employee start-date rules.
 
-A single semantic query may not retrieve all of those concepts strongly.
-
-The system can decompose the question into several retrieval intents.
+A single semantic query may not retrieve all of those concepts strongly. The system can decompose the question into several retrieval intents.
 
 ```text
-1. parental leave and bonus eligibility
-2. annual bonus proration
-3. bonus rules for mid-year hires
+1\. parental leave and bonus eligibility
+2\. annual bonus proration
+3\. bonus rules for mid-year hires
 ```
 
-Each query retrieves candidates.
-
-The results are merged, reranked, and passed into context construction.
-
-This increases recall for questions requiring evidence spread across the corpus.
-
-It also increases cost and complexity.
-
-Again, the technique is useful when evaluation shows that the simpler system fails in this way.
-
-It should not be added merely because multi-query retrieval sounds more sophisticated.
+Each query retrieves candidates. The results are merged, reranked, and passed into context construction. This increases recall for questions requiring evidence spread across the corpus. It also increases cost and complexity. Again, the technique is useful when evaluation shows that the simpler system fails in this way. It should not be added merely because multi-query retrieval sounds more sophisticated.
 
 ## Conversation changes retrieval
 
-Retrieval for a single isolated question is simpler than retrieval inside a conversation.
-
-Consider:
+Retrieval for a single isolated question is simpler than retrieval inside a conversation. Consider:
 
 > User: What authentication methods do we support?
 
-The system answers.
-
-Then:
+The system answers. Then:
 
 > User: Which one should contractors use?
 
-The second message is incomplete without the first.
-
-Embedding only:
+The second message is incomplete without the first. Embedding only:
 
 ```text
 Which one should contractors use?
 ```
 
-may produce poor retrieval.
-
-The system needs some representation of conversational context.
-
-One approach is to generate a standalone retrieval question:
+may produce poor retrieval. The system needs some representation of conversational context. One approach is to generate a standalone retrieval question:
 
 ```text
 Which supported authentication method should external contractors use?
 ```
 
-Another is to include relevant conversation state directly.
-
-The critical point is that conversational memory and retrieval memory are not necessarily the same thing.
-
-A model may need recent dialogue for generation, while the retriever may need a concise standalone query.
-
-Designing those representations separately often produces cleaner systems.
+Another is to include relevant conversation state directly. The critical point is that conversational memory and retrieval memory are not necessarily the same thing. A model may need recent dialogue for generation, while the retriever may need a concise standalone query. Designing those representations separately often produces cleaner systems.
 
 ## Permissions belong before context construction
 
-Enterprise RAG introduces a particularly serious requirement: users should only retrieve documents they are authorized to see.
-
-This restriction must happen before sensitive text is placed in the prompt.
-
-It is not enough to tell the model:
+Enterprise RAG introduces a particularly serious requirement: users should only retrieve documents they are authorized to see. This restriction must happen before sensitive text is placed in the prompt. It is not enough to tell the model:
 
 > Do not reveal documents the user does not have permission to access.
 
-If unauthorized text enters the model context, the security boundary has already failed.
-
-The retrieval layer should enforce access constraints.
-
-Conceptually:
+If unauthorized text enters the model context, the security boundary has already failed. The retrieval layer should enforce access constraints. Conceptually:
 
 ```ts
 const candidates = await retrieve({
@@ -665,62 +359,22 @@ const candidates = await retrieve({
 });
 ```
 
-In more complex systems, permissions may need to be evaluated per document or per record.
-
-Security policy should remain deterministic.
-
-The model should never decide whether someone is authorized to see information when the application already has explicit access-control data.
+In more complex systems, permissions may need to be evaluated per document or per record. Security policy should remain deterministic. The model should never decide whether someone is authorized to see information when the application already has explicit access-control data.
 
 ## Evaluate retrieval separately from generation
 
-One of the most valuable debugging techniques in RAG is separating retrieval evaluation from answer evaluation.
-
-Suppose the final answer is wrong.
-
-We can ask:
-
-Was the necessary evidence retrieved?
-
-If no, the failure belongs primarily to retrieval.
-
-If yes, did the generated answer use that evidence correctly?
-
-This simple separation dramatically narrows the problem.
-
-A retrieval benchmark can contain questions paired with relevant document IDs.
-
-For each question, measure whether the relevant evidence appears within the top \(k\) results.
+One of the most valuable debugging techniques in RAG is separating retrieval evaluation from answer evaluation. Suppose the final answer is wrong. We can ask: Was the necessary evidence retrieved? If no, the failure belongs primarily to retrieval. If yes, did the generated answer use that evidence correctly? This simple separation dramatically narrows the problem. A retrieval benchmark can contain questions paired with relevant document IDs. For each question, measure whether the relevant evidence appears within the top \\(k\\) results.
 
 <Math
   display
   tex={String.raw`\mathrm{Recall@k} = \frac{\text{relevant items retrieved in top }k}{\text{total relevant items}}`}
 />
 
-Again, no single metric tells the entire story.
-
-But retrieval metrics help isolate whether the system can find the necessary information before the language model enters the evaluation.
+Again, no single metric tells the entire story. But retrieval metrics help isolate whether the system can find the necessary information before the language model enters the evaluation.
 
 ## Build an evaluation set from real questions
 
-Synthetic questions are useful during development.
-
-Real user questions are more valuable.
-
-Users expose assumptions the engineering team did not know it had made.
-
-They use vague terminology.
-
-They misspell product names.
-
-They ask questions whose answers span several documents.
-
-They refer to things by internal nicknames.
-
-They combine several requests into one sentence.
-
-They ask about exceptions instead of standard cases.
-
-A useful evaluation set should gradually become a representation of actual information-seeking behavior.
+Synthetic questions are useful during development. Real user questions are more valuable. Users expose assumptions the engineering team did not know it had made. They use vague terminology. They misspell product names. They ask questions whose answers span several documents. They refer to things by internal nicknames. They combine several requests into one sentence. They ask about exceptions instead of standard cases. A useful evaluation set should gradually become a representation of actual information-seeking behavior.
 
 For every question, record information such as:
 
@@ -755,9 +409,7 @@ That is not enough.
 
 ## Retrieval failures need observability
 
-When a user reports that the system answered incorrectly, engineers should be able to reconstruct the retrieval path.
-
-Useful trace information includes:
+When a user reports that the system answered incorrectly, engineers should be able to reconstruct the retrieval path. Useful trace information includes:
 
 ```json
 {
@@ -790,21 +442,7 @@ Useful trace information includes:
 }
 ```
 
-Now the system can answer questions about itself.
-
-Which documents were considered?
-
-Which search strategy retrieved them?
-
-Which filters were applied?
-
-Did reranking change the order?
-
-Which chunks entered the final prompt?
-
-Which sources were cited?
-
-Without this information, RAG debugging becomes a mixture of speculation and repeated manual searches.
+Now the system can answer questions about itself. Which documents were considered? Which search strategy retrieved them? Which filters were applied? Did reranking change the order? Which chunks entered the final prompt? Which sources were cited? Without this information, RAG debugging becomes a mixture of speculation and repeated manual searches.
 
 ## Latency accumulates quietly
 
@@ -824,11 +462,7 @@ Reranking
 Generation
 ```
 
-Each stage may look individually reasonable.
-
-Together they can create poor user experience.
-
-Assume approximate latencies:
+Each stage may look individually reasonable. Together they can create poor user experience. Assume approximate latencies:
 
 | Stage | Example latency |
 | --- | ---: |
@@ -839,45 +473,11 @@ Assume approximate latencies:
 | Reranking | 300 ms |
 | Generation startup | 600 ms |
 
-Before the user sees meaningful generated text, more than a second may already have passed.
-
-Real systems can be much slower.
-
-This means architecture should consider which operations can happen in parallel.
-
-Vector and lexical retrieval may run concurrently.
-
-Query rewriting might be skipped for simple questions.
-
-Reranking may only be necessary when initial retrieval confidence is weak.
-
-Frequently accessed embeddings can be cached.
-
-Latency optimization should follow measurement, but measurement should exist from the beginning.
+Before the user sees meaningful generated text, more than a second may already have passed. Real systems can be much slower. This means architecture should consider which operations can happen in parallel. Vector and lexical retrieval may run concurrently. Query rewriting might be skipped for simple questions. Reranking may only be necessary when initial retrieval confidence is weak. Frequently accessed embeddings can be cached. Latency optimization should follow measurement, but measurement should exist from the beginning.
 
 ## Cost should be attributed to the pipeline
 
-Generation is often the most visible expense.
-
-It may not be the only meaningful one.
-
-A large corpus may require embedding millions of chunks.
-
-Documents may need to be re-embedded when an embedding model changes.
-
-Query rewriting introduces model calls.
-
-Reranking introduces additional inference.
-
-Large contexts increase generation input tokens.
-
-Multi-query retrieval multiplies some operations.
-
-Evaluation itself consumes resources.
-
-A production system should therefore understand cost at the request level.
-
-For example:
+Generation is often the most visible expense. It may not be the only meaningful one. A large corpus may require embedding millions of chunks. Documents may need to be re-embedded when an embedding model changes. Query rewriting introduces model calls. Reranking introduces additional inference. Large contexts increase generation input tokens. Multi-query retrieval multiplies some operations. Evaluation itself consumes resources. A production system should therefore understand cost at the request level. For example:
 
 ```json
 {
@@ -890,9 +490,7 @@ For example:
 }
 ```
 
-This makes optimization concrete.
-
-Instead of saying:
+This makes optimization concrete. Instead of saying:
 
 > RAG is expensive.
 
@@ -900,25 +498,7 @@ we can identify which stage is responsible.
 
 ## Caching requires understanding what can become stale
 
-Caching looks attractive because many stages appear reusable.
-
-Document embeddings can obviously be stored.
-
-Query embeddings may sometimes be cached.
-
-Retrieved result sets may be cached for repeated queries.
-
-Generated answers may even be cached in constrained domains.
-
-The difficulty is freshness.
-
-If the corpus changes, a cached result may no longer represent the current evidence.
-
-A policy answer cached yesterday may become invalid today.
-
-This means cache keys often need to encode more than the user query.
-
-They may include:
+Caching looks attractive because many stages appear reusable. Document embeddings can obviously be stored. Query embeddings may sometimes be cached. Retrieved result sets may be cached for repeated queries. Generated answers may even be cached in constrained domains. The difficulty is freshness. If the corpus changes, a cached result may no longer represent the current evidence. A policy answer cached yesterday may become invalid today. This means cache keys often need to encode more than the user query. They may include:
 
 - corpus version,
 - permissions,
@@ -931,23 +511,7 @@ Caching should preserve correctness before optimizing speed.
 
 ## Document updates need a lifecycle
 
-A RAG corpus is rarely static forever.
-
-Documents are created.
-
-Documents change.
-
-Documents are removed.
-
-Policies are replaced.
-
-Permissions change.
-
-URLs move.
-
-If the ingestion pipeline only knows how to add new vectors, the index gradually becomes inconsistent with reality.
-
-A useful ingestion system has explicit operations:
+A RAG corpus is rarely static forever. Documents are created. Documents change. Documents are removed. Policies are replaced. Permissions change. URLs move. If the ingestion pipeline only knows how to add new vectors, the index gradually becomes inconsistent with reality. A useful ingestion system has explicit operations:
 
 ```ts
 type IndexOperation =
@@ -957,33 +521,11 @@ type IndexOperation =
   | { type: 'reindex'; documentId: string };
 ```
 
-Updates should remove or supersede stale chunks.
-
-Deletion should actually remove searchable content.
-
-Version changes should preserve provenance where required.
-
-The vector database is not merely a cache.
-
-It becomes part of the application's information state.
-
-That state needs a lifecycle.
+Updates should remove or supersede stale chunks. Deletion should actually remove searchable content. Version changes should preserve provenance where required. The vector database is not merely a cache. It becomes part of the application's information state. That state needs a lifecycle.
 
 ## Indexing should be reproducible
 
-If two engineers run the ingestion pipeline over the same document, they should understand whether the resulting chunks will be identical.
-
-Deterministic chunking helps.
-
-Versioned preprocessing helps.
-
-Explicit embedding-model configuration helps.
-
-Stable document identifiers help.
-
-Logging ingestion metadata helps.
-
-A chunk might carry:
+If two engineers run the ingestion pipeline over the same document, they should understand whether the resulting chunks will be identical. Deterministic chunking helps. Versioned preprocessing helps. Explicit embedding-model configuration helps. Stable document identifiers help. Logging ingestion metadata helps. A chunk might carry:
 
 ```json
 {
@@ -995,17 +537,11 @@ A chunk might carry:
 }
 ```
 
-This may seem like excessive bookkeeping when the system contains fifty documents.
-
-It becomes extremely useful when the index contains hundreds of thousands of chunks and retrieval quality changes after a deployment.
+This may seem like excessive bookkeeping when the system contains fifty documents. It becomes extremely useful when the index contains hundreds of thousands of chunks and retrieval quality changes after a deployment.
 
 ## RAG does not eliminate hallucination
 
-Retrieval provides evidence.
-
-It does not force the model to use that evidence correctly.
-
-The model may still:
+Retrieval provides evidence. It does not force the model to use that evidence correctly. The model may still:
 
 - combine unrelated passages,
 - overgeneralize,
@@ -1015,9 +551,7 @@ The model may still:
 - cite the wrong source,
 - answer beyond the available evidence.
 
-This is why final answer evaluation still matters.
-
-A useful distinction is:
+This is why final answer evaluation still matters. A useful distinction is:
 
 ```text
 Retrieval grounding:
@@ -1027,39 +561,17 @@ Answer grounding:
 Is the generated answer supported by that evidence?
 ```
 
-These are connected but separate problems.
-
-Improving one does not guarantee the other.
+These are connected but separate problems. Improving one does not guarantee the other.
 
 ## Citation quality deserves its own evaluation
 
-A response can contain citations and still be poorly grounded.
-
-The cited document may be relevant to the topic but not support the specific claim.
-
-A citation may support half of a sentence while the model adds an unsupported conclusion.
-
-Several claims may be attached to one broad citation.
-
-The system may cite the source it was shown rather than the source actually needed.
-
-Citation evaluation should therefore ask whether each important claim is supported by the referenced evidence.
-
-This is harder than checking whether citation markers exist.
+A response can contain citations and still be poorly grounded. The cited document may be relevant to the topic but not support the specific claim. A citation may support half of a sentence while the model adds an unsupported conclusion. Several claims may be attached to one broad citation. The system may cite the source it was shown rather than the source actually needed. Citation evaluation should therefore ask whether each important claim is supported by the referenced evidence. This is harder than checking whether citation markers exist.
 
 It is also closer to what users actually care about.
 
 ## Good RAG UX exposes uncertainty without becoming annoying
 
-Users usually do not want to inspect retrieval scores.
-
-They want answers.
-
-But the interface can still communicate evidence quality.
-
-A useful answer may show concise citations directly next to claims.
-
-A weak-evidence response may say:
+Users usually do not want to inspect retrieval scores. They want answers. But the interface can still communicate evidence quality. A useful answer may show concise citations directly next to claims. A weak-evidence response may say:
 
 > I found information about domestic travel reimbursement, but I could not find a policy specifying the international conference limit.
 
@@ -1067,29 +579,13 @@ A conflicting-evidence response may say:
 
 > I found two policies with different limits. The newer document is dated March 2026, while the older one is from 2024.
 
-The objective is not to expose internal complexity.
-
-It is to let system uncertainty appear in a form the user can act on.
+The objective is not to expose internal complexity. It is to let system uncertainty appear in a form the user can act on.
 
 ## Avoid building an agent when retrieval is enough
 
-RAG and agents are frequently combined.
+RAG and agents are frequently combined. Sometimes that is useful. A question may require searching several systems, comparing evidence, following references, or iteratively reformulating queries. But many knowledge tasks do not require an autonomous loop. If one retrieval pass plus generation solves the problem reliably, adding an agent may increase latency and complexity without improving the answer. The same engineering principle applies here as elsewhere: Use the least complex mechanism that satisfies the requirement.
 
-Sometimes that is useful.
-
-A question may require searching several systems, comparing evidence, following references, or iteratively reformulating queries.
-
-But many knowledge tasks do not require an autonomous loop.
-
-If one retrieval pass plus generation solves the problem reliably, adding an agent may increase latency and complexity without improving the answer.
-
-The same engineering principle applies here as elsewhere:
-
-Use the least complex mechanism that satisfies the requirement.
-
-A deterministic retrieval pipeline is easier to evaluate than an open-ended search agent.
-
-An open-ended search agent becomes worthwhile when the information problem genuinely requires iterative reasoning.
+A deterministic retrieval pipeline is easier to evaluate than an open-ended search agent. An open-ended search agent becomes worthwhile when the information problem genuinely requires iterative reasoning.
 
 ## A practical architecture
 
@@ -1150,27 +646,11 @@ For many systems, I prefer starting with something approximately like this:
                  └───────────────────┘
 ```
 
-Not every system needs every box.
-
-The structure simply makes the responsibilities visible.
-
-That visibility matters.
-
-If retrieval quality is weak, we know where to investigate.
-
-If generation is unsupported by sources, we know where to investigate.
-
-If permissions leak, we know which boundary failed.
-
-If latency grows, we can measure individual stages.
-
-Architecture becomes useful when it makes failure easier to locate.
+Not every system needs every box. The structure simply makes the responsibilities visible. That visibility matters. If retrieval quality is weak, we know where to investigate. If generation is unsupported by sources, we know where to investigate. If permissions leak, we know which boundary failed. If latency grows, we can measure individual stages. Architecture becomes useful when it makes failure easier to locate.
 
 ## What I would measure from day one
 
-Even a small RAG system benefits from basic operational measurements.
-
-I would want to know:
+Even a small RAG system benefits from basic operational measurements. I would want to know:
 
 - query latency,
 - retrieval latency,
@@ -1194,91 +674,27 @@ As an evaluation set matures, I would add:
 - unsupported-claim rate,
 - answer completeness.
 
-The point is not to create a huge observability platform immediately.
-
-The point is to make improvement measurable.
+The point is not to create a huge observability platform immediately. The point is to make improvement measurable.
 
 ## What I would not optimize first
 
-I would not begin by adding five retrieval strategies.
-
-I would not immediately introduce a knowledge graph.
-
-I would not create a multi-agent research system.
-
-I would not automatically rewrite every query.
-
-I would not use the largest available reranker.
-
-I would not retrieve fifty chunks because the model has enough context.
-
-I would not spend days tuning prompts before measuring retrieval quality.
-
-I would first answer a much simpler question:
+I would not begin by adding five retrieval strategies. I would not immediately introduce a knowledge graph. I would not create a multi-agent research system. I would not automatically rewrite every query. I would not use the largest available reranker. I would not retrieve fifty chunks because the model has enough context. I would not spend days tuning prompts before measuring retrieval quality. I would first answer a much simpler question:
 
 > For the questions users actually ask, can this system consistently retrieve the evidence required to answer them?
 
-If the answer is no, everything downstream is secondary.
-
-If the answer is yes, generation becomes much easier to improve.
+If the answer is no, everything downstream is secondary. If the answer is yes, generation becomes much easier to improve.
 
 ## The strongest RAG systems make retrieval almost invisible
 
-Users should not need to understand embeddings.
+Users should not need to understand embeddings. They should not need to understand chunk size. They should not need to understand reranking. They should not need to understand why one query used lexical retrieval while another used semantic retrieval. They should experience a system that finds the right information, explains the result clearly, cites where it came from, and admits when the available evidence is insufficient. Achieving that experience requires a surprising amount of infrastructure. The irony is that the better the infrastructure becomes, the less visible it becomes.
 
-They should not need to understand chunk size.
-
-They should not need to understand reranking.
-
-They should not need to understand why one query used lexical retrieval while another used semantic retrieval.
-
-They should experience a system that finds the right information, explains the result clearly, cites where it came from, and admits when the available evidence is insufficient.
-
-Achieving that experience requires a surprising amount of infrastructure.
-
-The irony is that the better the infrastructure becomes, the less visible it becomes.
-
-The user sees an answer.
-
-Behind that answer exists document parsing, metadata, indexing, access control, retrieval, ranking, context construction, generation, citation mapping, evaluation, and observability.
-
-That complexity is justified only if it produces a simpler experience at the surface.
+The user sees an answer. Behind that answer exists document parsing, metadata, indexing, access control, retrieval, ranking, context construction, generation, citation mapping, evaluation, and observability. That complexity is justified only if it produces a simpler experience at the surface.
 
 ## Beyond embeddings
 
-RAG is sometimes reduced to a vector database plus an LLM.
+RAG is sometimes reduced to a vector database plus an LLM. That description captures the prototype. It does not capture the production system. The production system is fundamentally about managing evidence. How is information represented? How is relevance determined? How is freshness preserved? Which source takes precedence? Who is allowed to retrieve it? How does the system know when the evidence is insufficient? How can a developer reconstruct why an answer was produced? How do we measure whether a change made retrieval better?
 
-That description captures the prototype.
-
-It does not capture the production system.
-
-The production system is fundamentally about managing evidence.
-
-How is information represented?
-
-How is relevance determined?
-
-How is freshness preserved?
-
-Which source takes precedence?
-
-Who is allowed to retrieve it?
-
-How does the system know when the evidence is insufficient?
-
-How can a developer reconstruct why an answer was produced?
-
-How do we measure whether a change made retrieval better?
-
-How do we keep the index synchronized with reality?
-
-Once those questions become the center of the architecture, the choice of vector database starts to feel much less important.
-
-The difficult part was never storing embeddings.
-
-The difficult part was building an information system that a probabilistic model could depend on.
-
-And that is what separates a RAG demo from a RAG system that survives production.
+How do we keep the index synchronized with reality? Once those questions become the center of the architecture, the choice of vector database starts to feel much less important. The difficult part was never storing embeddings. The difficult part was building an information system that a probabilistic model could depend on. And that is what separates a RAG demo from a RAG system that survives production.
 
 [^synthetic]
 [^metrics]

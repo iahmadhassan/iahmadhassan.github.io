@@ -533,34 +533,50 @@ const hasSecondaryMetadata =
 
   {
     recentPosts.length > 0 && (
-      <div class="mt-12 border-t border-border/40 pt-8">
+      <div class="mt-12 border-t border-border/50 pt-8">
         <div class="mb-6 flex items-center justify-between">
           <h3 class="font-title text-xl font-normal text-content">Recent Posts</h3>
           <a
             href="/writing"
-            class="text-xs font-normal text-muted transition-colors hover:text-accent"
+            class="text-xs font-normal text-muted transition-colors hover:text-content font-publication no-underline"
           >
-            See All
+            See All →
           </a>
         </div>
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
-          {recentPosts.map((item) => (
-            <a href={`/writing/${item.id}`} class="group flex flex-col space-y-3">
-              {item.data.heroImage && (
-                <div class="aspect-video w-full overflow-hidden rounded bg-canvas">
-                  <img
-                    src={item.data.heroImage.src}
-                    alt={item.data.heroImage.alt}
-                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          {recentPosts.map((item) => {
+            return (
+              <a
+                href={`/writing/${item.id}`}
+                class="group flex flex-col justify-between rounded-control border border-border/60 bg-surface/40 p-3.5 transition-colors hover:border-border hover:bg-surface no-underline hover:no-underline max-w-[320px]"
+              >
+                <div>
+                  {item.data.heroImage && (
+                    <div class="aspect-[471/353] w-full overflow-hidden rounded-xs bg-surface mb-2.5">
+                      <img
+                        src={item.data.heroImage.src}
+                        alt={item.data.heroImage.alt}
+                        class="h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div class="flex items-center gap-1.5 text-[11px] text-muted font-publication mb-1.5">
+                    <img
+                      src={homepageConfig.portrait.src}
+                      alt={homepageConfig.portrait.alt}
+                      class="h-4 w-4 rounded-full object-cover border border-border/40"
+                    />
+                    <span>{siteConfig.name}</span>
+                    <span>·</span>
+                    <time datetime={item.data.publishedAt.toISOString()}>{formatPublicationDate(item.data.publishedAt)}</time>
+                  </div>
+                  <h4 class="font-title text-base font-normal text-content leading-snug group-hover:text-accent transition-colors line-clamp-2">
+                    {item.data.title}
+                  </h4>
                 </div>
-              )}
-              <h4 class="line-clamp-2 font-title text-base font-normal text-content transition-colors group-hover:text-accent">
-                {item.data.title}
-              </h4>
-              <p class="text-xs text-muted">{formatPublicationDate(item.data.publishedAt)}</p>
-            </a>
-          ))}
+              </a>
+            );
+          })}
         </div>
       </div>
     )
