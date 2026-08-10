@@ -33,7 +33,7 @@ const hasImage = data.heroImage !== undefined;
       data.heroImage && (
         <a
           href={`/writing/${entry.id}`}
-          class="block overflow-hidden rounded-xs border border-border-strong/70 bg-surface aspect-[4/3] w-full"
+          class="block overflow-hidden rounded-xs bg-surface aspect-[4/3] w-full"
         >
           <EditorialImage
             image={data.heroImage}
@@ -50,7 +50,7 @@ const hasImage = data.heroImage !== undefined;
           <img
             src={homepageConfig.portrait.src}
             alt={homepageConfig.portrait.alt}
-            class="h-9 w-9 rounded-full object-cover border border-border-strong/60"
+            class="h-9 w-9 rounded-full object-cover border border-border/50"
             width={36}
             height={36}
           />
@@ -81,7 +81,7 @@ const hasImage = data.heroImage !== undefined;
 
       <!-- Divider line & Comments -->
       <div class="mt-6">
-        <div class="w-full border-t border-border-strong/60 mb-3"></div>
+        <div class="w-full border-t border-border/50 mb-3"></div>
         <a
           href={`/writing/${entry.id}#article-comment-form`}
           class="text-xs text-muted hover:text-content transition-colors font-publication"

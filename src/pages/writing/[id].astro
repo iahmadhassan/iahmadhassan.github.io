@@ -80,12 +80,12 @@ const hasSecondaryMetadata =
   </Fragment>
 
   <Fragment slot="header">
-    <div class="flex items-center justify-between text-sm text-content border-b border-border-strong/60 pb-4 mb-6">
+    <div class="flex items-center justify-between text-sm text-content border-b border-border/60 pb-4 mb-6">
       <div class="flex items-center gap-3.5">
         <img
           src={homepageConfig.portrait.src}
           alt={homepageConfig.portrait.alt}
-          class="h-11 w-11 rounded-full object-cover border border-border-strong/60"
+          class="h-11 w-11 rounded-full object-cover border border-border/60"
           width={44}
           height={44}
         />
@@ -473,7 +473,7 @@ const hasSecondaryMetadata =
           {recentPosts.map((item) => (
             <a href={`/writing/${item.id}`} class="group flex flex-col space-y-3">
               {item.data.heroImage && (
-                <div class="aspect-video w-full overflow-hidden rounded border border-border bg-canvas">
+                <div class="aspect-video w-full overflow-hidden rounded bg-canvas">
                   <img
                     src={item.data.heroImage.src}
                     alt={item.data.heroImage.alt}
