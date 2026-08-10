@@ -1,0 +1,39 @@
+---
+title: 'When Not to Use an LLM'
+description: 'A practical argument for keeping deterministic software deterministic, and using language models only where ambiguity, interpretation, and flexible reasoning actually create value.'
+publishedAt: '2026-08-06T14:20:00+05:00'
+draft: false
+tags:
+  - llm-systems
+  - software-design
+  - engineering
+---
+
+## The most useful AI decision can be not using AI
+
+When language models become capable enough to solve increasingly broad classes of problems, it becomes tempting to place them everywhere.
+
+A new feature needs to classify something, so we call a model. A workflow needs to choose between several actions, so we call a model. A user enters imperfect data, so we call a model. An application needs to transform one structure into another, so we call a model again.
+
+The result can feel sophisticated because the software appears flexible. It can understand natural language, tolerate unusual inputs, and produce outputs that would have required much more explicit programming only a few years ago.
+
+But flexibility has a cost.
+
+A language model introduces uncertainty into a system. The same input may not always produce exactly the same output. Execution costs money. Requests take time. Providers fail. Models change. Prompts evolve. Context has limits. Structured output can still be semantically wrong even when it is syntactically valid.
+
+That does not make language models unreliable technology.
+
+It means they should be used where their uncertainty buys something useful.
+
+## Deterministic software already solves many problems extremely well
+
+Consider a system that needs to determine whether a user is old enough to access a feature.
+
+If the requirement is simply that the user must be at least eighteen years old, this is not a reasoning problem.
+
+It is a comparison.
+
+```ts
+function canAccessFeature(age: number): boolean {
+  return age >= 18;
+}

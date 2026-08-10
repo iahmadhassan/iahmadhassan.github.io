@@ -22,39 +22,40 @@ const readingTime = calculateReadingTime(entry.body ?? '');
 const hasImage = data.heroImage !== undefined;
 ---
 
-<article class="min-w-0 py-8 border-b border-border/40 last:border-b-0">
+<article class="min-w-0 py-8 md:py-10">
   <div
     class:list={[
-      'min-w-0 grid gap-6 items-center',
-      hasImage ? 'grid-cols-1 md:grid-cols-[minmax(0,0.45fr)_minmax(0,0.55fr)] md:gap-8' : 'grid-cols-1',
+      'min-w-0 grid gap-6 md:gap-10 items-start',
+      hasImage ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1',
     ]}
   >
     {
       data.heroImage && (
         <a
           href={`/writing/${entry.id}`}
-          class="block overflow-hidden rounded border border-border/60 bg-surface aspect-[4/3] group"
+          class="block overflow-hidden rounded-xs border border-border-strong/70 bg-surface aspect-[4/3] w-full"
         >
           <EditorialImage
             image={data.heroImage}
-            class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            class="w-full h-full object-cover"
           />
         </a>
       )
     }
 
-    <div class="flex flex-col justify-between h-full py-1">
+    <div class="flex flex-col justify-between h-full pt-1">
       <div>
-        <div class="flex items-center gap-2.5 text-xs text-content mb-3">
+        <!-- Author Meta Header -->
+        <div class="flex items-center gap-3 text-xs text-content mb-3">
           <img
             src={homepageConfig.portrait.src}
             alt={homepageConfig.portrait.alt}
-            class="h-6 w-6 rounded-full object-cover border border-border"
-            width={24}
-            height={24}
+            class="h-9 w-9 rounded-full object-cover border border-border-strong/60"
+            width={36}
+            height={36}
           />
-          <div class="flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
-            <span class="font-medium text-content">{siteConfig.name}</span>
+          <div class="flex flex-wrap items-center gap-x-1.5 text-xs text-muted font-publication">
+            <span class="font-normal text-content">{siteConfig.name}</span>
             <span aria-hidden="true">·</span>
             <time datetime={publicationDateTime}>{publicationDate}</time>
             <span aria-hidden="true">·</span>
@@ -62,7 +63,8 @@ const hasImage = data.heroImage !== undefined;
           </div>
         </div>
 
-        <Heading class="font-title font-normal text-content text-xl md:text-2xl leading-snug tracking-normal">
+        <!-- Title -->
+        <Heading class="font-title font-normal text-content text-[24px] sm:text-[28px] leading-[32px] sm:leading-[38px] tracking-normal mb-3">
           <a
             href={`/writing/${entry.id}`}
             class="text-content hover:text-accent transition-colors no-underline"
@@ -71,15 +73,18 @@ const hasImage = data.heroImage !== undefined;
           </a>
         </Heading>
 
-        <p class="mt-2.5 text-sm md:text-base leading-relaxed text-muted font-publication line-clamp-3">
+        <!-- Description -->
+        <p class="text-sm sm:text-[15px] leading-relaxed text-muted font-publication line-clamp-4">
           {data.description}
         </p>
       </div>
 
-      <div class="mt-5 pt-3 border-t border-border/40 flex items-center justify-between text-xs text-muted">
+      <!-- Divider line & Comments -->
+      <div class="mt-6">
+        <div class="w-full border-t border-border-strong/60 mb-3"></div>
         <a
           href={`/writing/${entry.id}#article-comment-form`}
-          class="hover:text-content transition-colors font-publication"
+          class="text-xs text-muted hover:text-content transition-colors font-publication"
         >
           0 comments
         </a>
