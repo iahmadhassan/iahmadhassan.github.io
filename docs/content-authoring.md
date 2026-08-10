@@ -163,6 +163,12 @@ static authoring. The route template owns the page's only `<h1>`, so an authored
 introduce another level-one heading. Begin body sections at `##` and descend semantically from
 there.
 
+Detail routes automatically build an on-page table of contents from Astro's heading metadata. Use
+`##` for main body sections and `###` for nested subsections. `####` remains valid document
+structure, but it is intentionally not included in the generated table of contents. Do not manually
+write a duplicate table of contents. Astro generates heading IDs; do not add duplicate permalink
+markup, visible anchor icons, or copy-link controls in authored MDX.
+
 Use ordinary Markdown syntax for the current technical publishing layer:
 
 - `##` for primary body sections, then `###` and `####` for nested sections.
@@ -318,6 +324,27 @@ References section:
 
 Automatic BibTeX, CSL, DOI lookup, source metadata fetching, citation numbering, and author-year
 formatting are intentionally not implemented yet.
+
+### Related Content
+
+Related content is generated automatically and statically. The current algorithm is deliberately
+transparent:
+
+1. Only entries from the same collection are eligible.
+2. The current entry is excluded.
+3. A candidate must share at least one exact authored tag.
+4. Entries with more shared tags rank first.
+5. Newer `publishedAt` breaks shared-tag ties.
+6. The stable content ID breaks exact ties.
+7. At most 3 related entries render.
+
+Tags are semantic discovery metadata. Choose meaningful tags that describe the work, writing, or
+research accurately. Do not add irrelevant tags merely to manipulate related-content ordering. If no
+same-collection public entries share tags, no Related section appears.
+
+Related-content ranking does not analyze body text, title similarity, AI embeddings, popularity,
+clicks, user tracking, analytics, cookies, personalization, or external APIs. There is no
+`relatedPosts` frontmatter field yet.
 
 Although `@astrojs/mdx` supports broader behavior, the current publishing pipeline does not establish
 React components, hydration directives, arbitrary browser scripts, copy buttons, line numbers, code

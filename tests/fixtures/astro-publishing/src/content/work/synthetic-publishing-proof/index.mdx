@@ -27,6 +27,26 @@ The conditional probability <Math tex={String.raw`p(y \mid x)`} /> appears inlin
 
 The paragraph includes SYNTHETIC_PUBLISHING_BODY_MARKER so the fixture can prove that production output remains isolated.
 
+## Architecture
+
+### Parsing
+
+The parser turns synthetic source text into a normalized intermediate representation.
+
+### Execution
+
+The executor walks the normalized representation without adding browser runtime behavior.
+
+## Evaluation
+
+### Constraints
+
+The fixture checks structural output rather than real model or product claims.
+
+#### Deep implementation note
+
+This h4 remains valid article structure but should not appear in the generated table of contents.
+
 - One unordered item with enough text to wrap naturally inside the reading measure.
 - Another unordered item that contains `inline code` without needing a visual badge.
   - A nested unordered item.

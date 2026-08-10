@@ -128,6 +128,26 @@ describe('real Astro technical publishing fixture', () => {
       expect(html).toMatch(
         /<h2 id="references">References<\/h2>[\s\S]*<ol>[\s\S]*Static Mathematical Rendering[\s\S]*Footnote and Reference Authoring[\s\S]*<\/ol>/,
       );
+      expect(html).toMatch(/<nav[^>]*aria-label="On this page"[^>]*>/);
+      expect(html).toContain('On this page');
+      expect(html).toContain('href="#architecture"');
+      expect(html).toContain('href="#parsing"');
+      expect(html).toContain('href="#execution"');
+      expect(html).toContain('href="#evaluation"');
+      expect(html).toContain('href="#constraints"');
+      expect(html).toContain('href="#references"');
+      expect(html).toContain('id="architecture"');
+      expect(html).toContain('id="parsing"');
+      expect(html).toContain('id="execution"');
+      expect(html).toContain('id="evaluation"');
+      expect(html).toContain('id="constraints"');
+      expect(html).toContain('<h4 id="deep-implementation-note">Deep implementation note</h4>');
+      expect(html).not.toContain('href="#deep-implementation-note"');
+      expect(html).not.toContain('href="#footnote-label"');
+      expect(html).toMatch(/href="#architecture"[\s\S]*href="#parsing"[\s\S]*href="#execution"/);
+      expect(html).toMatch(
+        /<section[^>]*aria-labelledby="related-content-heading"[^>]*>[\s\S]*<h2[^>]*>Related work<\/h2>[\s\S]*href="\/work\/synthetic-related-proof"[\s\S]*Synthetic Related Proof[\s\S]*Synthetic related-content item used only by the publishing fixture\.[\s\S]*<\/section>/,
+      );
       expect(html).toContain('href="https://example.com/static-math"');
       expect(html).toContain('href="https://example.com/footnotes"');
       expect(html).not.toMatch(/katex.*\.js/i);
@@ -155,6 +175,7 @@ describe('real Astro technical publishing fixture', () => {
     expect(contentCss).toContain('.content-flow .content-math--display');
     expect(contentCss).toContain('.content-flow [data-footnotes]');
     expect(contentCss).toContain('.content-flow [data-footnotes] .sr-only');
+    expect(contentCss).toContain('scroll-margin-block-start');
   });
 });
 

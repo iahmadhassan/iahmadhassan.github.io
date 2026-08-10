@@ -3,6 +3,9 @@ import '../../../../../../src/styles/content.css';
 
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 
+import RelatedContent from '../../../../../../src/components/publishing/RelatedContent.astro';
+import TableOfContents from '../../../../../../src/components/publishing/TableOfContents.astro';
+import { buildTableOfContents } from '../../../../../../src/lib/content/headings';
 import { createEntryStaticPaths } from '../../../../../../src/lib/content/static-paths';
 
 type WorkEntry = CollectionEntry<'work'>;
@@ -18,7 +21,15 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const tableOfContents = buildTableOfContents(headings);
+const relatedItems = [
+  {
+    href: '/work/synthetic-related-proof',
+    title: 'Synthetic Related Proof',
+    description: 'Synthetic related-content item used only by the publishing fixture.',
+  },
+];
 ---
 
 <!doctype html>
@@ -33,7 +44,9 @@ const { Content } = await render(entry);
       <article>
         <h1>{entry.data.title}</h1>
         <div class="content-flow publication-content">
+          <TableOfContents items={tableOfContents} />
           <Content />
+          <RelatedContent title="Related work" items={relatedItems} />
         </div>
       </article>
     </main>

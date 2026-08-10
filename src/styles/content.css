@@ -19,6 +19,10 @@
   line-height: 1.25;
 }
 
+.content-flow :where(h2, h3, h4)[id] {
+  scroll-margin-block-start: 2rem;
+}
+
 .content-flow h2 {
   font-size: 1.65rem;
 }

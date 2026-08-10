@@ -1,0 +1,72 @@
+---
+import type { TocItem } from '../../lib/content/headings';
+import { countTocHeadings } from '../../lib/content/headings';
+
+interface Props {
+  items: TocItem[];
+}
+
+const { items } = Astro.props;
+const shouldRender = countTocHeadings(items) >= 2;
+---
+
+{
+  shouldRender && (
+    <nav class="table-of-contents" aria-label="On this page">
+      <p class="table-of-contents__label">On this page</p>
+      <ol>
+        {items.map((item) => (
+          <li>
+            <a href={`#${item.slug}`}>{item.text}</a>
+            {item.children.length > 0 && (
+              <ol>
+                {item.children.map((child) => (
+                  <li>
+                    <a href={`#${child.slug}`}>{child.text}</a>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+<style>
+  .table-of-contents {
+    margin-block: 2rem;
+    border-block: 1px solid var(--sys-border);
+    padding-block: 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .table-of-contents__label {
+    margin: 0 0 0.75rem;
+    color: var(--sys-accent);
+    font-family: var(--sys-font-interface);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .table-of-contents ol {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+
+  .table-of-contents ol ol {
+    margin-block-start: 0.35rem;
+    padding-inline-start: 1rem;
+  }
+
+  .table-of-contents li + li {
+    margin-block-start: 0.4rem;
+  }
+
+  .table-of-contents a {
+    overflow-wrap: anywhere;
+    text-decoration-thickness: 0.06em;
+  }
+</style>

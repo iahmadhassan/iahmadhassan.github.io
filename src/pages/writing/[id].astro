@@ -3,11 +3,15 @@ import { render } from 'astro:content';
 
 import TagList from '../../components/content/TagList.astro';
 import EditorialImage from '../../components/media/EditorialImage.astro';
+import RelatedContent from '../../components/publishing/RelatedContent.astro';
+import TableOfContents from '../../components/publishing/TableOfContents.astro';
 import { siteConfig } from '../../config/site';
 import ContentLayout from '../../layouts/ContentLayout.astro';
 import { getBuildPublicationInstant } from '../../lib/content/build-time';
 import { formatPublicationDate } from '../../lib/content/dates';
+import { buildTableOfContents } from '../../lib/content/headings';
 import { getPublicWriting } from '../../lib/content/queries';
+import { getRelatedEntries } from '../../lib/content/related';
 import { createEntryStaticPaths } from '../../lib/content/static-paths';
 
 type PublicWritingEntry = Awaited<ReturnType<typeof getPublicWriting>>[number];
@@ -25,7 +29,15 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { data } = entry;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const tableOfContents = buildTableOfContents(headings);
+const buildInstant = getBuildPublicationInstant();
+const publicWriting = await getPublicWriting(buildInstant);
+const relatedWriting = getRelatedEntries(entry, publicWriting).map((relatedEntry) => ({
+  href: `/writing/${relatedEntry.id}`,
+  title: relatedEntry.data.title,
+  description: relatedEntry.data.description,
+}));
 const title = `${data.title} — ${siteConfig.name}`;
 const layoutProps = {
   title,
@@ -88,5 +100,7 @@ const hasSecondaryMetadata =
     {data.heroImage && <EditorialImage image={data.heroImage} class="mt-8 h-auto w-full" />}
   </Fragment>
 
+  <TableOfContents items={tableOfContents} />
   <Content />
+  <RelatedContent title="Related writing" items={relatedWriting} />
 </ContentLayout>
