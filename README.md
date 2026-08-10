@@ -2,10 +2,10 @@
   <img src="./public/images/avatar.png" width="100" alt="Ahmad Hassan" />
 </p>
 
-<h1 align="center">Ahmad Hassan — Portfolio</h1>
+<h1 align="center"><font color="#0f172a" face="monospace">Ahmad Hassan Portfolio</font></h1>
 
 <p align="center">
-  Static personal portfolio and technical publishing system built on Astro.
+  Static personal publishing platform built on Astro
 </p>
 
 <p align="center">
@@ -17,252 +17,229 @@
   <img alt="pnpm" src="https://img.shields.io/badge/pnpm-11.18-F69220?style=flat-square&logo=pnpm&logoColor=white" />
 </p>
 
----
+<hr />
 
-A deliberate, engineering-grade portfolio for presenting Work, Writing, and Research. Content is authored in MDX, validated through strict schemas, filtered by publication state, and emitted as fully static HTML — with no runtime, no CMS, no database, and no deployment adapter.
+A deliberate engineering grade portfolio designed for presenting Work, Writing, and Research. Content is authored in MDX, validated through strict schemas, filtered by publication state, and emitted as fully static HTML with zero runtime dependencies, no external CMS, no database, and no deployment adapter.
 
-## Status
+## System Status
 
-| Area                       | State                          |
-| -------------------------- | ------------------------------ |
-| Application infrastructure | ✅ Complete                    |
-| UI & media polish          | 🔄 Ongoing                     |
-| Production content         | ⏳ Intentionally pending       |
-| Deployment domain          | ⏳ Provider and origin pending |
+| System Component | Operational State |
+| Architecture Core | Complete |
+| User Interface Polish | Active Progress |
+| Production Content | Pending |
+| Production Domain | Pending |
 
-> This is a personal portfolio system, not an open-source community project.
+This repository is structured as a private publishing system rather than an open source community project.
 
----
+<hr />
 
-## Architecture
+## System Architecture
 
-```
-MDX content  ─────────────────────────────────────────────────┐
-                                                               │
-  src/content/{work,writing,research}/<id>/index.mdx          │
-                          │                                    │
-                          ▼                                    │
-          Astro Content Collections + strict schemas           │
-                          │                                    │
-                          ▼                                    │
-     Publication filtering (draft / schedule / timestamp)      │
-                          │                                    │
-                          ▼                                    │
-              Static routes  ─────────────────────────────────┤
-                          │                                    │
-                          ▼                                    │
-    SEO · Open Graph · JSON-LD · RSS · Sitemap · Robots       │
-                          │                                    │
-                          ▼                                    │
-                        dist/  ◄──────────────────────────────┘
-                          │
-                          ▼
-              Pagefind static search index
+```text
+[ MDX Content Sources ]
+          │
+          ▼
+[ Astro Content Collections with Schemas ]
+          │
+          ▼
+[ Publication Filtering and Validation Rules ]
+          │
+          ▼
+[ Static Page Generator ]
+          │
+          ▼
+[ Static Distribution Output ]  ========>  [ Pagefind Search Index ]
 ```
 
-The site is **static-first**. Normal pages ship zero framework JavaScript. The theme toggle uses a small inline script; Pagefind loads browser JS exclusively on `/search`.
+The system is static first. Main pages load zero framework JavaScript. The theme toggle uses a lightweight inline script block. Pagefind loads browser JavaScript exclusively on the search page.
 
----
+<hr />
 
-## Capabilities
+## Core Capabilities
 
-<details open>
-<summary><strong>Content</strong></summary>
+### Content Engine
 
-- Three top-level collections: **Work**, **Writing**, **Research**
-- Folder-per-entry layout with permanent public IDs
-- MDX-only entry bodies
-- Strict Zod frontmatter schemas
-- Draft, unscheduled, and scheduled-publication filtering
-- Deterministic timestamp-based publication ordering
+- Work, Writing, and Research content collections
+- Folder based content layout with permanent public identifiers
+- MDX content bodies
+- Strict Zod schemas for metadata validation
+- Draft, unscheduled, and scheduled publication filters
+- Deterministic timestamp based publication sorting
 
-</details>
+### Publishing Pipeline
 
-<details open>
-<summary><strong>Publishing</strong></summary>
+- Syntax highlighted code blocks via Astro Shiki (using GitHub Light and GitHub Dark)
+- Static KaTeX math compilation
+- Native figures, tables, and callout components
+- Footnotes and citation friendly layouts
+- Automated table of contents with header tracking
+- Related content discovery utilities
+- Print optimized stylesheet rules
 
-- Syntax-highlighted code via Astro/Shiki (light `github-light` · dark `github-dark`)
-- Static KaTeX mathematics rendering
-- Figures, tables, and callout components
-- Footnotes and citation-friendly structure
-- Auto-generated table of contents with heading navigation
-- Related-content utilities
-- Print-optimised long-document stylesheet
+### Discovery and Metadata
 
-</details>
+- Outer canonical URL generation per page entry
+- Open Graph and Twitter card tags
+- JSON LD structured data profiles
+- Automated RSS feed generation
+- Automated XML sitemaps
+- Custom robots configuration
+- Static Pagefind index searching
+- Build artifact verification suite
 
-<details open>
-<summary><strong>Discovery</strong></summary>
+### Verification and Safety
 
-- Canonical URL handling per entry
-- Open Graph + Twitter Card metadata
-- JSON-LD structured data
-- RSS feed (`/rss.xml`)
-- Auto-generated XML sitemap
-- `robots.txt` output
-- Static Pagefind full-text search
-- Generated-output audit scripts
+- Astro static target compiler
+- Strict TypeScript enforcement
+- Tailwind CSS v4 styling architecture
+- Vitest test suite and isolated build fixtures
+- Continuous integration validation rules
+- Site origin validation guard
+- Distribution auditor checking output directories
 
-</details>
+<hr />
 
-<details open>
-<summary><strong>Engineering</strong></summary>
+## Technology Stack
 
-- Astro `output: 'static'` — zero server runtime
-- Strict TypeScript throughout
-- Tailwind CSS v4 with a semantic design-token layer
-- Vitest unit tests + isolated Astro fixture builds
-- CI validation workflow (`.github/workflows/ci.yml`)
-- Release-origin guard — blocks builds against non-HTTPS or placeholder origins
-- Dist auditor verifies generated artifact contracts
+| Dependency | Purpose |
+| Astro 7 | Static site compiler |
+| TypeScript 6 | Static type system |
+| Tailwind CSS v4 | Style compilation |
+| MDX | Component driven content |
+| Shiki | Static syntax highlighting |
+| KaTeX | Static equation layout |
+| Pagefind | Client side static search |
+| Vitest | Isolation testing framework |
 
-</details>
+<hr />
 
----
+## Repository Topology
 
-## Tech Stack
-
-| Technology                                     | Role                                     |
-| ---------------------------------------------- | ---------------------------------------- |
-| [Astro 7](https://astro.build)                 | Static site framework                    |
-| [TypeScript 6](https://www.typescriptlang.org) | Type safety across all source            |
-| [Tailwind CSS v4](https://tailwindcss.com)     | Utility-first styling with design tokens |
-| [MDX](https://mdxjs.com)                       | Richly-composed content format           |
-| [Shiki](https://shiki.style)                   | Zero-runtime syntax highlighting         |
-| [KaTeX](https://katex.org)                     | Static math rendering                    |
-| [Pagefind](https://pagefind.app)               | Static full-text search                  |
-| [Vitest](https://vitest.dev)                   | Fast unit and fixture testing            |
-
----
-
-## Repository Structure
-
-```
+```text
 .
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                  # CI pipeline
+│       └── ci.yml                  # Validation pipeline
 ├── docs/
-│   ├── content-authoring.md        # Authoring contract
-│   └── deployment.md               # Release and hosting guidance
+│   ├── content-authoring.md        # Content guidelines
+│   └── deployment.md               # Deploy guidelines
 ├── public/
 │   └── images/
 │       └── avatar.png
 ├── scripts/
-│   ├── audit-dist.mjs              # Generated-output auditor
-│   └── verify-site-origin.mjs     # Release-origin guard
+│   ├── audit-dist.mjs              # Dist validation script
+│   └── verify-site-origin.mjs     # Domain validation script
 ├── src/
 │   ├── assets/
-│   │   └── fonts/                  # Self-hosted Lato
-│   ├── components/                 # Astro UI components
-│   ├── config/                     # Site-wide constants
-│   ├── content/                    # MDX content collections
+│   │   └── fonts/                  # Self hosted fonts
+│   ├── components/                 # Shared UI elements
+│   ├── config/                     # Configuration properties
+│   ├── content/                    # MDX source directories
 │   │   ├── work/
 │   │   ├── writing/
 │   │   └── research/
-│   ├── layouts/                    # Page shell layouts
-│   ├── lib/                        # Publication logic and utilities
-│   ├── pages/                      # File-based routes
-│   └── styles/                     # Global CSS and design tokens
-├── tests/                          # Vitest test suite (240 tests)
-├── instruction.md                  # Owner operating manual
+│   ├── layouts/                    # HTML structure shells
+│   ├── lib/                        # Engine and publication rules
+│   ├── pages/                      # Target entry routes
+│   └── styles/                     # Core CSS rules
+├── tests/                          # Automated check cases
+├── instruction.md                  # System manual
 ├── astro.config.mjs
 ├── package.json
 └── tsconfig.json
 ```
 
-> `dist/`, `.astro/`, and `node_modules/` are generated and not part of the source tree.
+Build outputs, cache folders, and package dependencies are excluded from source control.
 
----
+<hr />
 
-## Getting Started
+## Development Environment
 
-**Requirements:** Node.js `22.23.2` (see `.nvmrc`) · pnpm `11.18.0`
+Requirements: Node.js 22.23.2, pnpm 11.18.0
 
 ```sh
-# Install dependencies
+# Setup packages
 pnpm install --frozen-lockfile
 
-# Start development server
+# Dev server local run
 pnpm dev
 
-# Full local validation pass
+# System validation verify
 pnpm verify
 ```
 
----
+<hr />
 
-## Commands
+## Commands Reference
 
-| Command              | Description                                     |
-| -------------------- | ----------------------------------------------- |
-| `pnpm dev`           | Start the Astro dev server                      |
-| `pnpm build`         | Emit static output to `dist/`                   |
-| `pnpm build:search`  | Build site and generate Pagefind index          |
-| `pnpm search:index`  | Index an existing `dist/` with Pagefind         |
-| `pnpm search:serve`  | Preview search locally                          |
-| `pnpm preview`       | Serve the production `dist/` locally            |
-| `pnpm check`         | Astro + TypeScript diagnostics                  |
-| `pnpm test`          | Run the full Vitest suite (one-shot)            |
-| `pnpm format`        | Auto-format all source files                    |
-| `pnpm format:check`  | Check formatting without writing                |
-| `pnpm audit:dist`    | Audit generated static artifacts                |
-| `pnpm verify`        | Full local validation sequence                  |
-| `pnpm release:check` | Production-origin validation + full release run |
+| Script Execution | Output Description |
+| pnpm dev | Runs the dev environment |
+| pnpm build | Compiles static pages to the dist directory |
+| pnpm build:search | Compiles pages and builds the search index |
+| pnpm search:index | Compiles Pagefind index files |
+| pnpm search:serve | Serves search outputs locally |
+| pnpm preview | Previews production builds |
+| pnpm check | Runs diagnostic checks |
+| pnpm test | Runs Vitest validation suite |
+| pnpm format | Executes Prettier format pass |
+| pnpm format:check | Verifies formatting rules |
+| pnpm audit:dist | Evaluates compiled HTML assets |
+| pnpm verify | Executes clean test pipeline |
+| pnpm release:check | Validates production builds |
 
-**Production release:**
+For production compilation:
 
 ```sh
 SITE_URL=https://example.com pnpm release:check
 ```
 
-> `https://portfolio.invalid` is the development placeholder. The release guard explicitly blocks it.
+The system blocks builds if using the development placeholder domain.
 
----
+<hr />
 
-## Content Authoring
+## Content Authoring Specification
 
-Entries live in folder-per-entry MDX files. The folder name is the permanent public URL segment:
+Content entries are structured in folder bundles containing index files:
 
-```
+```text
 src/content/work/<id>/index.mdx
 src/content/writing/<id>/index.mdx
 src/content/research/<id>/index.mdx
 ```
 
-Content is published only when it satisfies schema validation, is not in draft state, passes the scheduled-publication timestamp, and has a valid publication date. See the authoring docs for the complete contract.
+The folder identifier represents the permanent public resource locator. Entries are compiled when they pass Zod validation, are marked active, and match chronological publishing windows.
 
-**References:**
+### Reference Manuals
 
-- [`instruction.md`](instruction.md) — Owner operating manual and repository rules
-- [`docs/content-authoring.md`](docs/content-authoring.md) — Schema, dates, media, and MDX authoring contract
-- [`docs/deployment.md`](docs/deployment.md) — Release process and static-hosting guidance
+- [Operating Manual](instruction.md)
+- [Content Guidelines](docs/content-authoring.md)
+- [Deployment Specification](docs/deployment.md)
 
----
+<hr />
 
-## Testing
+## Testing Details
 
-The suite runs 240 tests across 17 files covering:
+The check suite executes 240 tests across 17 spec files checking:
 
-- Content ID generation and folder-layout rules
-- Collection schema validation and date contracts
-- Publication filtering, sorting, and query behaviour
-- Static-path generation
-- Real Astro MDX fixture builds (isolated from production content)
-- Technical prose component rendering
-- SEO and generated-output contracts
-- Release-origin guard validation
+- Asset folder paths and resource identifier routing
+- Validation schemas and frontmatter rules
+- Publication schedules and filter options
+- Output page structures
+- Isolated fixture compilations
+- Dynamic prose component output
+- Meta tag mappings
+- Security domains
 
-Several test files spawn real Astro builds in isolation to verify actual framework behaviour rather than mocking it.
+The suite triggers separate build threads to verify compiler behaviour.
 
----
+<hr />
 
-## Author
+## Repository Owner
 
-**Ahmad Hassan**
+Ahmad Hassan
 
----
+<hr />
 
-## License
+## Licensing Rules
 
-No open-source license has been specified.
+No open source license has been specified.
