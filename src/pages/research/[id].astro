@@ -1,10 +1,10 @@
 ---
 import { render } from 'astro:content';
 
-import StatusText from '../../components/content/StatusText.astro';
 import RelatedContent from '../../components/publishing/RelatedContent.astro';
 import TableOfContents from '../../components/publishing/TableOfContents.astro';
 import { siteConfig } from '../../config/site';
+import { homepageConfig } from '../../config/homepage';
 import ContentLayout from '../../layouts/ContentLayout.astro';
 import { getBuildPublicationInstant } from '../../lib/content/build-time';
 import { formatCalendarRange, formatPublicationDate } from '../../lib/content/dates';
@@ -38,63 +38,82 @@ const relatedResearch = getRelatedEntries(entry, publicResearch).map((relatedEnt
   description: relatedEntry.data.description,
 }));
 const title = `${data.title} — ${siteConfig.name}`;
+const chronology = formatCalendarRange(data.startedOn, data.completedOn);
 ---
 
 <ContentLayout
   title={title}
   description={data.description}
+  width="content"
+  variant="publication"
   pagefindCollection="research"
   pagefindTags={data.tags}
 >
   <Fragment slot="header">
-    <a href="/research" class="text-sm font-normal">Research</a>
+    <div class="mb-6">
+      <a
+        href="/research"
+        class="inline-flex items-center gap-1.5 font-publication text-xs text-muted hover:text-content transition-colors no-underline"
+      >
+        ← Back to Research & Publications
+      </a>
+    </div>
+
+    <!-- Paper Title -->
     <h1
-      class="mt-4 font-prose text-[clamp(2rem,5vw,2.75rem)] leading-[1.2] font-light tracking-[-0.01em] text-balance text-content"
+      class="font-title font-normal text-[32px] sm:text-[42px] leading-[40px] sm:leading-[50px] text-[#6E9FE2] tracking-normal mb-4"
     >
       {data.title}
     </h1>
-    <p class="mt-5 text-[20px] leading-[1.5] text-content">
+
+    <!-- Paper Subtitle / Abstract Lead -->
+    <p class="font-publication text-lg sm:text-[20px] leading-relaxed text-black font-normal mb-6 max-w-reading">
       {data.description}
     </p>
-    <p class="mt-6 text-[20px] leading-[1.5] text-content">
-      <span class="font-normal text-accent">Research question:</span>{' '}
-      {data.researchQuestion}
-    </p>
 
-    <div class="mt-8 py-2">
-      <StatusText status={data.status} />
-      <dl class="mt-4 grid min-w-0 gap-5 text-[20px] leading-[1.5] text-content md:grid-cols-2">
-        <div class="min-w-0">
-          <dt class="font-normal text-accent">Research chronology</dt>
-          <dd>{formatCalendarRange(data.startedOn, data.completedOn)}</dd>
+    <!-- Research Question Highlight Box -->
+    <div class="rounded-xs border-l-4 border-[#6E9FE2] bg-[#6E9FE2]/10 p-4 sm:p-5 font-publication text-sm sm:text-base leading-relaxed text-black mb-8">
+      <span class="font-medium text-black block mb-1">Central Research Question:</span>
+      <span class="italic text-black/90">"{data.researchQuestion}"</span>
+    </div>
+
+    <!-- Executive Research Metadata Box -->
+    <div class="rounded-control border border-border/60 bg-surface/50 p-6 sm:p-7 font-publication mb-10 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-black pb-3 border-b border-border/40">
+        <div class="flex items-center gap-2.5">
+          <img
+            src={homepageConfig.portrait.src}
+            alt={homepageConfig.portrait.alt}
+            class="h-8 w-8 rounded-full object-cover border border-border/50"
+            width={32}
+            height={32}
+          />
+          <div class="flex flex-wrap items-center gap-x-2 text-xs text-black">
+            <span class="font-medium text-black">{siteConfig.name}</span>
+            <span aria-hidden="true">·</span>
+            <span class="capitalize text-black font-normal">{data.status}</span>
+            <span aria-hidden="true">·</span>
+            <span class="text-black/80">{chronology}</span>
+          </div>
         </div>
-        <div class="min-w-0">
-          <dt class="font-normal text-accent">Published</dt>
-          <dd>
-            <time datetime={data.publishedAt.toISOString()}>
-              {formatPublicationDate(data.publishedAt)}
-            </time>
-          </dd>
-        </div>
-        {
-          data.updatedAt && (
-            <div class="min-w-0">
-              <dt class="font-normal text-accent">Updated</dt>
-              <dd>
-                <time datetime={data.updatedAt.toISOString()}>
-                  {formatPublicationDate(data.updatedAt)}
-                </time>
-              </dd>
-            </div>
-          )
-        }
-      </dl>
+        <span class="text-xs text-black/70 italic">
+          Published: {formatPublicationDate(data.publishedAt)}
+        </span>
+      </div>
 
       {
         data.paperUrl && (
-          <p class="mt-5 text-[20px] leading-[1.5]">
-            <a href={data.paperUrl}>Read the paper</a>
-          </p>
+          <div class="pt-1 flex items-center gap-4 text-xs">
+            <a
+              href={data.paperUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#6E9FE2] text-white font-medium hover:bg-[#5284cc] transition-colors no-underline"
+            >
+              <span>Download / Read Paper (PDF)</span>
+              <span>↗</span>
+            </a>
+          </div>
         )
       }
     </div>

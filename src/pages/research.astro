@@ -14,17 +14,15 @@ const entries = await getPublicResearch(buildInstant);
 ---
 
 <BaseLayout title={title} description={description}>
-  <div class="mx-auto w-full max-w-editorial px-5 py-16 sm:px-8 sm:py-24">
-    <PageHeader title="Research" description={description} />
+  <div class="mx-auto w-full max-w-[62rem] px-5 py-10 sm:px-8 sm:py-16">
+    <PageHeader title="Research & Publications" description={description} />
     {
       entries.length > 0 ? (
-        <ol class="mt-10 space-y-6">
+        <div class="mt-10 space-y-6">
           {entries.map((entry) => (
-            <li>
-              <ResearchEntryItem entry={entry} mode="index" />
-            </li>
+            <ResearchEntryItem entry={entry} mode="index" />
           ))}
-        </ol>
+        </div>
       ) : (
         <div class="mt-10 py-8">
           <EmptyState message="No public research is available yet." />

@@ -1,0 +1,887 @@
+---
+title: 'Adaptive Compute Routing for Efficient Language Model Inference'
+description: 'An experimental study of whether uncertainty-aware routing can allocate expensive language-model inference only to difficult inputs while preserving task quality on the remaining workload.'
+publishedAt: '2026-08-01T18:00:00+05:00'
+updatedAt: '2026-08-09T20:30:00+05:00'
+draft: false
+tags:
+  - language-models
+  - efficient-inference
+  - model-routing
+  - uncertainty
+  - evaluation
+status: active
+researchQuestion: 'Can a lightweight uncertainty-aware router identify which inputs actually require an expensive reasoning model, reducing average inference cost without materially degrading task quality?'
+startedOn: '2026-05-18'
+---
+
+import Figure from '../../../components/publishing/Figure.astro';
+import Callout from '../../../components/publishing/Callout.astro';
+import Math from '../../../components/publishing/Math.astro';
+
+## Abstract
+
+Large language model systems often route every request through the most capable model available, even though many inputs do not require the same amount of reasoning capacity. A straightforward factual transformation, a narrow classification task, and a multi-step reasoning problem may therefore receive identical inference treatment despite having very different computational requirements.
+
+This synthetic research project investigates whether model selection can instead be performed dynamically at inference time. The central hypothesis is that a lightweight routing mechanism can estimate input difficulty or predictive uncertainty and send only difficult examples to a more expensive reasoning model, while easier examples are handled by a smaller model.
+
+The research is intentionally framed as a systems-and-evaluation problem rather than an attempt to design another general-purpose language model. The main questions concern routing reliability, calibration, quality-cost tradeoffs, failure concentration, and whether uncertainty signals remain useful across task distributions.
+
+<Callout kind="important" title="Synthetic research fixture">
+  This entry is fictional research content created specifically to test the
+  Research section of the portfolio. The experiments, numerical results,
+  dataset sizes, and findings below are illustrative and do not represent a
+  completed or submitted research study.
+</Callout>
+
+## Research question
+
+The primary research question is:
+
+> Can a lightweight uncertainty-aware router identify which inputs actually require an expensive reasoning model, reducing average inference cost without materially degrading task quality?
+
+This question contains two separate requirements.
+
+First, the router must meaningfully distinguish easy examples from difficult examples. A system that simply sends a random percentage of inputs to the larger model could reduce cost, but it would not constitute useful adaptive computation.
+
+Second, the resulting routing policy must improve the quality-cost frontier. Reducing compute is uninteresting if the corresponding quality degradation is so large that the system becomes unusable.
+
+The research therefore evaluates routing as a constrained optimization problem rather than as a binary classification task in isolation.
+
+## Motivation
+
+Modern language-model applications frequently expose one model endpoint to every request. This simplifies architecture and provides predictable capability, but it also assumes that every input deserves approximately the same amount of computation.
+
+That assumption is questionable.
+
+Consider three requests:
+
+```text
+A:
+Convert "2026-08-11" into a human-readable date.
+
+B:
+Summarize the key disagreement between these two paragraphs.
+
+C:
+A distributed service experiences intermittent duplicate writes after retries.
+Given the trace history and transaction semantics, identify the most likely
+failure mode and propose a safe remediation strategy.
+```
+
+Request A is highly constrained.
+
+Request B requires semantic interpretation but relatively limited reasoning.
+
+Request C may require substantially deeper reasoning, evidence integration, and careful consideration of system behavior.
+
+Sending all three requests through the same expensive reasoning model is operationally simple but computationally inefficient.
+
+The research explores whether this mismatch can be exploited.
+
+## Core hypothesis
+
+Let a small model be represented by \(M_s\) and a stronger, more expensive model by \(M_l\).
+
+For every input \(x\), a routing function produces a score:
+
+<Math
+  display
+  tex={String.raw`r(x) \in [0,1]`}
+/>
+
+where larger values represent higher estimated difficulty or uncertainty.
+
+A threshold \(\tau\) then determines the model used:
+
+<Math
+  display
+  tex={String.raw`M(x) =
+  \begin{cases}
+  M_s(x), & r(x) < \tau \\
+  M_l(x), & r(x) \ge \tau
+  \end{cases}`}
+/>
+
+The hypothesis is that useful routing functions produce a region in which average computational cost falls substantially faster than task quality.
+
+In other words, the objective is not simply:
+
+```text
+use the small model more often
+```
+
+but:
+
+```text
+use the large model primarily where its additional capability changes the result
+```
+
+## Experimental design
+
+The synthetic experimental setup contains two language models.
+
+The **base model** represents a smaller, cheaper inference target.
+
+The **reasoning model** represents the higher-capability fallback.
+
+The router never generates the final answer. Its only responsibility is deciding whether the base-model result is likely to be sufficient.
+
+Conceptually:
+
+```text
+                    Input
+                      │
+                      ↓
+               ┌──────────────┐
+               │  Base Model  │
+               └──────┬───────┘
+                      │
+            prediction + signals
+                      │
+                      ↓
+               ┌──────────────┐
+               │    Router    │
+               └──────┬───────┘
+                      │
+            ┌─────────┴─────────┐
+            │                   │
+       low uncertainty      high uncertainty
+            │                   │
+            ↓                   ↓
+       base answer         reasoning model
+                                │
+                                ↓
+                           final answer
+```
+
+This structure intentionally evaluates **post-base-model routing**.
+
+The base model runs first, producing both an answer and signals that may indicate whether escalation is necessary.
+
+An alternative architecture could route before any model generation. That may reduce compute further, but it removes useful information derived from the base model's own behavior.
+
+The two strategies can eventually be compared.
+
+## What should the router observe?
+
+A central challenge is selecting routing features that provide useful uncertainty information without requiring another expensive language-model call.
+
+Candidate features include:
+
+- predictive entropy where token probabilities are available,
+- average token log-probability,
+- minimum sequence confidence,
+- answer length,
+- response consistency across lightweight perturbations,
+- hidden-state representations,
+- task metadata,
+- retrieval confidence,
+- self-reported uncertainty,
+- disagreement between cheap independent predictors.
+
+These features are not equally reliable.
+
+A model can be confidently wrong.
+
+Longer answers are not necessarily harder.
+
+Self-reported confidence may be poorly calibrated.
+
+The experiment therefore compares several router families rather than assuming that one uncertainty signal is universally trustworthy.
+
+## Router variants
+
+The first experimental matrix contains five routing strategies.
+
+### Random routing
+
+A fixed proportion of requests is randomly escalated.
+
+This is intentionally weak.
+
+It provides a baseline showing what happens when escalation frequency changes without meaningful difficulty estimation.
+
+### Length-based routing
+
+Requests above a token-length threshold are routed to the reasoning model.
+
+This tests whether simple input complexity acts as a useful proxy for task difficulty.
+
+### Confidence routing
+
+The router uses confidence signals from the base model.
+
+Conceptually:
+
+<Math
+  display
+  tex={String.raw`u(x) = -\frac{1}{T}\sum_{t=1}^{T}\log p(y_t \mid y_{<t},x)`}
+/>
+
+Higher values indicate lower average confidence.
+
+This is inexpensive when token probabilities are already available from the inference system.
+
+### Learned router
+
+A lightweight classifier receives a compact feature representation and predicts whether escalation is likely to improve correctness.
+
+The target is not:
+
+```text
+Is this question difficult?
+```
+
+It is closer to:
+
+```text
+Is the larger model likely to correct the base model on this example?
+```
+
+That distinction matters.
+
+Some inputs may be intrinsically difficult for both models.
+
+Routing those examples upward increases cost without improving quality.
+
+### Oracle routing
+
+The oracle knows whether the large model succeeds when the small model fails.
+
+This cannot be used in production.
+
+Its purpose is to estimate the theoretical headroom available to any router under the current model pair.
+
+If the oracle provides little improvement, then sophisticated routing is unlikely to matter.
+
+## Dataset construction
+
+For UI testing, assume an evaluation corpus of `12,000` synthetic examples distributed across four categories:
+
+| Category | Examples | Intended characteristic |
+| --- | ---: | --- |
+| Structured transformation | 3,000 | Mostly easy |
+| Knowledge and synthesis | 3,000 | Mixed difficulty |
+| Code reasoning | 3,000 | Moderate to difficult |
+| Multi-step analytical reasoning | 3,000 | Frequently difficult |
+
+The dataset is split into:
+
+```text
+Training       7,200
+Validation     2,400
+Test           2,400
+```
+
+The split is performed at the underlying problem-template level rather than purely at the generated-example level.
+
+The intent is to reduce leakage between nearly identical examples.
+
+Again, these numbers are entirely synthetic and exist only to create realistic research-page content.
+
+## Defining escalation value
+
+A useful router should not simply predict whether the base model is wrong.
+
+Suppose both models fail on an example.
+
+Escalation provides no value.
+
+Suppose both models succeed.
+
+Escalation also provides no value.
+
+The interesting region is:
+
+```text
+base model fails
+        +
+reasoning model succeeds
+```
+
+Define the escalation-benefit target:
+
+<Math
+  display
+  tex={String.raw`B(x) =
+  \mathbb{1}\left[M_s(x)\text{ is incorrect}\right]
+  \cdot
+  \mathbb{1}\left[M_l(x)\text{ is correct}\right]`}
+/>
+
+The learned router attempts to estimate \(P(B(x)=1)\).
+
+This makes the routing objective dependent on the particular model pair.
+
+A router trained for one small/large model combination may therefore transfer poorly to another combination.
+
+That limitation is important.
+
+## Cost model
+
+To compare routing strategies, the experiment assigns normalized inference costs:
+
+```text
+Base model       = 1 compute unit
+Reasoning model  = 8 compute units
+```
+
+Because post-base-model routing always executes the base model, an escalated request costs:
+
+<Math
+  display
+  tex={String.raw`C_{\text{escalated}} = C_s + C_l`}
+/>
+
+If a proportion \(p\) of examples is escalated, average normalized cost becomes:
+
+<Math
+  display
+  tex={String.raw`\bar{C}(p) = C_s + pC_l`}
+/>
+
+These units should not be interpreted as real pricing.
+
+They simply create a stable experimental abstraction for comparing policies.
+
+## Primary metrics
+
+Routing systems require more than one metric.
+
+The primary quality metric is task accuracy across the final routed outputs.
+
+The primary efficiency metric is normalized average compute.
+
+Additional measurements include:
+
+| Metric | Purpose |
+| --- | --- |
+| Escalation rate | Percentage routed upward |
+| Router precision | How often escalation was useful |
+| Router recall | Fraction of useful escalations discovered |
+| Base-only accuracy | Lower-bound quality |
+| Large-only accuracy | Upper model baseline |
+| Routed accuracy | Final system quality |
+| Normalized compute | Relative inference cost |
+| Calibration error | Reliability of routing confidence |
+| Failure concentration | Whether particular tasks are disproportionately harmed |
+
+No single metric defines success.
+
+A router can have high precision while missing too many difficult inputs.
+
+It can also maintain accuracy by escalating nearly everything, which defeats the purpose of adaptive computation.
+
+## Quality-cost frontier
+
+The central analysis sweeps the routing threshold \(\tau\).
+
+At a high threshold, few requests escalate.
+
+Cost remains low, but difficult examples may stay on the base model.
+
+As the threshold decreases, progressively more requests reach the reasoning model.
+
+Quality should rise while compute also increases.
+
+The result is a curve:
+
+```text
+Quality
+  ↑
+  │                            ● Large-only
+  │                       ●
+  │                  ●
+  │             ●
+  │        ●
+  │   ●
+  │ ● Base-only
+  └────────────────────────────────────→ Compute
+```
+
+The research question becomes:
+
+> Which routing strategy pushes this frontier furthest toward the upper-left?
+
+A better router should achieve more quality for the same compute budget, or lower compute for the same quality target.
+
+## Preliminary synthetic results
+
+Assume the following illustrative results at operating points chosen to retain approximately `98%` of large-model quality.
+
+| Strategy | Final quality | Escalation | Normalized compute |
+| --- | ---: | ---: | ---: |
+| Base model only | 71.8% | 0.0% | 1.00× |
+| Random routing | 80.6% | 58.0% | 5.64× |
+| Length routing | 81.4% | 51.2% | 5.10× |
+| Confidence routing | 84.7% | 43.5% | 4.48× |
+| Learned router | 86.1% | 35.8% | 3.86× |
+| Reasoning model only | 87.9% | 100% | 8.00× |
+| Oracle routing | 87.9% | 24.6% | 2.97× |
+
+These values are synthetic.
+
+They are included to test scholarly tables, quantitative typography, and result presentation.
+
+The interesting hypothetical observation is the gap between the learned router and the oracle.
+
+That gap represents routing headroom.
+
+If the oracle required nearly the same escalation rate as the learned system, future router research would have limited value under this model pair.
+
+<Callout kind="note" title="Illustrative results only">
+  All numerical results in this entry are fabricated for interface testing.
+  They should not be interpreted as empirical evidence supporting adaptive
+  routing.
+</Callout>
+
+## Preliminary interpretation
+
+The synthetic results suggest that routing based purely on input length is weak. Some long inputs remain easy because the required operation is structurally simple, while some short inputs contain deceptively difficult reasoning problems.
+
+Base-model confidence appears more useful, but confidence alone does not completely predict whether escalation changes the result. This is consistent with the possibility of confident errors and difficult examples where both models fail.
+
+The learned router performs better because it is trained on the more specific target of **escalation benefit**.
+
+However, the oracle remains substantially more efficient.
+
+That difference suggests that the current features do not expose all of the information required to determine whether the larger model will genuinely improve the answer.
+
+## Calibration
+
+A routing score is much more useful when it is calibrated.
+
+Suppose the router assigns an escalation-benefit probability of `0.8`.
+
+Across examples receiving similar scores, useful escalation should occur approximately eighty percent of the time.
+
+Without calibration, the threshold has less interpretable meaning.
+
+The research therefore compares raw and calibrated routing scores.
+
+A conceptual reliability analysis groups predictions into bins:
+
+<Math
+  display
+  tex={String.raw`\mathrm{ECE}
+  =
+  \sum_{m=1}^{M}
+  \frac{|B_m|}{n}
+  \left|
+  \operatorname{acc}(B_m)
+  -
+  \operatorname{conf}(B_m)
+  \right|`}
+/>
+
+Expected calibration error is not treated as the only calibration metric, but it provides one useful diagnostic.
+
+For a deployment system, calibration also enables policies such as:
+
+```text
+Escalate only when predicted escalation benefit exceeds 0.65.
+```
+
+That is operationally easier to reason about than an arbitrary classifier score.
+
+## Failure analysis
+
+Aggregate accuracy can hide routing failures.
+
+Suppose the router performs extremely well on transformations and general knowledge but systematically under-routes code reasoning.
+
+The global quality-cost frontier may still look strong while one user population experiences disproportionate degradation.
+
+For this reason, evaluation is broken down by task family.
+
+Synthetic example:
+
+| Category | Base | Routed | Large-only | Escalation |
+| --- | ---: | ---: | ---: | ---: |
+| Structured transformation | 94.2% | 95.0% | 95.1% | 8.4% |
+| Knowledge and synthesis | 79.8% | 88.2% | 89.4% | 31.7% |
+| Code reasoning | 65.1% | 82.8% | 86.5% | 49.6% |
+| Analytical reasoning | 48.0% | 78.4% | 80.6% | 53.5% |
+
+This breakdown suggests that adaptive inference is doing something intuitively sensible: easy structured tasks remain mostly on the small model while difficult reasoning workloads escalate more frequently.
+
+But the remaining quality gap on code reasoning also deserves investigation.
+
+## Visualizing the routing space
+
+The final Research UI should support figures as evidence rather than decorative hero imagery.
+
+This temporary placeholder can later be replaced with a synthetic chart or actual research visualization:
+
+<Figure
+  src="https://placehold.co/1600x1000/png?text=Quality-Cost+Frontier"
+  alt="Synthetic chart comparing quality and normalized compute for several adaptive model-routing strategies"
+  width={1600}
+  height={1000}
+  caption="Synthetic quality-cost frontier included to test figure rendering inside the Research layout."
+/>
+
+A research figure should be readable inside the publication frame, retain its caption, and remain visually subordinate to the argument around it.
+
+## Ablation: removing confidence features
+
+A first ablation removes all token-level confidence features from the learned router.
+
+The router retains:
+
+- input representation,
+- task metadata,
+- output length,
+- structural characteristics.
+
+Illustrative result:
+
+```text
+Full router                  86.1% quality @ 35.8% escalation
+Without confidence features  84.9% quality @ 35.8% escalation
+```
+
+The synthetic result suggests that confidence contributes useful information but is not sufficient on its own.
+
+This is exactly the kind of conclusion an ablation should establish.
+
+It does not ask whether the entire system works.
+
+It asks which components contribute to the observed behavior.
+
+## Ablation: input-only routing
+
+The second ablation predicts escalation before the base model generates an answer.
+
+This avoids paying the cost of base inference when the request will ultimately be routed to the stronger model.
+
+Conceptually:
+
+```text
+Input
+  ↓
+Router
+  ├──────── easy ────────► Base model
+  │
+  └──────── hard ────────► Reasoning model
+```
+
+This architecture has a potentially better compute ceiling.
+
+It also loses output-derived uncertainty signals.
+
+Illustrative comparison:
+
+| Router | Quality | Effective compute |
+| --- | ---: | ---: |
+| Post-generation router | 86.1% | 3.86× |
+| Input-only router | 84.8% | 3.21× |
+
+This creates a genuine systems tradeoff.
+
+The input-only router is cheaper.
+
+The post-generation router is more accurate.
+
+Which one is preferable depends on the deployment objective.
+
+## Distribution shift
+
+A major concern is whether routing policies remain useful when the task distribution changes.
+
+A router trained mostly on general reasoning may interpret unfamiliar programming tasks as easy simply because their representations do not resemble known difficult examples.
+
+The experiment therefore reserves a synthetic out-of-distribution evaluation group.
+
+The router is trained without one task family and evaluated on that held-out family.
+
+A substantial routing-quality collapse would indicate that the system learned task-specific difficulty patterns rather than a transferable notion of escalation value.
+
+This is especially important because deployment traffic rarely remains identical to training data.
+
+## Model-pair dependence
+
+Difficulty is relative.
+
+An input that is difficult for a small model today may become easy for the next generation of the same model family.
+
+Likewise, some tasks may be difficult for both models.
+
+The router is therefore not learning an absolute function:
+
+```text
+difficulty(x)
+```
+
+It is learning something closer to:
+
+```text
+benefit(x, small_model, large_model)
+```
+
+This creates an operational challenge.
+
+When either model changes, the routing policy may need to be reevaluated or retrained.
+
+A production system should therefore version:
+
+```text
+router
+base model
+reasoning model
+evaluation set
+routing threshold
+```
+
+as one deployable policy bundle.
+
+## Latency matters too
+
+Compute cost is only one reason to avoid unnecessary escalation.
+
+The larger model may also have higher latency.
+
+A routed system introduces its own latency dynamics.
+
+Post-generation routing can be particularly expensive because an escalated request executes the small model before invoking the larger one.
+
+Approximate request latency becomes:
+
+<Math
+  display
+  tex={String.raw`T(x)
+  =
+  T_s(x)
+  +
+  \mathbb{1}[r(x)\ge\tau]T_l(x)`}
+/>
+
+This means a system optimized exclusively for compute could produce poor tail latency for difficult requests.
+
+Possible mitigations include:
+
+- input-only routing,
+- speculative parallel execution,
+- early-exit confidence estimation,
+- streaming the base response while evaluating escalation,
+- task-specific policies.
+
+Each changes the engineering problem significantly.
+
+## Speculative routing
+
+One experimental direction is speculative parallel inference.
+
+The base model begins immediately.
+
+If the router believes escalation is likely enough, the larger model begins before the base model finishes.
+
+```text
+                Input
+                  │
+          ┌───────┴───────┐
+          ↓               ↓
+      Base model       Early router
+          │               │
+          │          likely difficult?
+          │               │
+          │              yes
+          │               ↓
+          │         Reasoning model
+          │               │
+          └───────┬───────┘
+                  ↓
+             final choice
+```
+
+This can reduce latency at the cost of occasionally computing both answers unnecessarily.
+
+It illustrates why routing should be evaluated as a systems problem rather than purely as a machine-learning classifier.
+
+## Selective prediction connection
+
+The research also overlaps conceptually with selective prediction.
+
+A model can be allowed to abstain when confidence is insufficient.
+
+Routing replaces pure abstention with escalation:
+
+```text
+confident
+    ↓
+answer locally
+
+uncertain
+    ↓
+delegate to stronger system
+```
+
+The downstream system could be a larger model, a retrieval process, a tool-using agent, or a human reviewer.
+
+This makes adaptive model routing one instance of a broader design pattern:
+
+**allocate additional resources when uncertainty is high enough to justify them.**
+
+## What could invalidate the idea?
+
+The research would be much less interesting if any of several conditions hold.
+
+First, the large model may become cheap enough that routing complexity is operationally unnecessary.
+
+Second, small-model quality may improve until the practical difference between model tiers becomes too small.
+
+Third, routing errors may be concentrated exactly where correctness matters most.
+
+Fourth, model confidence may be too unstable across distributions to support useful policies.
+
+Fifth, maintaining routers across changing model versions may cost more engineering effort than the inference savings justify.
+
+A good experiment should be capable of producing the conclusion that adaptive routing is not worth deploying.
+
+That possibility is part of the research question.
+
+## Threats to validity
+
+The current synthetic experimental design has several obvious limitations.
+
+### Benchmark representativeness
+
+A fixed evaluation set may poorly approximate real application traffic.
+
+Production workloads contain repeated requests, user-specific distributions, malformed inputs, adversarial inputs, and temporal changes that benchmark datasets often omit.
+
+### Evaluator quality
+
+If correctness is partially measured through automated model-based evaluation, errors in the evaluator can contaminate router targets.
+
+Exact or programmatic evaluation should therefore be preferred where possible.
+
+### Model contamination
+
+The behavior of a particular model pair may not generalize to other models.
+
+### Cost abstraction
+
+Normalized compute units simplify comparison but ignore provider pricing, batching behavior, cache discounts, hardware utilization, and serving architecture.
+
+### Latency abstraction
+
+Offline evaluation does not automatically reproduce production concurrency or queueing effects.
+
+These limitations should remain visible rather than being hidden behind a single aggregate score.
+
+## Reproducibility plan
+
+A reproducible experiment should record enough information to reconstruct every routing decision.
+
+For each example:
+
+```json
+{
+  "exampleId": "eval_009184",
+  "taskFamily": "code-reasoning",
+  "baseModel": "base-v3",
+  "reasoningModel": "reasoning-v2",
+  "router": "router-v5",
+  "threshold": 0.64,
+  "routingScore": 0.78,
+  "escalated": true,
+  "baseCorrect": false,
+  "largeCorrect": true,
+  "finalCorrect": true
+}
+```
+
+Aggregate plots should be generated from these records rather than manually prepared tables.
+
+That makes it possible to reproduce the quality-cost frontier for any threshold after the experiment has completed.
+
+## Current status
+
+The research is intentionally marked:
+
+```yaml
+status: active
+```
+
+For the UI fixture, assume the current study state is:
+
+| Component | Status |
+| --- | --- |
+| Research question | Defined |
+| Evaluation protocol | Defined |
+| Synthetic benchmark pipeline | Implemented |
+| Random baseline | Implemented |
+| Length router | Implemented |
+| Confidence router | Implemented |
+| Learned router | In progress |
+| Calibration study | In progress |
+| Distribution-shift evaluation | Planned |
+| Latency experiments | Planned |
+| Paper draft | Not started |
+
+This should give the Research interface a natural way to display ongoing work without pretending that every research entry is already a publication.
+
+## Next experiments
+
+The highest-priority experiment is distribution shift.
+
+A router that performs well only on the distribution used to train it is not particularly useful for a changing application workload.
+
+The second priority is model-pair transfer. I want to measure how much router quality degrades when either the base model or reasoning model changes while the router remains fixed.
+
+The third priority is latency-aware routing. Instead of optimizing normalized compute alone, the routing objective would explicitly incorporate both cost and response time.
+
+One possible objective is:
+
+<Math
+  display
+  tex={String.raw`J
+  =
+  Q
+  -
+  \lambda C
+  -
+  \mu T`}
+/>
+
+where \(Q\) represents task quality, \(C\) represents compute cost, and \(T\) represents latency.
+
+The coefficients \(\lambda\) and \(\mu\) describe product priorities rather than universal constants.
+
+## Expected contribution
+
+If the hypothesis survives evaluation, the contribution would not be a claim that model routing is universally optimal.
+
+A more useful contribution would be a reproducible framework for answering:
+
+1. when escalation is valuable,
+2. which uncertainty signals predict that value,
+3. how routing changes the quality-cost frontier,
+4. where routing failures concentrate,
+5. how robust the policy remains under distribution and model changes.
+
+That framing makes the research useful even if the final routing mechanism is relatively simple.
+
+## Why this research matters
+
+Language-model capability is often discussed as though applications must choose one model and inherit all of its cost, latency, and quality characteristics.
+
+Real systems have another option.
+
+They can treat inference itself as an allocation problem.
+
+Some requests deserve very little computation.
+
+Some deserve substantially more.
+
+The difficult engineering question is knowing which is which before making the expensive decision.
+
+If uncertainty-aware routing can answer that question reliably, model capability becomes something a system allocates dynamically rather than a fixed property of every request.
+
+If it cannot, that result is equally useful.
+
+It tells us that the apparent efficiency gain is being purchased with uncertainty the system cannot safely manage.
+
+That is the question this study is designed to investigate.
