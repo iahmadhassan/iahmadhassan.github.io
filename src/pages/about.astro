@@ -1,34 +1,148 @@
 ---
-import PageHeader from '../components/content/PageHeader.astro';
-import { primaryNavigation } from '../config/navigation';
-import { siteConfig } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const title = 'About — Ahmad Hassan';
-const description = siteConfig.description;
-const aboutLinks = primaryNavigation.filter(({ href }) => href !== '/about');
+const description = 'Computer science student and AI engineer based in Lahore, Pakistan.';
 ---
 
-<BaseLayout title={title} description={description}>
-  <div class="mx-auto w-full max-w-frame px-5 py-16 sm:px-8 sm:py-24">
-    <PageHeader title="About" />
-    <div
-      class="mt-8 max-w-reading space-y-5 font-body text-[20px] leading-[1.5] font-normal text-content"
-    >
-      <p>{siteConfig.description}</p>
-      <p class="font-prose text-xl leading-[1.5] font-light text-content">
-        {siteConfig.brandStatement}
-      </p>
-      <p><span class="font-normal text-accent">Location:</span> {siteConfig.location}</p>
+<BaseLayout title={title} description={description} hideHeader={true}>
+  <div class="mx-auto w-full max-w-[48rem] px-5 py-10 sm:px-8 sm:py-16 font-publication text-[18px] sm:text-[19px] leading-[1.65] text-black font-normal">
+    
+    <!-- Top 2-Column Section -->
+    <div class="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-8 sm:gap-10 items-start mb-12">
+      <!-- Left: Natural Aspect-[3/4] Portrait Photo -->
+      <div>
+        <img
+          src="/images/about.png"
+          alt="Ahmad Hassan portrait"
+          class="w-full aspect-[3/4] object-cover"
+          width={300}
+          height={400}
+        />
+      </div>
+
+      <!-- Right: Concise Text & Small Inline Image Box (fits portrait height) -->
+      <div class="space-y-3 text-black">
+        <p class="text-[19px] sm:text-[20px] leading-[1.5] font-normal text-black">
+          I started with software.
+        </p>
+
+        <p class="text-black text-[16px] sm:text-[17px] leading-relaxed">
+          I studied computer science at UMT Lahore, then worked across machine learning, backend systems, and AI. Those years gave me a broad view of software from execution to intelligent systems.
+        </p>
+
+        <!-- Inline Small Image Box (centered in right column) -->
+        <div class="my-2.5 text-center">
+          <img
+            src="/images/workspace.png"
+            alt="Systems & AI research diagram"
+            class="mx-auto max-w-[220px] aspect-[16/10] object-cover"
+            width={220}
+            height={138}
+          />
+        </div>
+
+        <p class="text-black text-[16px] sm:text-[17px] leading-relaxed">
+          Eventually I chose AI systems as my main path—focusing on making complex applications reliable through explicit tool boundaries, uncertainty estimation, and state guarantees.
+        </p>
+      </div>
     </div>
-    <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-3" aria-label="Explore the portfolio">
-      {
-        aboutLinks.map(({ label, href }) => (
-          <li>
-            <a href={href}>{label}</a>
-          </li>
-        ))
-      }
-    </ul>
+
+    <!-- Centered Map / Regional Network Section -->
+    <div class="my-14 text-center">
+      <div class="mx-auto max-w-[460px]">
+        <img
+          src="/images/map.png"
+          alt="Regional & global engineering network map"
+          class="w-full h-auto object-contain"
+          width={460}
+          height={307}
+        />
+      </div>
+      <p class="mt-3 text-xs sm:text-sm text-black/70 font-normal text-center mx-auto">
+        My engineering journey across projects, hackathon competitions, technical communities, and applied AI research.
+      </p>
+    </div>
+
+    <!-- Middle Storytelling Section (Full Width Alignment) -->
+    <div class="space-y-6 my-12 text-black">
+      <p class="text-black">
+        At some point, I realized I was equally interested in what happens after an algorithm is written: how complex ideas leave notebook environments and become reliable products, tools, and systems.
+      </p>
+
+      <p class="text-black">
+        Building projects exposed me to the practical side of software development. I learned backend architecture, database optimization, API design, process isolation, and how technical services are delivered in the real world.
+      </p>
+
+      <p class="text-black">
+        Machine learning exposed me to the practical use of Artificial Intelligence. AI was already being used to automate workflows, extract insights from complex datasets, and reason over unstructured data. That experience expanded my interests into compilers, local AI runtimes, and developer infrastructure.
+      </p>
+    </div>
+
+    <!-- Centered Workspace Photo Section -->
+    <div class="my-14 text-center">
+      <div class="mx-auto max-w-[540px]">
+        <img
+          src="/images/workspace.png"
+          alt="Software engineering workspace setup"
+          class="w-full aspect-[4/3] object-cover"
+          width={540}
+          height={405}
+        />
+      </div>
+      <p class="mt-3 text-xs sm:text-sm text-black/70 font-normal text-center mx-auto">
+        Building my own projects gave me the freedom to choose the problems I solve and how I solve them.
+      </p>
+    </div>
+
+    <!-- Additional Middle Storytelling -->
+    <div class="space-y-6 my-12 text-black">
+      <p class="text-black">
+        Hackathons also taught me something traditional courses rarely emphasize enough: technical ability matters, but execution matters just as much. Speed, communication, decision-making under uncertainty, and the ability to focus under pressure often determine whether good ideas succeed.
+      </p>
+
+      <p class="text-black">
+        Today my work sits at the intersection of AI research, developer tooling, and systems architecture. I am involved in designing agentic workflows, evaluating uncertainty, building compiler runtimes, and organizing technical developer communities.
+      </p>
+    </div>
+
+    <!-- Bottom 2-Column Side-by-Side Images Grid -->
+    <div class="my-14">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-[540px] mx-auto">
+        <div>
+          <img
+            src="/images/avatar.png"
+            alt="Community & research work"
+            class="w-full aspect-[4/3] object-cover"
+            width={260}
+            height={195}
+          />
+        </div>
+        <div>
+          <img
+            src="/images/about.png"
+            alt="Engineering projects"
+            class="w-full aspect-[4/3] object-cover"
+            width={260}
+            height={195}
+          />
+        </div>
+      </div>
+      <p class="mt-3 text-center text-xs sm:text-sm text-black/70 font-normal mx-auto">
+        I combine my background in computer science with my interest in emerging AI runtimes and intelligent software.
+      </p>
+    </div>
+
+    <!-- Final Concluding Storytelling Paragraphs -->
+    <div class="space-y-6 my-12 text-black">
+      <p class="text-black">
+        Across everything I build, the principle remains clear: understand the fundamentals, build real systems, measure what happens, learn from failure, and refine.
+      </p>
+
+      <p class="text-black">
+        I am always interested in ambitious engineering projects, AI research, technical communities, and conversations with builders. Feel free to reach out via <a href="https://github.com/AhmadHassan30" target="_blank" rel="noopener noreferrer" class="text-black underline">GitHub</a>, <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="text-black underline">LinkedIn</a>, or <a href="mailto:ahmadhassan30.dev@gmail.com" class="text-black underline">Email</a>.
+      </p>
+    </div>
+
   </div>
 </BaseLayout>

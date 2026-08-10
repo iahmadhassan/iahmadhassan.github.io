@@ -22,6 +22,7 @@ interface Props {
   };
   pagefindCollection?: 'work' | 'writing' | 'research';
   pagefindTags?: readonly string[];
+  hideHeader?: boolean;
 }
 
 const {
@@ -35,6 +36,7 @@ const {
   articleMeta,
   pagefindCollection,
   pagefindTags = [],
+  hideHeader = false,
 } = Astro.props;
 const pageUrl = createSiteUrl(Astro.url.pathname);
 const canonicalHref = canonicalUrl ?? pageUrl;
@@ -154,7 +156,7 @@ function createSiteUrl(pathname: string): string {
       Skip to content
     </a>
     <div class="flex min-h-svh flex-col">
-      <SiteHeader />
+      {!hideHeader && <SiteHeader />}
       <main
         id="main-content"
         tabindex="-1"
