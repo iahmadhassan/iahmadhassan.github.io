@@ -1,147 +1,238 @@
-# Ahmad Hassan — Portfolio and Technical Publication
+# Portfolio
 
-The source for Ahmad Hassan's static-first personal website, engineering portfolio, and technical
-publication.
+<p align="center">
+  <img src="./public/images/avatar.png" width="96" alt="Ahmad Hassan" />
+</p>
 
-This repository contains the static public architecture for Ahmad Hassan's portfolio and technical
-publication. Production content remains intentionally empty until separately reviewed real-content
-onboarding begins.
+Personal technical portfolio and publishing system for Ahmad Hassan.
 
-## Stack
+This repository contains a static Astro site for presenting Work, Writing, and Research entries with
+Git-native MDX authoring. It includes the content contracts, publication filtering, technical prose
+components, static discovery artifacts, search indexing, release checks, and CI validation needed to
+operate the site deliberately.
 
-- Astro 7 for static routing, content collections, and MDX rendering
-- TypeScript with strict project settings
-- Tailwind CSS v4 backed by semantic CSS design tokens
-- MDX for Git-native Work, Writing, and Research entries
-- Sitemap, RSS, robots, and Pagefind for static discovery
-- Vitest for unit and isolated Astro integration tests
+## Status
 
-## Prerequisites
+- Application infrastructure: complete
+- UI and media polish: ongoing
+- Production content: intentionally pending
+- Deployment: provider and production domain pending
 
-- Node.js 22.23.2 (see `.nvmrc`)
-- pnpm 11.18.0
+The repository is currently a personal portfolio system, not an open-source community project.
 
-The root-only `pnpm-workspace.yaml` stores pnpm 11 project policy, including exact dependency saving
-and the narrowly approved `esbuild` platform setup script.
+## Architecture
 
-## Setup
+```text
+MDX content
+  ↓
+Astro Content Collections
+  ↓
+Publication filtering and deterministic sorting
+  ↓
+Static routes
+  ↓
+SEO, RSS, sitemap, robots, and Pagefind
+  ↓
+dist/
+```
+
+The site is static-first. Normal Astro pages do not use framework hydration or Astro islands. The
+theme selector uses a small inline enhancement, and Pagefind loads browser JavaScript only for the
+static `/search` page.
+
+## Core capabilities
+
+### Content
+
+- Work, Writing, and Research collections
+- Folder-based permanent content IDs
+- MDX-only entry bodies
+- Strict frontmatter schemas
+- Draft, unscheduled, and scheduled-publication filtering
+- Publication ordering by validated timestamp
+
+### Publishing
+
+- Syntax-highlighted code through Astro/Shiki
+- Figures, tables, and callouts
+- Static KaTeX mathematics
+- Footnotes and citation-friendly structure
+- Table of contents and heading navigation
+- Related-content utilities
+- Print-oriented long-document styling
+
+### Discovery
+
+- Canonical URL handling
+- Open Graph and Twitter metadata
+- JSON-LD helpers
+- RSS
+- Sitemap
+- Robots output
+- Static Pagefind search
+- Generated-output audit scripts
+
+### Engineering
+
+- Astro static output
+- Strict TypeScript
+- Tailwind CSS v4 with semantic design tokens
+- Vitest unit and isolated Astro fixture tests
+- Release-origin guard
+- CI validation workflow
+- No backend, database, authentication, CMS, or deployment adapter
+
+## Technology
+
+The package manifest is the source of truth for exact versions. Major technologies include:
+
+- Astro
+- TypeScript
+- Tailwind CSS
+- MDX
+- Vitest
+- KaTeX
+- Pagefind
+- Shiki via Astro
+
+## Repository structure
+
+```text
+.
+├── .github/
+│   └── workflows/
+├── docs/
+├── public/
+│   └── images/
+├── scripts/
+├── src/
+│   ├── assets/
+│   │   └── fonts/
+│   ├── components/
+│   ├── config/
+│   ├── content/
+│   ├── layouts/
+│   ├── lib/
+│   ├── pages/
+│   └── styles/
+├── tests/
+├── .env.example
+├── instruction.md
+├── package.json
+├── pnpm-lock.yaml
+└── README.md
+```
+
+Generated directories such as `dist/`, `.astro/`, and package-manager dependencies are not part of
+the maintained source tree.
+
+## Content authoring
+
+Production entries use folder-per-entry MDX:
+
+```text
+src/content/work/<id>/index.mdx
+src/content/writing/<id>/index.mdx
+src/content/research/<id>/index.mdx
+```
+
+The `<id>` segment is the permanent public identifier. Content is only published when it passes the
+schema, draft, schedule, and publication-timestamp rules.
+
+Authoring references:
+
+- [Operating manual](instruction.md) — complete owner workflow and repository rules
+- [Content authoring contract](docs/content-authoring.md) — schema, dates, media, and MDX rules
+- [Deployment contract](docs/deployment.md) — release and static-hosting guidance
+
+## Development
+
+Requirements:
+
+- Node.js `22.23.2` as recorded in `.nvmrc`
+- pnpm `11.18.0`
+
+Install dependencies:
 
 ```sh
 pnpm install --frozen-lockfile
 ```
 
-## Commands
+Start local development:
 
-| Command              | Purpose                                            |
-| -------------------- | -------------------------------------------------- |
-| `pnpm dev`           | Start the Astro development server                 |
-| `pnpm build`         | Build the static site into `dist/`                 |
-| `pnpm build:search`  | Build the site and generate the Pagefind index     |
-| `pnpm search:index`  | Generate Pagefind search files from `dist/`        |
-| `pnpm search:serve`  | Serve a local Pagefind preview from `dist/`        |
-| `pnpm audit:dist`    | Audit generated static artifacts                   |
-| `pnpm verify`        | Run the normal local validation sequence           |
-| `pnpm release:check` | Run release validation; requires a real `SITE_URL` |
-| `pnpm preview`       | Preview the static production build                |
-| `pnpm check`         | Run Astro and TypeScript diagnostics               |
-| `pnpm test`          | Run the one-shot Vitest suite                      |
-| `pnpm format`        | Format supported project files                     |
-| `pnpm format:check`  | Check formatting without changing files            |
-
-## Public routes
-
-Current static public surfaces:
-
-```text
-/
-/work
-/writing
-/research
-/about
-/search
-404.html
+```sh
+pnpm dev
 ```
 
-Collection detail templates use these route contracts:
+Run the normal validation checks:
 
-```text
-/work/[id]
-/writing/[id]
-/research/[id]
+```sh
+pnpm check
+pnpm test
+pnpm build
 ```
 
-Detail routes are statically generated only for entries that satisfy the centralized public-content
-policy. Empty collections generate no detail artifact.
+Build the site and generate the static search index:
 
-Discovery artifacts are generated statically:
-
-```text
-/robots.txt
-/rss.xml
-/sitemap-index.xml
+```sh
+pnpm build:search
 ```
 
-`/search` is excluded from sitemap discovery and marked `noindex`; Pagefind search assets are
-generated only after the production build.
+Run release validation with a real production origin:
 
-## Content model
+```sh
+SITE_URL=https://example.com pnpm release:check
+```
 
-The build-time collections are Work, Writing, and Research. Entries use permanent folder-based IDs,
-strict frontmatter, and MDX bodies. Drafts, entries without a publication timestamp, and scheduled
-entries are excluded from public queries. Public entries use deterministic publication ordering.
+`https://portfolio.invalid` is a development placeholder only. It is intentionally blocked by the
+release guard.
 
-See [Content Authoring](docs/content-authoring.md) for the complete entry layout, schema, date,
-scheduling, and MDX heading contracts.
+## Scripts
 
-## Time
+| Command              | Purpose                                               |
+| -------------------- | ----------------------------------------------------- |
+| `pnpm dev`           | Start the Astro development server                    |
+| `pnpm build`         | Build static output into `dist/`                      |
+| `pnpm build:search`  | Build the site and generate Pagefind search files     |
+| `pnpm search:index`  | Generate Pagefind files from an existing `dist/`      |
+| `pnpm search:serve`  | Serve a local Pagefind preview                        |
+| `pnpm audit:dist`    | Audit generated static artifacts                      |
+| `pnpm verify`        | Run the normal local validation sequence              |
+| `pnpm release:check` | Verify a production origin and run release validation |
+| `pnpm preview`       | Preview the built site                                |
+| `pnpm check`         | Run Astro and TypeScript diagnostics                  |
+| `pnpm test`          | Run the one-shot Vitest suite                         |
+| `pnpm format`        | Format supported project files                        |
+| `pnpm format:check`  | Check formatting without writing files                |
 
-Publication timestamps represent absolute instants and display in `Asia/Karachi`. Work and Research
-chronology dates remain validated `YYYY-MM-DD` strings and are not converted into JavaScript dates.
+## Testing
 
-## JavaScript policy
+The test suite protects:
 
-The site is static-first and uses no hydrated component or client-framework runtime. The existing
-theme preference enhancement is the only browser JavaScript on ordinary pages. Search loads
-Pagefind's static browser assets only on `/search`.
+- Content ID generation and source-layout rules
+- Collection schemas and date contracts
+- Publication filtering and sorting
+- Query and static-path behavior
+- Real Astro MDX fixtures
+- Technical publishing helpers
+- SEO and generated-output contracts
+- Release-origin validation
 
-## Deployment
+Some tests spawn isolated Astro fixture builds to verify actual framework behavior rather than only
+plain-object utilities.
 
-Set `SITE_URL` to the final HTTPS production origin before running release validation. If no origin
-is supplied, the build falls back to `https://portfolio.invalid`, emits safe placeholder discovery
-metadata, and blocks release checks.
+## Release model
 
-See [Deployment](docs/deployment.md) for provider-neutral static hosting and release guidance.
+The site builds to static files in `dist/` and can be served by any static host. A production
+release requires `SITE_URL` to be set to the final HTTPS origin. Release checks verify the origin,
+build the site, generate search output, and audit generated artifacts.
 
-## Current content state
+No deployment provider is hard-coded in this repository.
 
-Production Work, Writing, and Research collections are intentionally empty until Phase 3R
-real-content onboarding. The public architecture is complete, but the portfolio is not
-content-complete.
+## Author
 
-## Phase boundaries
+Ahmad Hassan
 
-- Phase 3 establishes the public information architecture, indexes, and static detail pipeline.
-- Phase 3R adds only real, user-approved portfolio and publication content.
-- Phase 4 adds technical publishing enhancements after real content is available for review.
-- Phase 5+6 adds static discovery, search, generated-artifact audits, release guards, and CI.
+## License
 
-## Architecture constraints
-
-- Astro 7 with strict TypeScript and pnpm
-- Tailwind CSS v4 through its Vite plugin and semantic CSS design tokens
-- Static Astro routes, collection indexes, and publication-safe detail generation
-- Static Astro header and footer driven by centralized site identity configuration
-- System, light, and dark theme preferences with an accessible native control
-- Print-style foundation with no client-framework hydration
-- System typography fallbacks with no third-party font requests
-- Static output with no backend, database, authentication, or CMS
-- No deployment adapter until server-side behavior is genuinely required
-- Development currently uses the master branch.
-
-## Deferred typography work
-
-Local Source Sans 3 and Source Serif 4 assets are deferred to the bounded Phase 1 Slice 1B-B. That
-slice will add only authoritative Latin variable font files, their license and provenance records,
-measured fallback metrics, and validated preload behavior once the approved transfer budgets can be
-met safely. Until then, the application intentionally uses the system fallback stacks defined by
-the semantic font tokens.
+No open-source license has been specified.
