@@ -39,10 +39,38 @@ const relatedWriting = getRelatedEntries(entry, publicWriting).map((relatedEntry
   description: relatedEntry.data.description,
 }));
 const title = `${data.title} — ${siteConfig.name}`;
+const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const layoutProps = {
   title,
   description: data.description,
+  ogType: 'article' as const,
+  articleMeta: {
+    publishedAt: data.publishedAt,
+    ...(data.updatedAt === undefined ? {} : { updatedAt: data.updatedAt }),
+    tags: data.tags,
+  },
+  pagefindCollection: 'writing' as const,
+  pagefindTags: data.tags,
+  structuredData: {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: data.title,
+    description: data.description,
+    datePublished: data.publishedAt.toISOString(),
+    ...(data.updatedAt === undefined ? {} : { dateModified: data.updatedAt.toISOString() }),
+    author: {
+      '@type': 'Person',
+      name: siteConfig.name,
+    },
+    url: pageUrl,
+    ...(data.heroImage === undefined
+      ? {}
+      : {
+          image: data.heroImage.src,
+        }),
+  },
   ...(data.canonicalUrl === undefined ? {} : { canonicalUrl: data.canonicalUrl }),
+  ...(data.heroImage === undefined ? {} : { socialImage: data.heroImage }),
 };
 const publishedDateTime = data.publishedAt.toISOString();
 const hasSecondaryMetadata =

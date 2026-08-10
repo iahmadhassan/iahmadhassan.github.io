@@ -11,6 +11,13 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:search": "pnpm build && pnpm search:index",
+    "search:index": "pagefind --site dist",
+    "search:serve": "pagefind --site dist --serve",
+    "audit:dist": "node scripts/audit-dist.mjs",
+    "verify:site-origin": "node scripts/verify-site-origin.mjs",
+    "verify": "pnpm exec astro sync && pnpm check && pnpm format:check && pnpm test && pnpm build && pnpm search:index && pnpm audit:dist",
+    "release:check": "pnpm verify:site-origin && pnpm exec astro sync && pnpm check && pnpm format:check && pnpm test && pnpm build && pnpm search:index && pnpm audit:dist -- --release",
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",
@@ -19,6 +26,8 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@astrojs/rss": "4.0.19",
+    "@astrojs/sitemap": "3.7.3",
     "@astrojs/mdx": "7.0.5",
     "astro": "7.1.6",
     "katex": "0.18.2"
@@ -30,6 +39,7 @@
     "prettier": "3.9.6",
     "prettier-plugin-astro": "0.14.1",
     "prettier-plugin-tailwindcss": "0.8.1",
+    "pagefind": "1.5.2",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
     "vitest": "4.1.10"

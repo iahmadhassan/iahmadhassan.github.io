@@ -2,12 +2,23 @@
 import '../styles/content.css';
 
 import BaseLayout from './BaseLayout.astro';
+import type { RemoteImage } from '../lib/media';
 
 interface Props {
   title: string;
   description: string;
   canonicalUrl?: string;
   noindex?: boolean;
+  ogType?: 'website' | 'article';
+  socialImage?: RemoteImage;
+  structuredData?: Record<string, unknown>;
+  articleMeta?: {
+    publishedAt: Date;
+    updatedAt?: Date;
+    tags?: readonly string[];
+  };
+  pagefindCollection?: 'work' | 'writing' | 'research';
+  pagefindTags?: readonly string[];
   width?: 'reading' | 'content';
   variant?: 'plain' | 'publication';
 }
@@ -17,6 +28,12 @@ const {
   description,
   canonicalUrl,
   noindex = false,
+  ogType,
+  socialImage,
+  structuredData,
+  articleMeta,
+  pagefindCollection,
+  pagefindTags,
   width = 'reading',
   variant = 'plain',
 } = Astro.props;
@@ -27,6 +44,12 @@ const baseLayoutProps = {
   description,
   noindex,
   ...(canonicalUrl === undefined ? {} : { canonicalUrl }),
+  ...(ogType === undefined ? {} : { ogType }),
+  ...(socialImage === undefined ? {} : { socialImage }),
+  ...(structuredData === undefined ? {} : { structuredData }),
+  ...(articleMeta === undefined ? {} : { articleMeta }),
+  ...(pagefindCollection === undefined ? {} : { pagefindCollection }),
+  ...(pagefindTags === undefined ? {} : { pagefindTags }),
 };
 ---
 

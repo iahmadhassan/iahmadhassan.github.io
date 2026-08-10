@@ -3,15 +3,59 @@ import '../styles/global.css';
 
 import SiteFooter from '../components/chrome/SiteFooter.astro';
 import SiteHeader from '../components/chrome/SiteHeader.astro';
+import JsonLd from '../components/seo/JsonLd.astro';
+import { siteConfig } from '../config/site';
+import type { RemoteImage } from '../lib/media';
 
 interface Props {
   title: string;
   description: string;
   canonicalUrl?: string;
   noindex?: boolean;
+  ogType?: 'website' | 'article';
+  socialImage?: RemoteImage;
+  structuredData?: Record<string, unknown>;
+  articleMeta?: {
+    publishedAt: Date;
+    updatedAt?: Date;
+    tags?: readonly string[];
+  };
+  pagefindCollection?: 'work' | 'writing' | 'research';
+  pagefindTags?: readonly string[];
 }
 
-const { title, description, canonicalUrl, noindex = false } = Astro.props;
+const {
+  title,
+  description,
+  canonicalUrl,
+  noindex = false,
+  ogType = 'website',
+  socialImage,
+  structuredData,
+  articleMeta,
+  pagefindCollection,
+  pagefindTags = [],
+} = Astro.props;
+const pageUrl = createSiteUrl(Astro.url.pathname);
+const canonicalHref = canonicalUrl ?? pageUrl;
+const hasSocialImage = socialImage !== undefined;
+const socialImageUrl = hasSocialImage ? new URL(socialImage.src, Astro.site).toString() : undefined;
+const pagefindMetadata = [
+  pagefindCollection && `collection:${pagefindCollection}`,
+  ...pagefindTags.map((tag) => `tag:${tag}`),
+]
+  .filter(Boolean)
+  .join(',');
+
+function createSiteUrl(pathname: string): string {
+  const url = new URL(pathname, Astro.site);
+
+  if (url.pathname !== '/') {
+    url.pathname = url.pathname.replace(/\/+$/, '');
+  }
+
+  return url.toString();
+}
 ---
 
 <!doctype html>
@@ -21,10 +65,58 @@ const { title, description, canonicalUrl, noindex = false } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content={description} />
-    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
-    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonicalHref} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${siteConfig.name} — Writing`}
+      href="/rss.xml"
+    />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex,follow" />
+      ) : (
+        <meta name="robots" content="index,follow" />
+      )
+    }
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:type" content={ogType} />
+    <meta name="twitter:card" content={hasSocialImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {
+      hasSocialImage && (
+        <>
+          <meta property="og:image" content={socialImageUrl} />
+          <meta property="og:image:alt" content={socialImage.alt} />
+          <meta property="og:image:width" content={String(socialImage.width)} />
+          <meta property="og:image:height" content={String(socialImage.height)} />
+          <meta name="twitter:image" content={socialImageUrl} />
+          <meta name="twitter:image:alt" content={socialImage.alt} />
+        </>
+      )
+    }
+    {
+      articleMeta && (
+        <>
+          <meta property="article:published_time" content={articleMeta.publishedAt.toISOString()} />
+          {articleMeta.updatedAt && (
+            <meta property="article:modified_time" content={articleMeta.updatedAt.toISOString()} />
+          )}
+          {articleMeta.tags?.map((tag) => (
+            <meta property="article:tag" content={tag} />
+          ))}
+        </>
+      )
+    }
+    {pagefindMetadata && <meta name="pagefind:meta" content={pagefindMetadata} />}
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    {structuredData && <JsonLd data={structuredData} />}
     <script is:inline>
       (() => {
         const root = document.documentElement;
@@ -55,7 +147,13 @@ const { title, description, canonicalUrl, noindex = false } = Astro.props;
     </a>
     <div class="flex min-h-svh flex-col">
       <SiteHeader />
-      <main id="main-content" tabindex="-1" class="w-full flex-1">
+      <main
+        id="main-content"
+        tabindex="-1"
+        class="w-full flex-1"
+        data-pagefind-body={noindex ? undefined : ''}
+        data-pagefind-ignore={noindex ? 'all' : undefined}
+      >
         <slot />
       </main>
       <SiteFooter />

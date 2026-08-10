@@ -21,9 +21,22 @@ const [publicWork, publicWriting, publicResearch] = await Promise.all([
 const latestWork = publicWork.slice(0, 3);
 const latestWriting = publicWriting.slice(0, 3);
 const latestResearch = publicResearch.slice(0, 2);
+const profilePageJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: siteConfig.name,
+    description: siteConfig.description,
+    homeLocation: {
+      '@type': 'Place',
+      name: siteConfig.location,
+    },
+  },
+};
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} structuredData={profilePageJsonLd}>
   <section class="mx-auto w-full max-w-editorial px-5 py-16 sm:px-8 sm:py-20 lg:pt-10 lg:pb-24">
     <div
       class="grid items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)] md:gap-14 lg:gap-20"

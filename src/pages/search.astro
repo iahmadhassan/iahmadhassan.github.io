@@ -1,0 +1,39 @@
+---
+import PageHeader from '../components/content/PageHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Search — Ahmad Hassan';
+const description = 'Search Work, Writing, and Research.';
+---
+
+<BaseLayout title={title} description={description} noindex>
+  <link rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />
+  <script is:inline type="module" src="/pagefind/pagefind-component-ui.js"></script>
+
+  <div class="mx-auto w-full max-w-frame px-5 py-16 sm:px-8 sm:py-24">
+    <PageHeader title="Search" description={description} />
+    <div class="pagefind-shell mt-10" data-pagefind-ignore="all">
+      <pagefind-searchbox show-sub-results></pagefind-searchbox>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .pagefind-shell {
+    --pagefind-ui-primary: var(--sys-accent);
+    --pagefind-ui-text: var(--sys-text);
+    --pagefind-ui-background: var(--sys-canvas);
+    --pagefind-ui-border: var(--sys-border);
+    --pagefind-ui-tag: var(--sys-surface);
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: 0;
+    --pagefind-ui-image-border-radius: 0;
+    --pagefind-ui-font: var(--sys-font-interface);
+  }
+
+  @media print {
+    .pagefind-shell {
+      display: none !important;
+    }
+  }
+</style>

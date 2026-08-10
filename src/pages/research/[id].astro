@@ -40,7 +40,12 @@ const relatedResearch = getRelatedEntries(entry, publicResearch).map((relatedEnt
 const title = `${data.title} — ${siteConfig.name}`;
 ---
 
-<ContentLayout title={title} description={data.description}>
+<ContentLayout
+  title={title}
+  description={data.description}
+  pagefindCollection="research"
+  pagefindTags={data.tags}
+>
   <Fragment slot="header">
     <a href="/research" class="text-sm font-normal">Research</a>
     <h1

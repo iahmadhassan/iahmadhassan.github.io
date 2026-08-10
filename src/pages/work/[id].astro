@@ -40,7 +40,13 @@ const relatedWork = getRelatedEntries(entry, publicWork).map((relatedEntry) => (
 const title = `${data.title} — ${siteConfig.name}`;
 ---
 
-<ContentLayout title={title} description={data.description} width="content">
+<ContentLayout
+  title={title}
+  description={data.description}
+  width="content"
+  pagefindCollection="work"
+  pagefindTags={data.tags}
+>
   <Fragment slot="header">
     <a href="/work" class="text-sm font-normal">Work</a>
     <h1
