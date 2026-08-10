@@ -79,6 +79,9 @@ describe('real Astro technical publishing fixture', () => {
       expect(html).toMatch(/<td style="text-align:right">0\.87<\/td>/);
       expect(html).toContain('Balanced Accuracy');
       expect(html).toContain('Synthetic comparison row');
+      expect(html).toContain('Synthetic regression audit');
+      expect(html).toContain('plain image in long-form technical prose');
+      expect(html).toContain('plain-markdown-technical-image.png');
       expect(html).toContain('<figure');
       expect(html).toMatch(/<img[^>]*src="https:\/\/example\.com\/technical-figure\.png"[^>]*>/);
       expect(html).toContain('alt="Architecture diagram showing a synthetic technical pipeline"');
@@ -152,6 +155,11 @@ describe('real Astro technical publishing fixture', () => {
       expect(html).toContain('href="https://example.com/footnotes"');
       expect(html).not.toMatch(/katex.*\.js/i);
       expect(html).not.toMatch(/mathjax/i);
+      const fixtureOutput = readDirectoryText(FIXTURE_DIST);
+      expect(fixtureOutput).toContain('@media print');
+      expect(fixtureOutput).toContain('.table-of-contents');
+      expect(fixtureOutput).toContain('.related-content');
+      expect(fixtureOutput).toContain('table-header-group');
       expect(snapshotDirectory(PRODUCTION_DIST)).toEqual(productionDistBefore);
       expect(readDirectoryText(PRODUCTION_DIST)).not.toContain(FIXTURE_ID);
       expect(readDirectoryText(PRODUCTION_DIST)).not.toContain(BODY_MARKER);

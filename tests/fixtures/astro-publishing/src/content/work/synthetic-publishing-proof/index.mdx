@@ -29,13 +29,21 @@ The paragraph includes SYNTHETIC_PUBLISHING_BODY_MARKER so the fixture can prove
 
 ## Architecture
 
+This synthetic long-form section adds enough ordinary paragraph rhythm to exercise print pagination without relying on production content. It describes a fictional pipeline that receives structured input, validates it, prepares an intermediate representation, and renders a static technical document with stable semantic markup.
+
+The generated artifact intentionally remains boring in the best engineering sense: the structure is predictable, every transformation is visible to tests, and the document does not need a browser runtime to become readable.
+
 ### Parsing
 
 The parser turns synthetic source text into a normalized intermediate representation.
 
+The parsing stage rejects unsupported shapes early so later sections can assume a consistent model. This paragraph is deliberately longer than the surrounding prose to represent the kind of explanatory writing that might span a page boundary in a printed technical report while still remaining ordinary authored MDX content.
+
 ### Execution
 
 The executor walks the normalized representation without adding browser runtime behavior.
+
+Execution emits static HTML, scoped CSS, and no interactive preparation script for print. That constraint keeps the publishing system easier to audit because the printed document is simply a projection of the same semantic article.
 
 ## Evaluation
 
@@ -87,6 +95,13 @@ const longLine =
 | Agent A |         7B |     0.61 |              0.58 |      0.84 | Synthetic baseline row with enough content to exercise horizontal table overflow. |
 | Agent B |        13B |     0.68 |              0.64 |      0.87 | Synthetic comparison row with a deliberately longer technical note for wrapping.  |
 
+| Stage                         | Input representation                  | Output representation                    | Latency budget | Memory budget | Failure behavior                                     | Print note                                                                                 |
+| ----------------------------- | ------------------------------------- | ---------------------------------------- | -------------: | ------------: | ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Synthetic ingestion           | Author-controlled MDX and frontmatter | Validated collection entry               |          100ms |          64MB | Reject the entry before route generation             | Wide rows should wrap instead of relying on a horizontal scrollbar on paper.               |
+| Synthetic rendering           | Validated collection entry            | Static HTML and CSS                      |          250ms |         128MB | Fail the fixture build with a focused diagnostic     | Table headers should remain eligible for browser print-header repetition.                  |
+| Synthetic publication preview | Static fixture route                  | Isolated long-document publishing output |          500ms |         256MB | Keep fixture output outside production distribution  | Oversized tables may paginate naturally while retaining visible borders and readable text. |
+| Synthetic regression audit    | Built output                          | Focused semantic assertions              |          300ms |          96MB | Report a test failure without weakening source rules | This verbose row gives print CSS a realistic wrapping and pagination target.               |
+
 <Figure
   src="https://example.com/technical-figure.png"
   alt="Architecture diagram showing a synthetic technical pipeline"
@@ -102,6 +117,8 @@ const longLine =
   width={1200}
   height={800}
 />
+
+![Synthetic markdown diagram showing a plain image in long-form technical prose](https://example.com/plain-markdown-technical-image.png)
 
 <Callout>
   This implementation remains intentionally static and does not require a client runtime.

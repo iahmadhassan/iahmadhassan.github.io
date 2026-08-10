@@ -346,10 +346,39 @@ Related-content ranking does not analyze body text, title similarity, AI embeddi
 clicks, user tracking, analytics, cookies, personalization, or external APIs. There is no
 `relatedPosts` frontmatter field yet.
 
+### Print / PDF Behavior
+
+Long-form detail pages are designed to print or save as PDF through the browser's normal print
+dialog. The printed document is a light-paper projection of the same semantic article, not a
+separate print-only route or duplicated document.
+
+Print output omits website navigation, the theme selector, the on-page table of contents, and
+Related content because those are screen navigation and discovery surfaces. Article title,
+description, metadata, canonical-source links, paper links, body content, figures, captions,
+callouts, tables, code, static KaTeX math, footnotes, and authored References remain part of the
+printed document.
+
+Technical tables print as real tables rather than scrollbar containers, allowing browser print
+engines to paginate rows and repeat table headers where supported. Code blocks use a simplified
+paper-oriented treatment so syntax color is not required for meaning. Remote figures and authored
+remote images must be available to the browser at print time; if the browser is offline and has not
+cached the image, the printed image may be omitted by the browser.
+
+Author long documents with print in mind:
+
+- Avoid extremely wide code lines where practical.
+- Break exceptionally long equations into multiple display expressions when the math allows it.
+- Simplify very wide technical tables instead of relying on horizontal scrolling.
+- Do not create manual print-only content, print buttons, PDF routes, or duplicate print sections.
+
+Browser print engines differ, so page breaks and pagination are not guaranteed to be pixel-identical
+across browsers. The current system does not generate a page-numbered table of contents, automatic
+equation wrapping, automatic table restructuring, or PDF files.
+
 Although `@astrojs/mdx` supports broader behavior, the current publishing pipeline does not establish
 React components, hydration directives, arbitrary browser scripts, copy buttons, line numbers, code
-titles, automatic citation processing, Mermaid, a table of contents, or custom remark, rehype, or
-recma processors.
+titles, automatic citation processing, Mermaid, page-numbered print tables of contents, or custom
+remark, rehype, or recma processors.
 
 ## Draft and Scheduling Policy
 
