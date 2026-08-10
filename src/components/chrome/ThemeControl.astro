@@ -1,14 +1,25 @@
 <div data-theme-control class="shrink-0">
   <label for="theme-control" class="sr-only">Theme preference</label>
-  <select
-    id="theme-control"
-    data-theme-select
-    class="min-h-11 max-w-full border-0 bg-canvas px-0 text-sm font-light text-content transition-colors duration-150 hover:text-accent focus:text-accent"
-  >
-    <option value="system">System</option>
-    <option value="light">Light</option>
-    <option value="dark">Dark</option>
-  </select>
+  <div class="relative inline-flex items-center">
+    <select
+      id="theme-control"
+      data-theme-select
+      class="appearance-none rounded-xs border border-border/80 bg-surface pl-3 pr-8 py-1.5 text-xs font-publication font-medium text-content transition-colors cursor-pointer hover:border-content focus:border-content focus:outline-none shadow-2xs"
+    >
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+    <svg
+      class="pointer-events-none absolute right-2.5 size-3.5 text-content/70"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke-width="2"
+      stroke="currentColor"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+    </svg>
+  </div>
 </div>
 
 <script is:inline>
@@ -23,30 +34,23 @@
     const getPreference = () => {
       try {
         const value = localStorage.getItem('theme');
-        return value === 'light' || value === 'dark' || value === 'system' ? value : 'light';
+        return value === 'dark' ? 'dark' : 'light';
       } catch {
-        return root.dataset.theme === 'light' || root.dataset.theme === 'dark'
-          ? root.dataset.theme
-          : 'system';
+        return root.dataset.theme === 'dark' ? 'dark' : 'light';
       }
     };
 
     const setPreference = (value) => {
-      if (value === 'light' || value === 'dark') {
-        root.dataset.theme = value;
-        try {
-          localStorage.setItem('theme', value);
-        } catch {}
-        return;
-      }
-
-      root.removeAttribute('data-theme');
+      const mode = value === 'dark' ? 'dark' : 'light';
+      root.dataset.theme = mode;
       try {
-        localStorage.setItem('theme', 'system');
+        localStorage.setItem('theme', mode);
       } catch {}
     };
 
-    select.value = getPreference();
+    const initial = getPreference();
+    select.value = initial;
+    setPreference(initial);
     select.dataset.themeControlReady = 'true';
     select.addEventListener('change', () => setPreference(select.value));
   })();

@@ -31,13 +31,13 @@ const statusLabels: Record<string, string> = {
     >
       {data.title}
     </a>
-    <span class="ml-2 font-medium text-emerald-700 text-sm">
+    <span class="ml-2 font-medium text-emerald-700 dark:text-emerald-400 text-sm">
       {statusLabels[data.status] || data.status}
     </span>
   </div>
 
   <!-- Line 2: Author Name -->
-  <div class="text-xs sm:text-sm text-black/70 font-normal mt-0.5">
+  <div class="text-xs sm:text-sm text-muted font-normal mt-0.5">
     <span>{siteConfig.name}</span>
   </div>
 </article>

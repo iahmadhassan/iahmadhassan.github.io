@@ -37,25 +37,25 @@ const chronology = formatCalendarRange(data.startedOn, data.completedOn);
 
   <!-- Content Block -->
   <div class="min-w-0 flex-1 space-y-2">
-    <div class="text-base sm:text-[17px] leading-relaxed text-black font-publication">
+    <div class="text-base sm:text-[17px] leading-relaxed text-content font-publication">
       <a
         href={`/work/${entry.id}`}
         class="font-title font-medium text-[#6E9FE2] hover:underline text-lg sm:text-[20px] inline-block mr-1.5 no-underline hover:no-underline"
       >
         {data.title}
       </a>
-      <span class="text-black font-normal">{data.description}</span>
+      <span class="text-content font-normal">{data.description}</span>
     </div>
 
     <!-- Meta Details (Status / Dates / Stack) -->
-    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-black/70 font-publication pt-1">
-      <span class="capitalize font-medium text-black">{data.status}</span>
+    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted font-publication pt-1">
+      <span class="capitalize font-medium text-content">{data.status}</span>
       <span aria-hidden="true">·</span>
       <span>{chronology}</span>
       {data.technologies.length > 0 && (
         <>
           <span aria-hidden="true">·</span>
-          <span class="text-black/60">{data.technologies.slice(0, 5).join(', ')}</span>
+          <span class="text-muted">{data.technologies.slice(0, 5).join(', ')}</span>
         </>
       )}
     </div>
