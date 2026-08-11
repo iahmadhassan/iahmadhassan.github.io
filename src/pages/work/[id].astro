@@ -211,13 +211,13 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
     </div>
 
     <!-- Case Study Subtitle / Executive Summary -->
-    <p class="font-publication text-lg sm:text-[20px] leading-relaxed text-black font-normal mb-8 max-w-reading">
+    <p class="font-publication text-lg sm:text-[20px] leading-relaxed text-content font-normal mb-8 max-w-reading">
       {data.description}
     </p>
 
     <!-- Executive Case Study Metadata Box -->
-    <div class="rounded-control border border-border/60 bg-surface/50 p-6 sm:p-7 font-publication mb-10 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-black pb-3 border-b border-border/40">
+    <div class="rounded-control border border-border/60 bg-surface/50 p-6 sm:p-7 font-publication mb-10 space-y-4 text-content">
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-content pb-3 border-b border-border/40">
         <div class="flex items-center gap-2.5">
           <img
             src={homepageConfig.portrait.src}
@@ -226,23 +226,23 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
             width={32}
             height={32}
           />
-          <div class="flex flex-wrap items-center gap-x-2 text-xs text-black">
-            <span class="font-medium text-black">{siteConfig.name}</span>
-            <span aria-hidden="true">·</span>
-            <span class="capitalize text-black font-normal">{data.status}</span>
-            <span aria-hidden="true">·</span>
-            <span class="text-black/80">{chronology}</span>
+          <div class="flex flex-wrap items-center gap-x-2 text-xs text-content">
+            <span class="font-medium text-content">{siteConfig.name}</span>
+            <span aria-hidden="true" class="text-muted">·</span>
+            <span class="capitalize text-content font-normal">{data.status}</span>
+            <span aria-hidden="true" class="text-muted">·</span>
+            <span class="text-muted">{chronology}</span>
           </div>
         </div>
         <div class="flex items-center gap-3">
-          <span class="text-xs text-black/70 italic">
+          <span class="text-xs text-muted italic">
             Published: {formatPublicationDate(data.publishedAt)}
           </span>
           <a
             href="https://github.com/Ahmadhassan30/ArgusVision"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-black text-white text-xs font-medium hover:bg-black/80 transition-colors no-underline"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-content text-canvas text-xs font-medium hover:opacity-90 transition-opacity no-underline"
           >
             <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24">
               <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
@@ -252,16 +252,16 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-black pt-1">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-content pt-1">
         <div>
-          <span class="font-semibold text-black block mb-1 text-[13px]">Role & Scope:</span>
-          <span class="text-black/90 leading-relaxed block">
+          <span class="font-semibold text-content block mb-1 text-[13px]">Role & Scope:</span>
+          <span class="text-content/90 leading-relaxed block">
             Solo AI Research Engineer & Systems Architect — Independent research, end-to-end multi-agent system design, custom visual backbone training (EfficientNet-B4 & ViT-B/16), consensus trigger formulation, 23-dim feature contract, decoupled benchmarking on 25k+ ISIC samples, and full-stack serving architecture.
           </span>
         </div>
         <div>
-          <span class="font-semibold text-black block mb-1 text-[13px]">Technologies & Stack:</span>
-          <span class="text-black/90 leading-relaxed block">{data.technologies.join(' · ')}</span>
+          <span class="font-semibold text-content block mb-1 text-[13px]">Technologies & Stack:</span>
+          <span class="text-content/90 leading-relaxed block">{data.technologies.join(' · ')}</span>
         </div>
       </div>
     </div>
@@ -299,11 +299,12 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
         const nativeBtn = menu.querySelector('[data-share-native]');
         if (nativeBtn) {
           nativeBtn.addEventListener('click', async () => {
+            const currentUrl = window.location.href;
             if (navigator.share) {
               try {
                 await navigator.share({
                   title: caseStudyTitle,
-                  url: window.location.href,
+                  url: currentUrl,
                 });
               } catch {}
             } else {
@@ -325,6 +326,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
                 textEl.textContent = orig;
               }, 2000);
             }
+            menu.classList.add('hidden');
           });
         }
       }

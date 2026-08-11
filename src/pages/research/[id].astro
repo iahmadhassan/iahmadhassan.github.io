@@ -67,19 +67,19 @@ const chronology = formatCalendarRange(data.startedOn, data.completedOn);
     </h1>
 
     <!-- Paper Subtitle / Abstract Lead -->
-    <p class="font-publication text-lg sm:text-[20px] leading-relaxed text-black font-normal mb-6 max-w-reading">
+    <p class="font-publication text-lg sm:text-[20px] leading-relaxed text-content font-normal mb-6 max-w-reading">
       {data.description}
     </p>
 
     <!-- Research Question Highlight Box -->
-    <div class="rounded-xs border-l-4 border-[#6E9FE2] bg-[#6E9FE2]/10 p-4 sm:p-5 font-publication text-sm sm:text-base leading-relaxed text-black mb-8">
-      <span class="font-medium text-black block mb-1">Central Research Question:</span>
-      <span class="italic text-black/90">"{data.researchQuestion}"</span>
+    <div class="rounded-xs border-l-4 border-[#1D63ED] dark:border-[#6E9FE2] bg-[#1D63ED]/10 dark:bg-[#6E9FE2]/10 p-4 sm:p-5 font-publication text-sm sm:text-base leading-relaxed text-content mb-8">
+      <span class="font-medium text-content block mb-1">Central Research Question:</span>
+      <span class="italic text-content/90">"{data.researchQuestion}"</span>
     </div>
 
     <!-- Executive Research Metadata Box -->
-    <div class="rounded-control border border-border/60 bg-surface/50 p-6 sm:p-7 font-publication mb-10 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-black pb-3 border-b border-border/40">
+    <div class="rounded-control border border-border/60 bg-surface/50 p-6 sm:p-7 font-publication mb-10 space-y-4 text-content">
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-content pb-3 border-b border-border/40">
         <div class="flex items-center gap-2.5">
           <img
             src={homepageConfig.portrait.src}
@@ -88,15 +88,15 @@ const chronology = formatCalendarRange(data.startedOn, data.completedOn);
             width={32}
             height={32}
           />
-          <div class="flex flex-wrap items-center gap-x-2 text-xs text-black">
-            <span class="font-medium text-black">{siteConfig.name}</span>
-            <span aria-hidden="true">·</span>
-            <span class="capitalize text-black font-normal">{data.status}</span>
-            <span aria-hidden="true">·</span>
-            <span class="text-black/80">{chronology}</span>
+          <div class="flex flex-wrap items-center gap-x-2 text-xs text-content">
+            <span class="font-medium text-content">{siteConfig.name}</span>
+            <span aria-hidden="true" class="text-muted">·</span>
+            <span class="capitalize text-content font-normal">{data.status}</span>
+            <span aria-hidden="true" class="text-muted">·</span>
+            <span class="text-muted">{chronology}</span>
           </div>
         </div>
-        <span class="text-xs text-black/70 italic">
+        <span class="text-xs text-muted italic">
           Published: {formatPublicationDate(data.publishedAt)}
         </span>
       </div>
