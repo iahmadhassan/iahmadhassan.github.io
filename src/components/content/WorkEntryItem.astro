@@ -14,40 +14,52 @@ const { data } = entry;
 const chronology = formatCalendarRange(data.startedOn, data.completedOn);
 ---
 
-<article class="group relative flex items-start gap-4 sm:gap-6 pb-6 border-b border-border/50 last:border-b-0">
+<article
+  class="group relative flex items-start gap-4 border-b border-border/50 pb-6 last:border-b-0 sm:gap-6"
+>
   <!-- Small Square Thumbnail Image / Icon Box -->
   <a
     href={`/work/${entry.id}`}
-    class="relative h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-md border border-border/60 bg-surface shadow-xs transition-transform duration-200 group-hover:scale-105 no-underline"
+    class="relative h-20 w-20 shrink-0 overflow-hidden rounded-md border border-border/60 bg-surface no-underline shadow-xs transition-transform duration-200 group-hover:scale-105 sm:h-24 sm:w-24"
   >
-    <div class="flex h-full w-full items-center justify-center bg-[#6E9FE2]/10 font-title text-2xl font-medium text-[#6E9FE2]">
-      {data.title.charAt(0)}
-    </div>
+    <img
+      src={entry.id === 'argus-vision'
+        ? 'https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTW4IucAp5thjV5qo09seCgEFrz4kAKXL2l3RMO'
+        : `/images/work/${entry.id}/thumbnail.png`}
+      alt={data.title}
+      class="h-full w-full object-cover"
+      width={96}
+      height={96}
+    />
   </a>
 
   <!-- Content Block -->
   <div class="min-w-0 flex-1 space-y-2">
-    <div class="text-base sm:text-[17px] leading-relaxed text-content font-publication">
+    <div class="font-publication text-base leading-relaxed text-content sm:text-[17px]">
       <a
         href={`/work/${entry.id}`}
-        class="font-title font-medium text-[#6E9FE2] hover:underline text-lg sm:text-[20px] inline-block mr-1.5 no-underline hover:no-underline"
+        class="mr-1.5 inline-block font-title text-lg font-medium text-[#1D63ED] no-underline hover:no-underline hover:underline sm:text-[20px] dark:text-[#6E9FE2]"
       >
         {data.title}
       </a>
-      <span class="text-content font-normal">{data.description}</span>
+      <span class="font-normal text-content">{data.description}</span>
     </div>
 
     <!-- Meta Details (Status / Dates / Stack) -->
-    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted font-publication pt-1">
-      <span class="capitalize font-medium text-content">{data.status}</span>
+    <div
+      class="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1 font-publication text-xs text-muted"
+    >
+      <span class="font-medium text-content capitalize">{data.status}</span>
       <span aria-hidden="true">·</span>
       <span>{chronology}</span>
-      {data.technologies.length > 0 && (
-        <>
-          <span aria-hidden="true">·</span>
-          <span class="text-muted">{data.technologies.slice(0, 5).join(', ')}</span>
-        </>
-      )}
+      {
+        data.technologies.length > 0 && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span class="text-muted">{data.technologies.slice(0, 5).join(', ')}</span>
+          </>
+        )
+      }
     </div>
   </div>
 </article>
