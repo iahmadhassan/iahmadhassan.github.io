@@ -10,7 +10,7 @@ const description = 'Computer science student and AI engineer based in Lahore, P
     
     <!-- Top 2-Column Section -->
     <div class="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-8 sm:gap-10 items-start mb-12">
-      <!-- Left: Natural Aspect-[3/4] Portrait Photo (Kept as requested) -->
+      <!-- Left: Natural Aspect-[3/4] Portrait Photo -->
       <div>
         <img
           src="/images/about.png"
@@ -21,7 +21,7 @@ const description = 'Computer science student and AI engineer based in Lahore, P
         />
       </div>
 
-      <!-- Right: Concise Text & Small Inline Image Placeholder -->
+      <!-- Right: Concise Text & Two Small Inline Images (side by side in same line) -->
       <div class="space-y-3 text-content">
         <h1 class="text-[19px] sm:text-[20px] leading-[1.5] font-normal text-content m-0 p-0">
           I started with software.
@@ -31,11 +31,22 @@ const description = 'Computer science student and AI engineer based in Lahore, P
           I studied computer science at UMT Lahore, then worked across machine learning, backend systems, and AI. Those years gave me a broad view of software from execution to intelligent systems.
         </p>
 
-        <!-- Inline Small Image Placeholder -->
-        <div class="my-2.5 text-center">
-          <div class="mx-auto max-w-[220px] aspect-[16/10] border border-dashed border-border flex items-center justify-center bg-surface text-muted text-xs rounded-xs font-mono">
-            [Image Placeholder]
-          </div>
+        <!-- Inline Small Images (2 side-by-side in same line, object-top so Lahore sign is fully visible) -->
+        <div class="my-3.5 grid grid-cols-2 gap-3 max-w-[380px]">
+          <img
+            src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWDfZnJBDqmEKlVdDQOrc6U9bai73TZ4xpzRGg"
+            alt="Badshahi Mosque Lahore"
+            class="w-full aspect-[4/3] object-cover object-center rounded-xs"
+            width={180}
+            height={135}
+          />
+          <img
+            src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTW5KvWe9J6wQxKr0UmJXcfRsp1govPOI8A3qjD"
+            alt="Lahore street scene with LAHORE sign"
+            class="w-full aspect-[4/3] object-cover object-top rounded-xs"
+            width={180}
+            height={135}
+          />
         </div>
 
         <p class="text-content text-[16px] sm:text-[17px] leading-relaxed">
