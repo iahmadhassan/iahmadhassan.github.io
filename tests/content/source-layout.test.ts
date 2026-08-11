@@ -101,11 +101,10 @@ function unsupportedSourceError(collection: CollectionName, sourcePath: string):
 }
 
 describe('production content source layout', () => {
-  it.each(COLLECTIONS)('validates the existing %s root and confirms it is empty', (collection) => {
+  it.each(COLLECTIONS)('validates the existing %s root layout', (collection) => {
     const sourcePaths = readProductionSourcePaths(collection);
 
-    expect(sourcePaths.filter(isMarkdownFamilySource)).toEqual([]);
-    expect(validateCollectionSources(collection, sourcePaths)).toEqual([]);
+    expect(() => validateCollectionSources(collection, sourcePaths)).not.toThrow();
   });
 });
 

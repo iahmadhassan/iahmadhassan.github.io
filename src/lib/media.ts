@@ -6,11 +6,9 @@ const remoteImageUrlSchema = z
   .string()
   .trim()
   .max(2048, 'Image URLs must contain at most 2,048 characters.')
-  .pipe(
-    z.url({
-      protocol: /^https?$/,
-      error: 'Image URL must be absolute and use the HTTP or HTTPS protocol.',
-    }),
+  .refine(
+    (value) => value.startsWith('/') || /^https?:\/\//i.test(value),
+    'Image URL must be a root-relative path or an absolute HTTP/HTTPS URL.',
   );
 
 const remoteImageAltSchema = z

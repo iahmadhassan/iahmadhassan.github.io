@@ -82,8 +82,11 @@ describe('remote image schema', () => {
     expect(remoteImageSchema.safeParse({ ...validHeroImage, [field]: value }).success).toBe(false);
   });
 
+  it('accepts root-relative image URLs', () => {
+    expect(remoteImageSchema.safeParse({ ...validHeroImage, src: '/image.jpg' }).success).toBe(true);
+  });
+
   it.each([
-    '/image.jpg',
     'not a URL',
     'ftp://example.com/image.jpg',
     'mailto:editor@example.com',
