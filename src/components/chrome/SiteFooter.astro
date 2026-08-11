@@ -12,16 +12,16 @@ const currentYear = new Date().getUTCFullYear();
       <div class="space-y-4">
         <div class="flex items-center gap-4 text-content text-lg">
           <a
-            href="https://linkedin.com"
+            href="https://www.linkedin.com/in/ahmad-hassan3110"
             target="_blank"
             rel="noopener noreferrer"
-            class="font-title font-bold text-xl text-content hover:text-[#2563EB] transition-colors no-underline"
+            class="font-title font-bold text-xl text-content hover:text-[#1D63ED] dark:hover:text-[#6E9FE2] transition-colors no-underline"
             title="LinkedIn"
           >
             in
           </a>
           <a
-            href="https://github.com/AhmadHassan30"
+            href="https://github.com/Ahmadhassan30"
             target="_blank"
             rel="noopener noreferrer"
             class="font-publication text-sm text-muted hover:text-content hover:underline no-underline"
@@ -29,8 +29,16 @@ const currentYear = new Date().getUTCFullYear();
             GitHub
           </a>
           <a
-            href="mailto:ahmadhassan30.dev@gmail.com"
-            class="font-publication text-sm text-[#2563EB] hover:underline no-underline"
+            href="https://x.com/Ahmad_me3110"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-publication text-sm text-muted hover:text-content hover:underline no-underline"
+          >
+            X
+          </a>
+          <a
+            href="mailto:iamahmadhassan.dev@gmail.com"
+            class="font-publication text-sm text-[#1D63ED] dark:text-[#6E9FE2] hover:underline no-underline"
           >
             Email
           </a>
@@ -126,7 +134,7 @@ const currentYear = new Date().getUTCFullYear();
           statusMsg.classList.remove('hidden');
         }
 
-        const mailtoUrl = `mailto:ahmadhassan30.dev@gmail.com?subject=${encodeURIComponent(
+        const mailtoUrl = `mailto:iamahmadhassan.dev@gmail.com?subject=${encodeURIComponent(
           `Contact from ${name}`
         )}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`)}`;
 
