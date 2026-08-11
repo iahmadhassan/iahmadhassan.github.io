@@ -4,18 +4,21 @@ import SiteNav from './SiteNav.astro';
 import ThemeControl from './ThemeControl.astro';
 ---
 
-<header>
+<header class="w-full border-b border-border/40">
   <div
-    class="mx-auto grid w-full max-w-editorial grid-cols-1 items-start gap-3 px-5 py-6 sm:px-8 sm:py-8 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-8 md:py-14"
+    class="mx-auto flex w-full max-w-[62rem] items-center justify-between gap-4 px-5 py-6 sm:px-8 sm:py-8"
   >
     <a
       href="/"
       aria-label={`${siteConfig.name} home`}
-      class="py-2 text-[clamp(1.75rem,3vw,2.125rem)] leading-none font-light text-content no-underline transition-colors duration-150 hover:text-accent hover:no-underline focus:text-accent"
+      class="font-prose font-light text-2xl sm:text-[28px] tracking-[-0.015em] text-content no-underline hover:text-[#2563EB] dark:hover:text-[#6E9FE2] hover:no-underline transition-colors"
     >
       {siteConfig.name}
     </a>
-    <SiteNav currentPathname={Astro.url.pathname} />
-    <ThemeControl />
+
+    <div class="flex items-center gap-6 sm:gap-8">
+      <SiteNav currentPathname={Astro.url.pathname} />
+      <ThemeControl />
+    </div>
   </div>
 </header>
