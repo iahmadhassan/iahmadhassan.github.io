@@ -12,7 +12,6 @@ import { buildTableOfContents } from '../../lib/content/headings';
 import { getPublicWork } from '../../lib/content/queries';
 import { getRelatedEntries } from '../../lib/content/related';
 import { createEntryStaticPaths } from '../../lib/content/static-paths';
-import EditorialImage from '../../components/media/EditorialImage.astro';
 
 type PublicWorkEntry = Awaited<ReturnType<typeof getPublicWork>>[number];
 
@@ -72,17 +71,6 @@ const chronology = formatCalendarRange(data.startedOn, data.completedOn);
       {data.description}
     </p>
 
-    <!-- Hero Image Banner -->
-    {
-      data.heroImage && (
-        <div class="aspect-[16/9] w-full overflow-hidden rounded-xs bg-surface mb-8 border border-border/40">
-          <EditorialImage
-            image={data.heroImage}
-            class="w-full h-full object-cover object-top"
-          />
-        </div>
-      )
-    }
 
     <!-- Executive Case Study Metadata Box -->
     <div class="rounded-control border border-border/60 bg-surface/50 p-6 sm:p-7 font-publication mb-10 space-y-4">
