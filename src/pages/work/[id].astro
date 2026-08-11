@@ -39,6 +39,7 @@ const relatedWork = getRelatedEntries(entry, publicWork).map((relatedEntry) => (
 }));
 const title = `${data.title} — ${siteConfig.name}`;
 const chronology = formatCalendarRange(data.startedOn, data.completedOn);
+const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
 ---
 
 <ContentLayout
@@ -50,13 +51,145 @@ const chronology = formatCalendarRange(data.startedOn, data.completedOn);
   pagefindTags={data.tags}
 >
   <Fragment slot="header">
-    <div class="mb-6">
+    <div class="mb-6 flex items-center justify-between">
       <a
         href="/work"
         class="inline-flex items-center gap-1.5 font-publication text-xs text-muted hover:text-content transition-colors no-underline"
       >
         ← Back to Work
       </a>
+      <div class="relative">
+        <button
+          type="button"
+          id="work-options-btn"
+          aria-label="Sharing options"
+          aria-expanded="false"
+          class="cursor-pointer rounded p-1.5 text-muted transition-colors hover:bg-canvas hover:text-content focus:outline-none"
+        >
+          <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+            ></path>
+          </svg>
+        </button>
+
+        <div
+          id="work-options-menu"
+          class="absolute right-0 z-50 mt-2 hidden w-56 rounded-control border border-border bg-surface py-1.5 font-publication text-sm shadow-lg"
+        >
+          <div
+            class="mb-1 border-b border-border/40 px-3 py-1 text-[11px] font-medium tracking-wider text-muted uppercase"
+          >
+            Share Case Study
+          </div>
+
+          <button
+            type="button"
+            data-share-native
+            class="flex w-full cursor-pointer items-center gap-2.5 px-3.5 py-2 text-left text-xs text-content transition-colors hover:bg-canvas"
+          >
+            <svg
+              class="h-4 w-4 text-muted"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+              ></path>
+            </svg>
+            <span>Share via App...</span>
+          </button>
+
+          <a
+            href={`https://x.com/intent/tweet?text=${encodeURIComponent(data.title)}&url=${encodeURIComponent(pageUrl)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-content transition-colors hover:bg-canvas"
+          >
+            <svg class="h-4 w-4 text-muted" fill="currentColor" viewBox="0 0 24 24">
+              <path
+                d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+              ></path>
+            </svg>
+            <span>Share on X</span>
+          </a>
+
+          <a
+            href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-content transition-colors hover:bg-canvas"
+          >
+            <svg class="h-4 w-4 text-muted" fill="currentColor" viewBox="0 0 24 24">
+              <path
+                d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"
+              ></path>
+            </svg>
+            <span>Share on LinkedIn</span>
+          </a>
+
+          <a
+            href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-content transition-colors hover:bg-canvas"
+          >
+            <svg class="h-4 w-4 text-muted" fill="currentColor" viewBox="0 0 24 24">
+              <path
+                d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
+              ></path>
+            </svg>
+            <span>Share on Facebook</span>
+          </a>
+
+          <a
+            href={`mailto:?subject=${encodeURIComponent(data.title)}&body=${encodeURIComponent(`Read "${data.title}" by Ahmad Hassan:\n${pageUrl}`)}`}
+            class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs text-content transition-colors hover:bg-canvas"
+          >
+            <svg
+              class="h-4 w-4 text-muted"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+              ></path>
+            </svg>
+            <span>Send via Email</span>
+          </a>
+
+          <div class="my-1 border-t border-border/40"></div>
+
+          <button
+            type="button"
+            data-share-copy
+            class="flex w-full cursor-pointer items-center gap-2.5 px-3.5 py-2 text-left text-xs text-content transition-colors hover:bg-canvas"
+          >
+            <svg
+              class="h-4 w-4 text-muted"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+              ></path>
+            </svg>
+            <span id="work-header-copy-text">Copy Link</span>
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Case Study Title -->
@@ -82,7 +215,6 @@ const chronology = formatCalendarRange(data.startedOn, data.completedOn);
       {data.description}
     </p>
 
-
     <!-- Executive Case Study Metadata Box -->
     <div class="rounded-control border border-border/60 bg-surface/50 p-6 sm:p-7 font-publication mb-10 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-black pb-3 border-b border-border/40">
@@ -102,24 +234,35 @@ const chronology = formatCalendarRange(data.startedOn, data.completedOn);
             <span class="text-black/80">{chronology}</span>
           </div>
         </div>
-        <span class="text-xs text-black/70 italic">
-          Published: {formatPublicationDate(data.publishedAt)}
-        </span>
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-black/70 italic">
+            Published: {formatPublicationDate(data.publishedAt)}
+          </span>
+          <a
+            href="https://github.com/Ahmadhassan30/ArgusVision"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-black text-white text-xs font-medium hover:bg-black/80 transition-colors no-underline"
+          >
+            <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+            <span>GitHub Repo</span>
+          </a>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-black pt-1">
         <div>
-          <span class="font-medium text-black/80 block mb-0.5">Role:</span>
-          <span class="text-black/90">{data.role}</span>
+          <span class="font-semibold text-black block mb-1 text-[13px]">Role & Scope:</span>
+          <span class="text-black/90 leading-relaxed block">
+            AI Research Engineer & Lead Developer — End-to-end multi-agent system design, custom visual backbone training (EfficientNet-B4 & ViT-B/16), consensus trigger formulation, 23-dim feature contract, decoupled benchmarking on 25k+ ISIC samples, and full-stack serving architecture.
+          </span>
         </div>
-        {
-          data.technologies.length > 0 && (
-            <div>
-              <span class="font-medium text-black/80 block mb-0.5">Technologies:</span>
-              <span class="text-black/90">{data.technologies.join(' · ')}</span>
-            </div>
-          )
-        }
+        <div>
+          <span class="font-semibold text-black block mb-1 text-[13px]">Technologies & Stack:</span>
+          <span class="text-black/90 leading-relaxed block">{data.technologies.join(' · ')}</span>
+        </div>
       </div>
     </div>
   </Fragment>
@@ -127,4 +270,70 @@ const chronology = formatCalendarRange(data.startedOn, data.completedOn);
   <TableOfContents items={tableOfContents} />
   <Content />
   <RelatedContent title="Related work" items={relatedWork} />
+
+  <script is:inline define:vars={{ caseStudyTitle: data.title }}>
+    (() => {
+      const menuBtn = document.getElementById('work-options-btn');
+      const menu = document.getElementById('work-options-menu');
+
+      if (menuBtn && menu) {
+        menuBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isHidden = menu.classList.contains('hidden');
+          if (isHidden) {
+            menu.classList.remove('hidden');
+            menuBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            menu.classList.add('hidden');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!menu.contains(e.target) && !menuBtn.contains(e.target)) {
+            menu.classList.add('hidden');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+
+        const nativeBtn = menu.querySelector('[data-share-native]');
+        if (nativeBtn) {
+          nativeBtn.addEventListener('click', async () => {
+            if (navigator.share) {
+              try {
+                await navigator.share({
+                  title: caseStudyTitle,
+                  url: window.location.href,
+                });
+              } catch {}
+            } else {
+              copyUrlToClipboard();
+            }
+            menu.classList.add('hidden');
+          });
+        }
+
+        const copyBtn = menu.querySelector('[data-share-copy]');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', () => {
+            copyUrlToClipboard();
+            const textEl = document.getElementById('work-header-copy-text');
+            if (textEl) {
+              const orig = textEl.textContent;
+              textEl.textContent = 'Copied!';
+              setTimeout(() => {
+                textEl.textContent = orig;
+              }, 2000);
+            }
+          });
+        }
+      }
+
+      function copyUrlToClipboard() {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(window.location.href).catch(() => {});
+        }
+      }
+    })();
+  </script>
 </ContentLayout>
