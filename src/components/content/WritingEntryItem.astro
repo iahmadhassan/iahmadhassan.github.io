@@ -62,11 +62,11 @@ const hasImage = data.heroImage !== undefined;
 
         <!-- Title -->
         <Heading
-          class="mb-3 font-title text-[28px] leading-[36px] font-normal tracking-normal text-[#1D63ED] sm:text-[32px] sm:leading-[42px] dark:text-[#6E9FE2]"
+          class="mb-3 font-title text-[28px] leading-[36px] font-normal tracking-normal text-accent sm:text-[32px] sm:leading-[42px]"
         >
           <a
             href={`/writing/${entry.id}`}
-            class="text-[#1D63ED] no-underline transition-opacity hover:opacity-85 dark:text-[#6E9FE2]"
+            class="text-accent no-underline transition-opacity hover:opacity-85"
           >
             {data.title}
           </a>
@@ -85,7 +85,7 @@ const hasImage = data.heroImage !== undefined;
         <div class="mb-3 w-full border-t border-border/50"></div>
         <a
           href={`/writing/${entry.id}#article-comment-form`}
-          class="font-publication text-xs font-medium text-content transition-colors hover:text-[#6E9FE2] dark:hover:text-[#80d3e1]"
+          class="font-publication text-xs font-medium text-content transition-colors hover:text-accent"
         >
           0 comments
         </a>
