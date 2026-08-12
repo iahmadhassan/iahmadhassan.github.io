@@ -33,9 +33,9 @@ const hasImage = data.heroImage !== undefined;
       data.heroImage && (
         <a
           href={`/writing/${entry.id}`}
-          class="block aspect-[471/353] w-full max-w-[471px] overflow-hidden rounded-xs bg-surface"
+          class="block aspect-[471/353] w-full max-w-[471px] overflow-hidden rounded-xs bg-black"
         >
-          <EditorialImage image={data.heroImage} class="h-full w-full object-cover object-center" />
+          <EditorialImage image={data.heroImage} class="h-full w-full bg-black object-contain" />
         </a>
       )
     }
