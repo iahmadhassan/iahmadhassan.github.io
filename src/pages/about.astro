@@ -6,16 +6,17 @@ const description = 'Computer science student and AI systems engineer based in L
 ---
 
 <BaseLayout title={title} description={description} hideHeader={true}>
-  <div class="mx-auto w-full max-w-[48rem] px-5 py-10 sm:px-8 sm:py-16 font-publication text-[18px] sm:text-[19px] leading-[1.65] text-content font-normal">
-    
+  <div
+    class="mx-auto w-full max-w-[48rem] px-5 py-10 font-publication text-[18px] leading-[1.65] font-normal text-content sm:px-8 sm:py-16 sm:text-[19px]"
+  >
     <!-- Top 2-Column Section -->
-    <div class="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-8 sm:gap-10 items-start mb-12">
+    <div class="mb-12 grid grid-cols-1 items-start gap-8 sm:gap-10 md:grid-cols-[300px_1fr]">
       <!-- Left: Portrait Photo -->
       <div>
         <img
           src="/images/about.png"
           alt="Ahmad Hassan portrait"
-          class="w-full aspect-[3/4] object-cover"
+          class="aspect-[3/4] w-full object-cover"
           width={300}
           height={400}
         />
@@ -23,27 +24,30 @@ const description = 'Computer science student and AI systems engineer based in L
 
       <!-- Right: Intro Text & Lahore Photos -->
       <div class="space-y-4 text-content">
-        <h1 class="text-[18px] sm:text-[19px] leading-[1.65] font-normal text-content m-0 p-0">
-          I’m Ahmad Hassan, a final-year Computer Science student at the University of Management and Technology in Lahore.
+        <h1 class="m-0 p-0 text-[18px] leading-[1.65] font-normal text-content sm:text-[19px]">
+          I’m Ahmad Hassan, a final-year Computer Science student at the University of Management
+          and Technology in Lahore.
         </h1>
 
-        <p class="text-content text-[16px] sm:text-[17px] leading-relaxed">
-          Lahore is home, and probably a bigger influence on how I think than I usually notice. It’s loud, layered, historical, chaotic, and somehow still full of places where you can sit quietly with an idea for hours.
+        <p class="text-[16px] leading-relaxed text-content sm:text-[17px]">
+          Lahore is home, and probably a bigger influence on how I think than I usually notice. It’s
+          loud, layered, historical, chaotic, and somehow still full of places where you can sit
+          quietly with an idea for hours.
         </p>
 
         <!-- Inline Small Images (2 side-by-side in same line) -->
-        <div class="my-3.5 grid grid-cols-2 gap-3 max-w-[380px]">
+        <div class="my-3.5 grid max-w-[380px] grid-cols-2 gap-3">
           <img
             src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWDfZnJBDqmEKlVdDQOrc6U9bai73TZ4xpzRGg"
             alt="Badshahi Mosque Lahore"
-            class="w-full aspect-[4/3] object-cover object-center rounded-xs"
+            class="aspect-[4/3] w-full rounded-xs object-cover object-center"
             width={180}
             height={135}
           />
           <img
             src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTW5KvWe9J6wQxKr0UmJXcfRsp1govPOI8A3qjD"
             alt="Lahore street scene with LAHORE sign"
-            class="w-full aspect-[4/3] object-cover object-top rounded-xs"
+            class="aspect-[4/3] w-full rounded-xs object-cover object-top"
             width={180}
             height={135}
           />
@@ -52,43 +56,87 @@ const description = 'Computer science student and AI systems engineer based in L
     </div>
 
     <!-- Section 2: Work & Research -->
-    <div class="space-y-6 my-12 text-content">
+    <div class="my-12 space-y-6 text-content">
       <p class="text-content">
-        Over the past two years, I’ve focused on building full-stack systems and applied AI projects, with a growing interest in research-oriented engineering. My work has taken me through machine learning, computer vision, agentic systems, backend infrastructure, and systems programming, often through projects where I can move from an idea to an implementation and then study where that implementation breaks.
+        Over the past two years, I’ve focused on building full-stack systems and applied AI
+        projects, with a growing interest in research-oriented engineering. My work has taken me
+        through machine learning, computer vision, agentic systems, backend infrastructure, and
+        systems programming, often through projects where I can move from an idea to an
+        implementation and then study where that implementation breaks.
       </p>
 
-      <p class="text-content">
-        Alongside university, I’ve competed in hackathons across Pakistan, organized technical communities and events, and spoken or moderated at student and developer gatherings. Those experiences have pushed me to become comfortable not only building systems, but also explaining technical ideas clearly and working under tight constraints.
-      </p>
-
-      <p class="text-content">
-        My current research interests include applied artificial intelligence, quantum computing, and biocomputing. I’m especially drawn to areas where the methods are still evolving and where there is room to ask fundamental questions rather than simply apply established recipes.
-      </p>
-    </div>
-
-    <!-- Image Placeholder: Hackathon / Technical Event / Speaking -->
-    <div class="my-14 text-center">
-      <div class="mx-auto max-w-[540px] aspect-[16/10] border border-dashed border-border flex items-center justify-center bg-surface text-muted text-xs rounded-xs font-mono">
-        [Image Placeholder: Hackathon, technical event, or speaking photo]
+      <!-- Engineering & Systems Photo -->
+      <div class="my-8 text-center">
+        <div class="mx-auto max-w-[340px]">
+          <img
+            src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWs6VNHoyD64lpc9beWXvN7CJ3YatRm2FundLf"
+            alt="Engineering and systems work photo"
+            class="h-auto w-full rounded-xs object-contain"
+            width={340}
+            height={255}
+          />
+        </div>
       </div>
+
+      <p class="text-content">
+        Alongside university, I’ve competed in hackathons across Pakistan, organized technical
+        communities and events, and spoken or moderated at student and developer gatherings. Those
+        experiences have pushed me to become comfortable not only building systems, but also
+        explaining technical ideas clearly and working under tight constraints.
+      </p>
+
+      <!-- Hackathons & Speaking Photos (2 small side-by-side boxes centered with identical dimensions) -->
+      <div class="my-6 mx-auto grid max-w-[400px] grid-cols-2 gap-3.5 items-center justify-center">
+        <div class="aspect-[3/4] w-full overflow-hidden rounded-xs bg-surface flex items-center justify-center">
+          <img
+            src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWtmZAr7cQnrKpzJw3f7YOMlqGjXg4RLbCmdtx"
+            alt="Hackathon trophy presentation"
+            class="h-full w-full object-cover object-[center_35%] scale-140 transform-gpu"
+            width={200}
+            height={266}
+          />
+        </div>
+        <div class="aspect-[3/4] w-full overflow-hidden rounded-xs bg-surface flex items-center justify-center">
+          <img
+            src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWyOkfcpNLVfQKAYGNEJpzZXBwWulCeHhTx7UF"
+            alt="Hackathon award photo"
+            class="h-full w-full object-cover object-[center_15%]"
+            width={200}
+            height={266}
+          />
+        </div>
+      </div>
+
+      <p class="text-content">
+        My current research interests include applied artificial intelligence, quantum computing,
+        and biocomputing. I’m especially drawn to areas where the methods are still evolving and
+        where there is room to ask fundamental questions rather than simply apply established
+        recipes.
+      </p>
     </div>
 
     <!-- Section 3: Personal Life & Interests -->
-    <div class="space-y-6 my-12 text-content">
+    <div class="my-12 space-y-6 text-content">
+      <p class="text-content">Outside of all that, I’m considerably less structured.</p>
+
       <p class="text-content">
-        Outside of all that, I’m considerably less structured.
+        I read a lot, usually bouncing between philosophy, classic literature, psychology, and
+        whatever else I happen to become curious about that week. I also make music, which is
+        probably the opposite of how I approach engineering. There is much less planning involved
+        and a lot more sitting with the same few seconds of sound until they finally feel right.
       </p>
 
       <p class="text-content">
-        I read a lot, usually bouncing between philosophy, classic literature, psychology, and whatever else I happen to become curious about that week. I also make music, which is probably the opposite of how I approach engineering. There is much less planning involved and a lot more sitting with the same few seconds of sound until they finally feel right.
+        I’m also a night owl. Most of my work happens when everything gets quiet, usually much later
+        than it reasonably should.
       </p>
 
       <p class="text-content">
-        I’m also a night owl. Most of my work happens when everything gets quiet, usually much later than it reasonably should.
-      </p>
-
-      <p class="text-content">
-        One of my favourite places in Lahore is Pak Tea House. I like going there with a book, ordering tea, and disappearing into a corner for a while. Maybe it’s the history of the place, maybe it’s just the atmosphere, but it’s one of those places where staying a little longer always feels justified. If you ever need to find me in Lahore, your best bet is probably to look there first.
+        One of my favourite places in Lahore is Pak Tea House. I like going there with a book,
+        ordering tea, and disappearing into a corner for a while. Maybe it’s the history of the
+        place, maybe it’s just the atmosphere, but it’s one of those places where staying a little
+        longer always feels justified. If you ever need to find me in Lahore, your best bet is
+        probably to look there first.
       </p>
     </div>
 
@@ -98,7 +146,7 @@ const description = 'Computer science student and AI systems engineer based in L
         <img
           src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWR9JvI6xvC0gmRJcdsknTx2pfz1yMAOQ693ut"
           alt="Pak Tea House Lahore facade"
-          class="w-full h-auto rounded-xs object-contain"
+          class="h-auto w-full rounded-xs object-contain"
           width={400}
           height={500}
         />
@@ -106,19 +154,34 @@ const description = 'Computer science student and AI systems engineer based in L
     </div>
 
     <!-- Section 4: Philosophy & Building -->
-    <div class="space-y-6 my-12 text-content">
+    <div class="my-12 space-y-6 text-content">
       <p class="text-content">
-        Across all of these things, I’ve noticed one habit that keeps showing up: when something interests me, I want to understand what sits underneath it. I keep pulling at the assumptions until the thing stops feeling like magic.
+        Across all of these things, I’ve noticed one habit that keeps showing up: when something
+        interests me, I want to understand what sits underneath it. I keep pulling at the
+        assumptions until the thing stops feeling like magic.
       </p>
 
-      <p class="text-content">
-        Then I usually want to build something with it.
-      </p>
+      <p class="text-content">Then I usually want to build something with it.</p>
 
       <p class="text-content">
-        Feel free to reach out via <a href="https://github.com/Ahmadhassan30" target="_blank" rel="noopener noreferrer" class="text-content underline">GitHub</a>, <a href="https://www.linkedin.com/in/ahmad-hassan3110" target="_blank" rel="noopener noreferrer" class="text-content underline">LinkedIn</a>, <a href="https://x.com/Ahmad_me3110" target="_blank" rel="noopener noreferrer" class="text-content underline">X</a>, or <a href="mailto:iamahmadhassan.dev@gmail.com" class="text-content underline">Email</a>.
+        Feel free to reach out via <a
+          href="https://github.com/Ahmadhassan30"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-content underline">GitHub</a
+        >, <a
+          href="https://www.linkedin.com/in/ahmad-hassan3110"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-content underline">LinkedIn</a
+        >, <a
+          href="https://x.com/Ahmad_me3110"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-content underline">X</a
+        >, or <a href="mailto:iamahmadhassan.dev@gmail.com" class="text-content underline">Email</a
+        >.
       </p>
     </div>
-
   </div>
 </BaseLayout>
