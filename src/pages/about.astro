@@ -11,34 +11,38 @@ const description = 'Computer science student and AI systems engineer based in L
   >
     <!-- Top 2-Column Section -->
     <div
-      class="mb-8 grid grid-cols-1 items-start gap-6 sm:mb-12 sm:gap-10 md:grid-cols-[280px_1fr]"
+      class="mb-8 grid grid-cols-1 items-stretch gap-6 sm:mb-12 sm:gap-10 md:grid-cols-[360px_1fr]"
     >
-      <!-- Left: Portrait Photo -->
-      <div class="mx-auto w-full max-w-[280px] sm:mx-0 sm:max-w-none">
+      <!-- Left: Portrait Photo — fills full grid cell height, face anchored at top -->
+      <div class="mx-auto flex h-full w-full max-w-[360px] sm:mx-0 sm:max-w-none">
         <img
           src="/images/about.png"
           alt="Ahmad Hassan portrait"
-          class="aspect-[3/4] w-full rounded-xs object-cover"
-          width={300}
-          height={400}
+          class="h-full w-full rounded-xs object-cover object-top"
+          width={784}
+          height={895}
         />
       </div>
 
-      <!-- Right: Intro Text & Lahore Photos -->
-      <div class="space-y-6 text-content">
-        <h1 class="m-0 p-0 text-[17px] leading-[1.65] font-normal text-content sm:text-[19px]">
-          My story begins with an existential crisis.
-        </h1>
+      <!-- Right: Intro Text & Lahore Photos (min-h matches portrait, images pinned to bottom) -->
+      <div class="flex flex-col justify-between text-content md:min-h-[411px]">
+        <div>
+          <h1
+            class="mb-5 text-[17px] leading-[1.65] font-normal text-content sm:mb-6 sm:text-[19px]"
+          >
+            My story begins with an existential crisis.
+          </h1>
 
-        <p class="text-content">
-          Hi, my name is Ahmad Hassan, a computer science student at the University of Management
-          and Technology. Born and raised in a city that talks through its culture, history,
-          literature and people. Lahore, the city of gardens, in a beautiful country often
-          misunderstood by the world but always welcoming to it, Pakistan.
-        </p>
+          <p class="text-content">
+            Hi, my name is Ahmad Hassan, a computer science student at the University of Management
+            and Technology. Born and raised in a city that talks through its culture, history,
+            literature and people. Lahore, the city of gardens, in a beautiful country often
+            misunderstood by the world but always welcoming to it, Pakistan.
+          </p>
+        </div>
 
-        <!-- Inline Small Images (2 side-by-side in same line) -->
-        <div class="my-3.5 grid w-full max-w-[380px] grid-cols-2 gap-2.5 sm:gap-3">
+        <!-- Inline Small Images pinned to bottom by justify-between -->
+        <div class="grid w-full max-w-[380px] grid-cols-2 gap-2.5 sm:gap-3">
           <img
             src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWDfZnJBDqmEKlVdDQOrc6U9bai73TZ4xpzRGg"
             alt="Badshahi Mosque Lahore"
