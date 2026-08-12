@@ -5,6 +5,7 @@ import SiteFooter from '../components/chrome/SiteFooter.astro';
 import SiteHeader from '../components/chrome/SiteHeader.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
 import { siteConfig } from '../config/site';
+import { homepageConfig } from '../config/homepage';
 import type { RemoteImage } from '../lib/media';
 
 interface Props {
@@ -40,8 +41,16 @@ const {
 } = Astro.props;
 const pageUrl = createSiteUrl(Astro.url.pathname);
 const canonicalHref = canonicalUrl ?? pageUrl;
-const hasSocialImage = socialImage !== undefined;
-const socialImageUrl = hasSocialImage ? new URL(socialImage.src, Astro.site).toString() : undefined;
+const defaultSocialImage: RemoteImage = {
+  src: homepageConfig.portrait.src,
+  alt: siteConfig.name,
+  width: homepageConfig.portrait.width,
+  height: homepageConfig.portrait.height,
+};
+const activeSocialImage = socialImage ?? defaultSocialImage;
+const socialImageUrl = activeSocialImage.src.startsWith('http')
+  ? activeSocialImage.src
+  : new URL(activeSocialImage.src, Astro.site).toString();
 const pagefindMetadata = [
   pagefindCollection && `collection:${pagefindCollection}`,
   ...pagefindTags.map((tag) => `tag:${tag}`),
@@ -95,21 +104,18 @@ function createSiteUrl(pathname: string): string {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={pageUrl} />
     <meta property="og:type" content={ogType} />
-    <meta name="twitter:card" content={hasSocialImage ? 'summary_large_image' : 'summary'} />
+    <meta
+      name="twitter:card"
+      content={socialImage !== undefined ? 'summary_large_image' : 'summary'}
+    />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    {
-      hasSocialImage && (
-        <>
-          <meta property="og:image" content={socialImageUrl} />
-          <meta property="og:image:alt" content={socialImage.alt} />
-          <meta property="og:image:width" content={String(socialImage.width)} />
-          <meta property="og:image:height" content={String(socialImage.height)} />
-          <meta name="twitter:image" content={socialImageUrl} />
-          <meta name="twitter:image:alt" content={socialImage.alt} />
-        </>
-      )
-    }
+    <meta property="og:image" content={socialImageUrl} />
+    <meta property="og:image:alt" content={activeSocialImage.alt} />
+    <meta property="og:image:width" content={String(activeSocialImage.width)} />
+    <meta property="og:image:height" content={String(activeSocialImage.height)} />
+    <meta name="twitter:image" content={socialImageUrl} />
+    <meta name="twitter:image:alt" content={activeSocialImage.alt} />
     {
       articleMeta && (
         <>

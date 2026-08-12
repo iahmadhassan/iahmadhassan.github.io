@@ -114,7 +114,6 @@ const commonMetadataShape = {
   updatedAt: publicationTimestampSchema.optional(),
   draft: z.boolean().default(false),
   tags: tagsSchema,
-  heroImage: remoteImageSchema.optional(),
 };
 
 const workShape = {
