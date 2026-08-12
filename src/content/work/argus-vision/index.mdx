@@ -1,11 +1,11 @@
 ---
-title: "Argus Vision: The Anatomy of Neural Network Disagreement"
+title: 'Argus Vision: The Anatomy of Neural Network Disagreement'
 description: A technical case study on multi-agent dermoscopic classification, exploring what happens when model disagreement is preserved as an explicit signal rather than averaged away into an argmax.
 status: completed
 role: ML Engineer / Full-Stack Developer
-startedOn: "2026-06-18"
-completedOn: "2026-07-03"
-publishedAt: "2026-08-11T00:00:00+05:00"
+startedOn: '2026-06-18'
+completedOn: '2026-07-03'
+publishedAt: '2026-08-11T00:00:00+05:00'
 tags:
   - machine-learning
   - computer-vision
@@ -45,16 +45,16 @@ To evaluate whether preserving model disagreement improves classification perfor
 
 The table below summarizes the core experimental metrics evaluated across 3,740 held-out test images (15% lesion-grouped split).
 
-| Model / Configuration | Accuracy | Balanced Accuracy | Macro AUC | ECE | Evaluation Notes & Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Agent A (EfficientNet-B4)** | 0.6369 | 0.5469 | 0.9034 | 0.0745 | Local feature detection |
-| **Agent B (ViT-B/16)** | 0.7644 | 0.6214 | 0.9502 | 0.0758 | Global patch self-attention |
-| **Standard Ensemble (Arithmetic Mean)** | **0.7687** | **0.6353** | 0.9433 | **0.1048** | Unweighted mean of <Math tex="p_A" /> and <Math tex="p_B" />; primary baseline |
-| **Argus Full (23-dim Consensus)** | 0.7580 | 0.6190 | 0.9023 | 0.2060 | Full trigger + 23-dim feature vector + LightGBM |
-| **Argus (No Attention Features)** | 0.7636 | 0.6300 | 0.9016 | 0.2001 | Ablation: dims 20–22 set to zero |
-| **Argus (Probabilities Only)** | 0.7639 | 0.6360 | **0.9088** | 0.2024 | Ablation: dims 16–22 set to zero |
+| Model / Configuration                   | Accuracy   | Balanced Accuracy | Macro AUC  | ECE        | Evaluation Notes & Status                                                      |
+| :-------------------------------------- | :--------- | :---------------- | :--------- | :--------- | :----------------------------------------------------------------------------- |
+| **Agent A (EfficientNet-B4)**           | 0.6369     | 0.5469            | 0.9034     | 0.0745     | Local feature detection                                                        |
+| **Agent B (ViT-B/16)**                  | 0.7644     | 0.6214            | 0.9502     | 0.0758     | Global patch self-attention                                                    |
+| **Standard Ensemble (Arithmetic Mean)** | **0.7687** | **0.6353**        | 0.9433     | **0.1048** | Unweighted mean of <Math tex="p_A" /> and <Math tex="p_B" />; primary baseline |
+| **Argus Full (23-dim Consensus)**       | 0.7580     | 0.6190            | 0.9023     | 0.2060     | Full trigger + 23-dim feature vector + LightGBM                                |
+| **Argus (No Attention Features)**       | 0.7636     | 0.6300            | 0.9016     | 0.2001     | Ablation: dims 20–22 set to zero                                               |
+| **Argus (Probabilities Only)**          | 0.7639     | 0.6360            | **0.9088** | 0.2024     | Ablation: dims 16–22 set to zero                                               |
 
-*Source: Evaluation benchmark results across 3,740 held-out test split images. (Note: A separate Deep Ensemble variant was planned but skipped due to unattached second-seed checkpoints.)*
+_Source: Evaluation benchmark results across 3,740 held-out test split images. (Note: A separate Deep Ensemble variant was planned but skipped due to unattached second-seed checkpoints.)_
 
 Raw accuracy can be deceptive in skin lesion classification. A naive model that predicts the majority class (Melanocytic Nevus) for every ambiguous lesion can attain overall accuracy while failing on minority classes like Melanoma or Squamous Cell Carcinoma. <mark>Balanced accuracy and Macro AUC force the evaluation framework to weigh all eight diagnostic categories equally</mark> regardless of their frequency in the training set.
 
@@ -175,7 +175,10 @@ The trigger combines two complementary information-theoretic metrics: <mark>Jens
 
 Jensen-Shannon Divergence measures the symmetric distance between two probability distributions. Unlike Kullback-Leibler divergence, JSD is bounded between 0 and 1 bit (when using base-2 logarithms) and remains stable when probability vectors contain near-zero values:
 
-<Math display tex="\text{JSD}(p_A, p_B) = \frac{1}{2} D_{\text{KL}}(p_A \parallel M) + \frac{1}{2} D_{\text{KL}}(p_B \parallel M) \quad \text{where} \quad M = \frac{1}{2}(p_A + p_B)" />
+<Math
+  display
+  tex="\text{JSD}(p_A, p_B) = \frac{1}{2} D_{\text{KL}}(p_A \parallel M) + \frac{1}{2} D_{\text{KL}}(p_B \parallel M) \quad \text{where} \quad M = \frac{1}{2}(p_A + p_B)"
+/>
 
 Shannon Entropy quantifies the internal predictive uncertainty of each individual agent. For an 8-class probability distribution, entropy is calculated as:
 
@@ -205,7 +208,10 @@ For ViT-B/16, Grad-CAM++ cannot be applied directly because Vision Transformers 
 
 Attention weights are averaged across heads to produce a `(197, 197)` matrix per layer, combined with an identity matrix to account for residual skip connections (<Math tex="0.5 \mathbf{A} + 0.5 \mathbf{I}" />), row-normalized, and recursively multiplied across layers:
 
-<Math display tex="\mathbf{R}^{(l)} = \left(0.5 \mathbf{A}^{(l)} + 0.5 \mathbf{I}\right) \mathbf{R}^{(l-1)}" />
+<Math
+  display
+  tex="\mathbf{R}^{(l)} = \left(0.5 \mathbf{A}^{(l)} + 0.5 \mathbf{I}\right) \mathbf{R}^{(l-1)}"
+/>
 
 The row corresponding to the `[CLS]` token in the final rollout matrix <Math tex="\mathbf{R}^{(12)}" /> represents the cumulative attention flow from the classification token to all 196 image patch tokens (`rollout[0, 1:]`). This 196-element vector is reshaped to a <Math tex="14 \times 14" /> grid and upsampled via cubic interpolation (`cv2.resize`) to <Math tex="224 \times 224" />, normalized to [0, 1].
 
@@ -275,17 +281,17 @@ The consensus layer relies on a fixed-width, <mark>23-dimensional numerical feat
 
 The 23 features are organized into four semantic groups:
 
-*   **Indices [0:8] — Agent A Probabilities (<Math tex="p_A" />):** Softmax probabilities across the 8 ISIC classes (MEL, NV, BCC, AK, BKL, DF, VASC, SCC) from EfficientNet-B4.
-*   **Indices [8:16] — Agent B Probabilities (<Math tex="p_B" />):** Softmax probabilities across the 8 ISIC classes from ViT-B/16.
-*   **Indices [16:20] — Uncertainty & Disagreement Statistics (4 Dims):**
-    *   `[16] js_div`: Jensen-Shannon Divergence between <Math tex="p_A" /> and <Math tex="p_B" />.
-    *   `[17] entropy_a`: Shannon Entropy of <Math tex="p_A" /> in bits.
-    *   `[18] entropy_b`: Shannon Entropy of <Math tex="p_B" /> in bits.
-    *   `[19] max_prob_delta`: Maximum absolute difference <Math tex="\max_c |p_{A,c} - p_{B,c}|" /> across all 8 classes.
-*   **Indices [20:23] — Spatial Attention Statistics (3 Dims):**
-    *   `[20] attn_iou`: Intersection-over-Union (IoU) of the two attention heatmaps thresholded at <Math tex="0.5" />.
-    *   `[21] attn_entropy_a`: Spatial entropy of Agent A's normalized heatmap.
-    *   `[22] attn_entropy_b`: Spatial entropy of Agent B's normalized heatmap.
+- **Indices [0:8] — Agent A Probabilities (<Math tex="p_A" />):** Softmax probabilities across the 8 ISIC classes (MEL, NV, BCC, AK, BKL, DF, VASC, SCC) from EfficientNet-B4.
+- **Indices [8:16] — Agent B Probabilities (<Math tex="p_B" />):** Softmax probabilities across the 8 ISIC classes from ViT-B/16.
+- **Indices [16:20] — Uncertainty & Disagreement Statistics (4 Dims):**
+  - `[16] js_div`: Jensen-Shannon Divergence between <Math tex="p_A" /> and <Math tex="p_B" />.
+  - `[17] entropy_a`: Shannon Entropy of <Math tex="p_A" /> in bits.
+  - `[18] entropy_b`: Shannon Entropy of <Math tex="p_B" /> in bits.
+  - `[19] max_prob_delta`: Maximum absolute difference <Math tex="\max_c |p_{A,c} - p_{B,c}|" /> across all 8 classes.
+- **Indices [20:23] — Spatial Attention Statistics (3 Dims):**
+  - `[20] attn_iou`: Intersection-over-Union (IoU) of the two attention heatmaps thresholded at <Math tex="0.5" />.
+  - `[21] attn_entropy_a`: Spatial entropy of Agent A's normalized heatmap.
+  - `[22] attn_entropy_b`: Spatial entropy of Agent B's normalized heatmap.
 
 When an image executes via the **Fast Path** (disagreement below threshold), spatial attention maps are not computed. On this path, indices `[20:22]` are explicitly populated with `0.0`, allowing fast-path and triggered-path samples to pass through a unified contract.
 
@@ -323,10 +329,10 @@ Serving this multi-agent architecture required building an asynchronous backend 
 
 The production application runs via Docker Compose across four containerized services:
 
-*   **Nginx Proxy (:80):** Routes static UI traffic to Next.js (`:3000`) and API/WebSocket connections to FastAPI (`:8000`).
-*   **Next.js 14 Frontend (:3000):** Provides a workstation-inspired interface featuring a 4-quadrant viewer, probability progress bars, and spatial visual overlays.
-*   **FastAPI Backend (:8000):** Orchestrates the ML pipeline, exposes REST endpoints (`/api/classify`, `/api/jobs`), and manages WebSocket subscriptions (`/ws/debate/{job_id}`).
-*   **Redis Store (:6379):** Functions as a key-value job store and pub/sub message broker for real-time WebSocket event streaming.
+- **Nginx Proxy (:80):** Routes static UI traffic to Next.js (`:3000`) and API/WebSocket connections to FastAPI (`:8000`).
+- **Next.js 14 Frontend (:3000):** Provides a workstation-inspired interface featuring a 4-quadrant viewer, probability progress bars, and spatial visual overlays.
+- **FastAPI Backend (:8000):** Orchestrates the ML pipeline, exposes REST endpoints (`/api/classify`, `/api/jobs`), and manages WebSocket subscriptions (`/ws/debate/{job_id}`).
+- **Redis Store (:6379):** Functions as a key-value job store and pub/sub message broker for real-time WebSocket event streaming.
 
 To prevent PyTorch model executions from blocking FastAPI's main `asyncio` event loop, inference steps—Agent A prediction, Agent B prediction, Grad-CAM++ rendering, Attention Rollout matrix multiplication, and LightGBM evaluation—are offloaded to background thread pools using `asyncio.to_thread`.
 
@@ -348,7 +354,12 @@ The empirical measurements reveal the following comparison across configurations
 2.  **Standard Ensemble (Arithmetic Mean)** achieved **0.7687 Accuracy**, **0.6353 Balanced Accuracy**, and **0.9433 Macro AUC** with an ECE of **0.1048**.
 3.  **Argus Full Consensus (23-dim LightGBM)** achieved **0.7580 Accuracy**, **0.6190 Balanced Accuracy**, **0.9023 Macro AUC**, and **0.2060 ECE**.
 
-<mark>**The simple unweighted arithmetic mean (Standard Ensemble) achieved higher balanced accuracy and lower calibration error than the full Argus consensus model on the test split.**</mark> Standard Ensemble attained higher accuracy (0.7687 vs 0.7580), higher balanced accuracy (0.6353 vs 0.6190), higher macro AUC (0.9433 vs 0.9023), and better calibration (ECE 0.1048 vs 0.2060).
+<mark>
+  **The simple unweighted arithmetic mean (Standard Ensemble) achieved higher balanced accuracy and
+  lower calibration error than the full Argus consensus model on the test split.**
+</mark>
+Standard Ensemble attained higher accuracy (0.7687 vs 0.7580), higher balanced accuracy (0.6353 vs
+0.6190), higher macro AUC (0.9433 vs 0.9023), and better calibration (ECE 0.1048 vs 0.2060).
 
 ---
 
@@ -367,11 +378,17 @@ To evaluate the contribution of individual feature groups in the 23-dimensional 
 
 The ablation systematically set feature groups to zero:
 
-*   **Full 23-Dim Contract:** Balanced Accuracy = 0.6190 | Macro AUC = 0.9023 | ECE = 0.2060
-*   **No Spatial Attention Features (dims 20–22 = 0):** Balanced Accuracy = 0.6300 | Macro AUC = 0.9016 | ECE = 0.2001
-*   **Probabilities Only (dims 16–22 = 0):** Balanced Accuracy = **0.6360** | Macro AUC = **0.9088** | ECE = 0.2024
+- **Full 23-Dim Contract:** Balanced Accuracy = 0.6190 | Macro AUC = 0.9023 | ECE = 0.2060
+- **No Spatial Attention Features (dims 20–22 = 0):** Balanced Accuracy = 0.6300 | Macro AUC = 0.9016 | ECE = 0.2001
+- **Probabilities Only (dims 16–22 = 0):** Balanced Accuracy = **0.6360** | Macro AUC = **0.9088** | ECE = 0.2024
 
-<mark>The additional spatial features did not demonstrate incremental predictive value in this evaluation.</mark> Removing spatial attention features changed balanced accuracy from 0.6190 to 0.6300. When the consensus model was evaluated on raw probability features alone (dims 0–15), its balanced accuracy reached **0.6360**—similar to the Standard Ensemble baseline (0.6353).
+<mark>
+  The additional spatial features did not demonstrate incremental predictive value in this
+  evaluation.
+</mark>
+Removing spatial attention features changed balanced accuracy from 0.6190 to 0.6300. When the
+consensus model was evaluated on raw probability features alone (dims 0–15), its balanced accuracy
+reached **0.6360**—similar to the Standard Ensemble baseline (0.6353).
 
 Without paired statistical uncertainty bounds, small differences between these point estimates should not be overinterpreted. However, the measurements indicate that the primary predictive information was already captured by the agents' probability vectors.
 
@@ -385,19 +402,19 @@ Out of 3,740 held-out test images, <mark>**3,538 images (94.60%) triggered the d
 
 On <Math tex="D_{\text{hard}}" />, observed performance across configurations dropped relative to the full split:
 
-*   **Agent A:** Accuracy = 0.6165 | Balanced Accuracy = 0.5317 | Macro AUC = 0.8955 | ECE = 0.0775
-*   **Agent B:** Accuracy = 0.7512 | Balanced Accuracy = 0.6094 | Macro AUC = 0.9469 | ECE = 0.0808
-*   **Standard Ensemble:** Accuracy = 0.7557 | Balanced Accuracy = **0.6236** | Macro AUC = **0.9388** | ECE = 0.1086
-*   **Argus Full:** Accuracy = 0.7444 | Balanced Accuracy = 0.6076 | Macro AUC = 0.8979 | ECE = 0.2176
+- **Agent A:** Accuracy = 0.6165 | Balanced Accuracy = 0.5317 | Macro AUC = 0.8955 | ECE = 0.0775
+- **Agent B:** Accuracy = 0.7512 | Balanced Accuracy = 0.6094 | Macro AUC = 0.9469 | ECE = 0.0808
+- **Standard Ensemble:** Accuracy = 0.7557 | Balanced Accuracy = **0.6236** | Macro AUC = **0.9388** | ECE = 0.1086
+- **Argus Full:** Accuracy = 0.7444 | Balanced Accuracy = 0.6076 | Macro AUC = 0.8979 | ECE = 0.2176
 
 The configured thresholds (<Math tex="\text{JSD} > 0.15" /> or <Math tex="\max(H_A, H_B) > 0.6" /> bits) successfully identify a population <Math tex="D_{\text{hard}}" /> exhibiting somewhat lower observed metrics across all models compared to the fast-path subset. However, because **94.60% of the test set triggers the spatial analysis path**, the current threshold configuration does not yet demonstrate an efficient selective-computation mechanism. Rather than isolating a small, highly selective set of ambiguous cases, the trigger dispatches almost the entire dataset to the expensive pipeline. Re-calibrating these thresholds to optimize the trade-off between error detection risk and compute overhead remains an essential topic for future experimentation.
 
 Examining the binary **Malignant vs. Benign** regrouping shows the following point estimates:
 
-*   **Agent A:** Malignant Recall = 0.7059 | Precision = 0.7589 | F1 = 0.7314
-*   **Agent B:** Malignant Recall = 0.7730 | Precision = 0.8189 | F1 = 0.7953
-*   **Standard Ensemble:** Malignant Recall = 0.7689 | Precision = **0.8279** | F1 = **0.7973**
-*   **Argus Full:** Malignant Recall = **0.7931** | Precision = 0.7828 | F1 = 0.7879
+- **Agent A:** Malignant Recall = 0.7059 | Precision = 0.7589 | F1 = 0.7314
+- **Agent B:** Malignant Recall = 0.7730 | Precision = 0.8189 | F1 = 0.7953
+- **Standard Ensemble:** Malignant Recall = 0.7689 | Precision = **0.8279** | F1 = **0.7973**
+- **Argus Full:** Malignant Recall = **0.7931** | Precision = 0.7828 | F1 = 0.7879
 
 The cost-sensitive Argus configuration exhibits higher malignant recall (79.31%), lower precision (78.28%), and higher ECE (0.2060). Class-weighted sample boosting during LightGBM training is a plausible contributor to this shift in decision threshold toward malignant sensitivity.
 
@@ -418,14 +435,14 @@ Examining the normalized confusion matrix for Argus Full consensus reveals varia
 
 The per-class breakdown shows the following recall distribution:
 
-*   **Melanocytic Nevus (NV, Support = 1,876):** Recall = 0.8598 | Precision = 0.8771 | F1 = 0.8684
-*   **Basal Cell Carcinoma (BCC, Support = 453):** Recall = 0.7991 | Precision = 0.6882 | F1 = 0.7395
-*   **Melanoma (MEL, Support = 759):** Recall = 0.6891 | Precision = 0.6714 | F1 = 0.6801
-*   **Benign Keratosis (BKL, Support = 350):** Recall = 0.6143 | Precision = 0.5688 | F1 = 0.5907
-*   **Vascular Lesions (VASC, Support = 33):** Recall = 0.8485 | Precision = 0.7179 | F1 = 0.7778
-*   **Dermatofibroma (DF, Support = 36):** Recall = 0.5000 | Precision = 0.9000 | F1 = 0.6429
-*   **Actinic Keratosis (AK, Support = 133):** Recall = **0.3609** | Precision = 0.5714 | F1 = 0.4424
-*   **Squamous Cell Carcinoma (SCC, Support = 100):** Recall = **0.2800** | Precision = 0.3733 | F1 = 0.3200
+- **Melanocytic Nevus (NV, Support = 1,876):** Recall = 0.8598 | Precision = 0.8771 | F1 = 0.8684
+- **Basal Cell Carcinoma (BCC, Support = 453):** Recall = 0.7991 | Precision = 0.6882 | F1 = 0.7395
+- **Melanoma (MEL, Support = 759):** Recall = 0.6891 | Precision = 0.6714 | F1 = 0.6801
+- **Benign Keratosis (BKL, Support = 350):** Recall = 0.6143 | Precision = 0.5688 | F1 = 0.5907
+- **Vascular Lesions (VASC, Support = 33):** Recall = 0.8485 | Precision = 0.7179 | F1 = 0.7778
+- **Dermatofibroma (DF, Support = 36):** Recall = 0.5000 | Precision = 0.9000 | F1 = 0.6429
+- **Actinic Keratosis (AK, Support = 133):** Recall = **0.3609** | Precision = 0.5714 | F1 = 0.4424
+- **Squamous Cell Carcinoma (SCC, Support = 100):** Recall = **0.2800** | Precision = 0.3733 | F1 = 0.3200
 
 The lowest recall occurred on **Squamous Cell Carcinoma (SCC)**. Out of 100 true SCC cases in the test set, Argus correctly classified 28. In this test split, **43% of SCC lesions were misclassified as Basal Cell Carcinoma (BCC)**. For **Actinic Keratosis (AK)**, 24% of cases were misclassified as BCC and 23% as BKL.
 
@@ -478,10 +495,10 @@ To evaluate whether confidence scores can gate predictions, a selective predicti
 
 Evaluating confidence threshold <Math tex="\tau" /> from 0.30 to 0.90 yields the following coverage and selective accuracy profile:
 
-*   At **<Math tex="\tau = 0.30" />** (100% coverage), selective balanced accuracy is **0.6190**.
-*   At **<Math tex="\tau = 0.60" />** (97.5% coverage), selective balanced accuracy increases to **0.6354**.
-*   At **<Math tex="\tau = 0.75" />** (94.1% coverage), selective balanced accuracy reaches **0.6510**.
-*   At **<Math tex="\tau = 0.90" />** (89.0% coverage), selective balanced accuracy reaches **0.6550**.
+- At **<Math tex="\tau = 0.30" />** (100% coverage), selective balanced accuracy is **0.6190**.
+- At **<Math tex="\tau = 0.60" />** (97.5% coverage), selective balanced accuracy increases to **0.6354**.
+- At **<Math tex="\tau = 0.75" />** (94.1% coverage), selective balanced accuracy reaches **0.6510**.
+- At **<Math tex="\tau = 0.90" />** (89.0% coverage), selective balanced accuracy reaches **0.6550**.
 
 Across the evaluated range (<Math tex="\tau = 0.30 \rightarrow 0.90" />), confidence-threshold selective prediction showed an overall upward trend in selective balanced accuracy as coverage decreased (from 0.6190 to 0.6550), accompanied by small non-monotonic fluctuations (such as <Math tex="\tau = 0.40 \rightarrow 0.45" />, where selective balanced accuracy moved from 0.6192 to 0.6183).
 
@@ -503,10 +520,10 @@ The empirical evaluation of Argus Vision establishes the following observational
 
 Based on these empirical findings, potential modifications to this architecture include:
 
-*   **Evaluating Simple Calibrated Ensembles:** Utilizing calibrated arithmetic probability averaging as the primary classification output rather than training secondary tabular arbitration models.
-*   **Re-calibrating Disagreement Thresholds:** Re-evaluating JSD and entropy trigger thresholds to isolate a truly selective, high-uncertainty subset rather than dispatching 94.60% of inputs to the spatial path.
-*   **Harmonizing Saliency Maps:** Replacing model-specific interpretability methods (Grad-CAM++ and Attention Rollout) with uniform attribution frameworks such as Integrated Gradients across both backbones.
-*   **Addressing Visual Boundary Confusions:** Exploring targeted loss formulations to resolve fine-grained morphological confusion between Squamous Cell Carcinoma and Basal Cell Carcinoma.
+- **Evaluating Simple Calibrated Ensembles:** Utilizing calibrated arithmetic probability averaging as the primary classification output rather than training secondary tabular arbitration models.
+- **Re-calibrating Disagreement Thresholds:** Re-evaluating JSD and entropy trigger thresholds to isolate a truly selective, high-uncertainty subset rather than dispatching 94.60% of inputs to the spatial path.
+- **Harmonizing Saliency Maps:** Replacing model-specific interpretability methods (Grad-CAM++ and Attention Rollout) with uniform attribution frameworks such as Integrated Gradients across both backbones.
+- **Addressing Visual Boundary Confusions:** Exploring targeted loss formulations to resolve fine-grained morphological confusion between Squamous Cell Carcinoma and Basal Cell Carcinoma.
 
 ---
 

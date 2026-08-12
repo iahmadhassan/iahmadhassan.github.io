@@ -53,7 +53,7 @@ const chronology = formatCalendarRange(data.startedOn, data.completedOn);
     <div class="mb-6">
       <a
         href="/research"
-        class="inline-flex items-center gap-1.5 font-publication text-xs text-muted hover:text-content transition-colors no-underline"
+        class="inline-flex items-center gap-1.5 font-publication text-xs text-muted no-underline transition-colors hover:text-content"
       >
         ← Back to Research & Publications
       </a>
@@ -61,37 +61,45 @@ const chronology = formatCalendarRange(data.startedOn, data.completedOn);
 
     <!-- Paper Title -->
     <h1
-      class="font-title font-normal text-[32px] sm:text-[42px] leading-[40px] sm:leading-[50px] text-[#1D63ED] dark:text-[#6E9FE2] tracking-normal mb-4"
+      class="mb-4 font-title text-[32px] leading-[40px] font-normal tracking-normal text-[#1D63ED] sm:text-[42px] sm:leading-[50px] dark:text-[#6E9FE2]"
     >
       {data.title}
     </h1>
 
     <!-- Paper Subtitle / Abstract Lead -->
-    <p class="font-publication text-lg sm:text-[20px] leading-relaxed text-content font-normal mb-6 max-w-reading">
+    <p
+      class="mb-6 max-w-reading font-publication text-lg leading-relaxed font-normal text-content sm:text-[20px]"
+    >
       {data.description}
     </p>
 
     <!-- Research Question Highlight Box -->
-    <div class="rounded-xs border-l-4 border-[#1D63ED] dark:border-[#6E9FE2] bg-[#1D63ED]/10 dark:bg-[#6E9FE2]/10 p-4 sm:p-5 font-publication text-sm sm:text-base leading-relaxed text-content mb-8">
-      <span class="font-medium text-content block mb-1">Central Research Question:</span>
-      <span class="italic text-content/90">"{data.researchQuestion}"</span>
+    <div
+      class="mb-8 rounded-xs border-l-4 border-[#1D63ED] bg-[#1D63ED]/10 p-4 font-publication text-sm leading-relaxed text-content sm:p-5 sm:text-base dark:border-[#6E9FE2] dark:bg-[#6E9FE2]/10"
+    >
+      <span class="mb-1 block font-medium text-content">Central Research Question:</span>
+      <span class="text-content/90 italic">"{data.researchQuestion}"</span>
     </div>
 
     <!-- Executive Research Metadata Box -->
-    <div class="rounded-control border border-border/60 bg-surface/50 p-6 sm:p-7 font-publication mb-10 space-y-4 text-content">
-      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-content pb-3 border-b border-border/40">
+    <div
+      class="mb-10 space-y-4 rounded-control border border-border/60 bg-surface/50 p-6 font-publication text-content sm:p-7"
+    >
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 border-b border-border/40 pb-3 text-xs text-content"
+      >
         <div class="flex items-center gap-2.5">
           <img
             src={homepageConfig.portrait.src}
             alt={homepageConfig.portrait.alt}
-            class="h-8 w-8 rounded-full object-cover border border-border/50"
+            class="h-8 w-8 rounded-full border border-border/50 object-cover"
             width={32}
             height={32}
           />
           <div class="flex flex-wrap items-center gap-x-2 text-xs text-content">
             <span class="font-medium text-content">{siteConfig.name}</span>
             <span aria-hidden="true" class="text-muted">·</span>
-            <span class="capitalize text-content font-normal">{data.status}</span>
+            <span class="font-normal text-content capitalize">{data.status}</span>
             <span aria-hidden="true" class="text-muted">·</span>
             <span class="text-muted">{chronology}</span>
           </div>
@@ -103,12 +111,12 @@ const chronology = formatCalendarRange(data.startedOn, data.completedOn);
 
       {
         data.paperUrl && (
-          <div class="pt-1 flex items-center gap-4 text-xs">
+          <div class="flex items-center gap-4 pt-1 text-xs">
             <a
               href={data.paperUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#6E9FE2] text-white font-medium hover:bg-[#5284cc] transition-colors no-underline"
+              class="inline-flex items-center gap-1.5 rounded-full bg-[#6E9FE2] px-4 py-2 font-medium text-white no-underline transition-colors hover:bg-[#5284cc]"
             >
               <span>Download / Read Paper (PDF)</span>
               <span>↗</span>

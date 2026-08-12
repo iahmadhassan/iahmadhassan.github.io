@@ -53,10 +53,32 @@ const hasCredit = credit !== undefined;
 ---
 
 <figure class="technical-figure">
-  <button type="button" class="technical-figure__zoom-btn" aria-label={`Zoom Figure ${number || ''}: ${alt}`}>
-    <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" class="technical-figure__img" />
+  <button
+    type="button"
+    class="technical-figure__zoom-btn"
+    aria-label={`Zoom Figure ${number || ''}: ${alt}`}
+  >
+    <img
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      loading="lazy"
+      decoding="async"
+      class="technical-figure__img"
+    />
     <span class="technical-figure__zoom-icon" aria-hidden="true">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <circle cx="11" cy="11" r="8"></circle>
         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         <line x1="11" y1="8" x2="11" y2="14"></line>
@@ -69,7 +91,9 @@ const hasCredit = credit !== undefined;
       <figcaption>
         {hasCaption && (
           <span class="technical-figure__caption">
-            {number !== undefined && <strong class="technical-figure__number">Figure {number}: </strong>}
+            {number !== undefined && (
+              <strong class="technical-figure__number">Figure {number}: </strong>
+            )}
             {caption}
           </span>
         )}
@@ -84,12 +108,14 @@ const hasCredit = credit !== undefined;
         <button class="technical-figure__dialog-close" aria-label="Close zoom view">&times;</button>
       </form>
       <img src={src} alt={alt} class="technical-figure__dialog-img" />
-      {hasCaption && (
-        <p class="technical-figure__dialog-caption">
-          {number !== undefined && <strong>Figure {number}: </strong>}
-          {caption}
-        </p>
-      )}
+      {
+        hasCaption && (
+          <p class="technical-figure__dialog-caption">
+            {number !== undefined && <strong>Figure {number}: </strong>}
+            {caption}
+          </p>
+        )
+      }
     </div>
   </dialog>
 </figure>
@@ -106,12 +132,11 @@ const hasCredit = credit !== undefined;
 
       dialog.addEventListener('click', (e) => {
         const rect = dialog.getBoundingClientRect();
-        const isInDialog = (
+        const isInDialog =
           rect.top <= e.clientY &&
           e.clientY <= rect.top + rect.height &&
           rect.left <= e.clientX &&
-          e.clientX <= rect.left + rect.width
-        );
+          e.clientX <= rect.left + rect.width;
         if (!isInDialog || (e.target as HTMLElement).tagName === 'DIALOG') {
           dialog.close();
         }
@@ -150,7 +175,9 @@ const hasCredit = credit !== undefined;
     margin-inline: auto;
     border: 1px solid var(--sys-border);
     border-radius: 0.375rem;
-    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    transition:
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
   }
 
   .technical-figure__zoom-btn:hover .technical-figure__img {

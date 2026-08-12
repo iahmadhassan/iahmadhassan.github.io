@@ -22,22 +22,22 @@ const statusLabels: Record<string, string> = {
 };
 ---
 
-<article class="min-w-0 border-l-[2px] border-[#2563EB] pl-3.5 py-0.5 mb-5 font-publication">
+<article class="mb-5 min-w-0 border-l-[2px] border-[#2563EB] py-0.5 pl-3.5 font-publication">
   <!-- Line 1: Underlined Blue Title + Green Venue Tag -->
-  <div class="text-[17px] sm:text-[18px] leading-snug">
+  <div class="text-[17px] leading-snug sm:text-[18px]">
     <a
       href={`/research/${entry.id}`}
       class="font-medium text-[#2563EB] underline decoration-[#2563EB]/70 underline-offset-2 hover:text-[#1D4ED8]"
     >
       {data.title}
     </a>
-    <span class="ml-2 font-medium text-content text-sm sm:text-base">
+    <span class="ml-2 text-sm font-medium text-content sm:text-base">
       {statusLabels[data.status] || data.status}
     </span>
   </div>
 
   <!-- Line 2: Author Name -->
-  <div class="text-xs sm:text-sm text-muted font-normal mt-0.5">
+  <div class="mt-0.5 text-xs font-normal text-muted sm:text-sm">
     <span>{siteConfig.name}</span>
   </div>
 </article>

@@ -25,7 +25,7 @@ const hasImage = data.heroImage !== undefined;
 <article class="min-w-0 py-8 md:py-10">
   <div
     class:list={[
-      'min-w-0 grid gap-6 md:gap-10 items-start',
+      'grid min-w-0 items-start gap-6 md:gap-10',
       hasImage ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1',
     ]}
   >
@@ -33,28 +33,25 @@ const hasImage = data.heroImage !== undefined;
       data.heroImage && (
         <a
           href={`/writing/${entry.id}`}
-          class="block overflow-hidden rounded-xs bg-surface aspect-[471/353] w-full max-w-[471px]"
+          class="block aspect-[471/353] w-full max-w-[471px] overflow-hidden rounded-xs bg-surface"
         >
-          <EditorialImage
-            image={data.heroImage}
-            class="w-full h-full object-cover"
-          />
+          <EditorialImage image={data.heroImage} class="h-full w-full object-cover" />
         </a>
       )
     }
 
-    <div class="flex flex-col justify-between h-full pt-1">
+    <div class="flex h-full flex-col justify-between pt-1">
       <div>
         <!-- Author Meta Header -->
-        <div class="flex items-center gap-3 text-xs text-content mb-3">
+        <div class="mb-3 flex items-center gap-3 text-xs text-content">
           <img
             src={homepageConfig.portrait.src}
             alt={homepageConfig.portrait.alt}
-            class="h-9 w-9 rounded-full object-cover border border-border/50"
+            class="h-9 w-9 rounded-full border border-border/50 object-cover"
             width={36}
             height={36}
           />
-          <div class="flex flex-wrap items-center gap-x-1.5 text-xs text-muted font-publication">
+          <div class="flex flex-wrap items-center gap-x-1.5 font-publication text-xs text-muted">
             <span class="font-normal text-content">{siteConfig.name}</span>
             <span aria-hidden="true">·</span>
             <time datetime={publicationDateTime}>{publicationDate}</time>
@@ -64,27 +61,31 @@ const hasImage = data.heroImage !== undefined;
         </div>
 
         <!-- Title -->
-        <Heading class="font-title font-normal text-[#1D63ED] dark:text-[#6E9FE2] text-[28px] sm:text-[32px] leading-[36px] sm:leading-[42px] tracking-normal mb-3">
+        <Heading
+          class="mb-3 font-title text-[28px] leading-[36px] font-normal tracking-normal text-[#1D63ED] sm:text-[32px] sm:leading-[42px] dark:text-[#6E9FE2]"
+        >
           <a
             href={`/writing/${entry.id}`}
-            class="text-[#1D63ED] dark:text-[#6E9FE2] hover:opacity-85 transition-opacity no-underline"
+            class="text-[#1D63ED] no-underline transition-opacity hover:opacity-85 dark:text-[#6E9FE2]"
           >
             {data.title}
           </a>
         </Heading>
 
         <!-- Description -->
-        <p class="text-base sm:text-[17px] leading-relaxed text-content font-publication line-clamp-4">
+        <p
+          class="line-clamp-4 font-publication text-base leading-relaxed text-content sm:text-[17px]"
+        >
           {data.description}
         </p>
       </div>
 
       <!-- Divider line & Comments -->
       <div class="mt-6">
-        <div class="w-full border-t border-border/50 mb-3"></div>
+        <div class="mb-3 w-full border-t border-border/50"></div>
         <a
           href={`/writing/${entry.id}#article-comment-form`}
-          class="text-xs text-content hover:text-[#6E9FE2] dark:hover:text-[#80d3e1] transition-colors font-publication font-medium"
+          class="font-publication text-xs font-medium text-content transition-colors hover:text-[#6E9FE2] dark:hover:text-[#80d3e1]"
         >
           0 comments
         </a>

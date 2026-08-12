@@ -4,18 +4,19 @@ import { siteConfig } from '../../config/site';
 const currentYear = new Date().getUTCFullYear();
 ---
 
-<footer class="w-full border-t border-border/50 py-12 sm:py-16 font-publication mt-16 sm:mt-24">
+<footer class="mt-16 w-full border-t border-border/50 py-12 font-publication sm:mt-24 sm:py-16">
   <div class="mx-auto w-full max-w-[62rem] px-5 sm:px-8">
-    <div class="grid grid-cols-1 md:grid-cols-[1fr_420px] lg:grid-cols-[1fr_480px] gap-10 items-end">
-      
+    <div
+      class="grid grid-cols-1 items-end gap-10 md:grid-cols-[1fr_420px] lg:grid-cols-[1fr_480px]"
+    >
       <!-- Left Column: Social Links & Copyright -->
       <div class="space-y-4">
-        <div class="flex items-center gap-4 text-content text-lg">
+        <div class="flex items-center gap-4 text-lg text-content">
           <a
             href="https://www.linkedin.com/in/ahmad-hassan3110"
             target="_blank"
             rel="noopener noreferrer"
-            class="font-title font-bold text-xl text-content hover:text-[#1D63ED] dark:hover:text-[#6E9FE2] transition-colors no-underline"
+            class="font-title text-xl font-bold text-content no-underline transition-colors hover:text-[#1D63ED] dark:hover:text-[#6E9FE2]"
             title="LinkedIn"
           >
             in
@@ -24,7 +25,7 @@ const currentYear = new Date().getUTCFullYear();
             href="https://github.com/Ahmadhassan30"
             target="_blank"
             rel="noopener noreferrer"
-            class="font-publication text-sm text-muted hover:text-content hover:underline no-underline"
+            class="font-publication text-sm text-muted no-underline hover:text-content hover:underline"
           >
             GitHub
           </a>
@@ -32,81 +33,82 @@ const currentYear = new Date().getUTCFullYear();
             href="https://x.com/Ahmad_me3110"
             target="_blank"
             rel="noopener noreferrer"
-            class="font-publication text-sm text-muted hover:text-content hover:underline no-underline"
+            class="font-publication text-sm text-muted no-underline hover:text-content hover:underline"
           >
             X
           </a>
           <a
             href="mailto:iamahmadhassan.dev@gmail.com"
-            class="font-publication text-sm text-[#1D63ED] dark:text-[#6E9FE2] hover:underline no-underline"
+            class="font-publication text-sm text-[#1D63ED] no-underline hover:underline dark:text-[#6E9FE2]"
           >
             Email
           </a>
         </div>
 
-        <p class="text-xs text-muted font-normal">
+        <p class="text-xs font-normal text-muted">
           &copy; {currentYear} by {siteConfig.name}. All rights reserved.
         </p>
       </div>
 
       <!-- Right Column: Interactive "Let's Talk" Contact Form -->
       <div class="space-y-4 font-publication">
-        <h3 class="font-title font-normal text-[26px] sm:text-[28px] text-content">
-          Let’s talk
-        </h3>
+        <h3 class="font-title text-[26px] font-normal text-content sm:text-[28px]">Let’s talk</h3>
 
         <form id="footer-contact-form" class="space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label for="contact-name" class="block text-xs text-muted mb-1">Full Name</label>
+              <label for="contact-name" class="mb-1 block text-xs text-muted">Full Name</label>
               <input
                 type="text"
                 id="contact-name"
                 name="name"
                 required
-                class="w-full rounded-xs border border-border bg-surface px-3 py-2 text-sm text-content focus:border-content focus:outline-none transition-colors"
+                class="w-full rounded-xs border border-border bg-surface px-3 py-2 text-sm text-content transition-colors focus:border-content focus:outline-none"
                 placeholder="Full Name"
               />
             </div>
             <div>
-              <label for="contact-email" class="block text-xs text-muted mb-1">Email *</label>
+              <label for="contact-email" class="mb-1 block text-xs text-muted">Email *</label>
               <input
                 type="email"
                 id="contact-email"
                 name="email"
                 required
-                class="w-full rounded-xs border border-border bg-surface px-3 py-2 text-sm text-content focus:border-content focus:outline-none transition-colors"
+                class="w-full rounded-xs border border-border bg-surface px-3 py-2 text-sm text-content transition-colors focus:border-content focus:outline-none"
                 placeholder="Email *"
               />
             </div>
           </div>
 
           <div>
-            <label for="contact-message" class="block text-xs text-muted mb-1">Leave a Message...</label>
+            <label for="contact-message" class="mb-1 block text-xs text-muted"
+              >Leave a Message...</label
+            >
             <textarea
               id="contact-message"
               name="message"
               required
               rows="3"
-              class="w-full rounded-xs border border-border bg-surface px-3 py-2 text-sm text-content focus:border-content focus:outline-none transition-colors resize-none"
-              placeholder="Leave a Message..."
-            ></textarea>
+              class="w-full resize-none rounded-xs border border-border bg-surface px-3 py-2 text-sm text-content transition-colors focus:border-content focus:outline-none"
+              placeholder="Leave a Message..."></textarea>
           </div>
 
           <div class="flex items-center justify-between pt-1">
-            <span id="form-status-msg" class="text-xs text-emerald-600 dark:text-emerald-400 font-medium hidden">
+            <span
+              id="form-status-msg"
+              class="hidden text-xs font-medium text-emerald-600 dark:text-emerald-400"
+            >
               Opening email client...
             </span>
             <button
               type="submit"
-              class="ml-auto inline-flex items-center justify-center rounded-xs border border-content bg-surface px-6 py-2 text-xs font-medium text-content hover:bg-content hover:text-canvas transition-colors cursor-pointer"
+              class="ml-auto inline-flex cursor-pointer items-center justify-center rounded-xs border border-content bg-surface px-6 py-2 text-xs font-medium text-content transition-colors hover:bg-content hover:text-canvas"
             >
               Send message
             </button>
           </div>
         </form>
       </div>
-
     </div>
   </div>
 </footer>
@@ -135,7 +137,7 @@ const currentYear = new Date().getUTCFullYear();
         }
 
         const mailtoUrl = `mailto:iamahmadhassan.dev@gmail.com?subject=${encodeURIComponent(
-          `Contact from ${name}`
+          `Contact from ${name}`,
         )}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`)}`;
 
         window.location.href = mailtoUrl;

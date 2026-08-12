@@ -83,7 +83,9 @@ describe('remote image schema', () => {
   });
 
   it('accepts root-relative image URLs', () => {
-    expect(remoteImageSchema.safeParse({ ...validHeroImage, src: '/image.jpg' }).success).toBe(true);
+    expect(remoteImageSchema.safeParse({ ...validHeroImage, src: '/image.jpg' }).success).toBe(
+      true,
+    );
   });
 
   it.each([

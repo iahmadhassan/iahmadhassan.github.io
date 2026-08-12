@@ -21,7 +21,8 @@
   --sys-font-prose: 'lato-light', Lato, sans-serif;
   --sys-font-body: 'orig_latolight', 'lato-light', Lato, sans-serif;
   --sys-font-title: 'Libre Baskerville', 'libre baskerville', Georgia, serif;
-  --sys-font-publication-body: 'avenir-lt-w01_35-light1475496', 'Avenir Light', 'Avenir Next', Avenir, sans-serif;
+  --sys-font-publication-body:
+    'avenir-lt-w01_35-light1475496', 'Avenir Light', 'Avenir Next', Avenir, sans-serif;
   --sys-font-code: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
 
   --width-reading: 38rem;
@@ -50,7 +51,7 @@
     --sys-text-muted: #aab2b7;
     --sys-border: #343b40;
     --sys-border-strong: #66717a;
-    --sys-accent: #6E9FE2;
+    --sys-accent: #6e9fe2;
     --sys-focus: #ffaa72;
     --sys-code-surface: #0c0f11;
     --sys-selection: #194b56;
@@ -66,7 +67,7 @@
   --sys-text-muted: #5b6269;
   --sys-border: #d8dbd7;
   --sys-border-strong: #7c858b;
-  --sys-accent: #1D63ED;
+  --sys-accent: #1d63ed;
   --sys-focus: #b84912;
   --sys-code-surface: #f1f2ed;
   --sys-selection: #c7e6ec;
@@ -81,7 +82,7 @@
   --sys-text-muted: #aab2b7;
   --sys-border: #343b40;
   --sys-border-strong: #66717a;
-  --sys-accent: #6E9FE2;
+  --sys-accent: #6e9fe2;
   --sys-focus: #ffaa72;
   --sys-code-surface: #0c0f11;
   --sys-selection: #194b56;
