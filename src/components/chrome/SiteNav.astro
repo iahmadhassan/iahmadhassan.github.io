@@ -30,7 +30,7 @@ function normalizePathname(pathname: string): string {
               href={href}
               aria-current={ariaCurrent}
               class:list={[
-                'inline-flex items-center py-1 transition-colors duration-150',
+                'inline-flex items-center whitespace-nowrap py-1 transition-colors duration-150',
                 isCurrent
                   ? 'text-content font-medium underline decoration-[#2563EB] dark:decoration-[#6E9FE2] underline-offset-4 decoration-2'
                   : 'text-muted hover:text-[#2563EB] dark:hover:text-[#6E9FE2] no-underline hover:no-underline font-normal',
