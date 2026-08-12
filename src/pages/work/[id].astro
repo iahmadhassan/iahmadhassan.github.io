@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 
 import RelatedContent from '../../components/publishing/RelatedContent.astro';
 import TableOfContents from '../../components/publishing/TableOfContents.astro';
+import EditorialImage from '../../components/media/EditorialImage.astro';
 import { siteConfig } from '../../config/site';
 import { homepageConfig } from '../../config/homepage';
 import ContentLayout from '../../layouts/ContentLayout.astro';
@@ -49,6 +50,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
   variant="publication"
   pagefindCollection="work"
   pagefindTags={data.tags}
+  {...(data.heroImage === undefined ? {} : { socialImage: data.heroImage })}
 >
   <Fragment slot="header">
     <div class="mb-6 flex items-center justify-between">
@@ -200,15 +202,13 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
     </h1>
 
     <!-- Title Hero Image -->
-    <div class="mb-6 w-full overflow-hidden rounded-md border border-border/50">
-      <img
-        src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTW4U6phz5thjV5qo09seCgEFrz4kAKXL2l3RMO"
-        alt={`${data.title} Title Banner`}
-        class="h-auto w-full object-cover"
-        width={1800}
-        height={378}
-      />
-    </div>
+    {
+      data.heroImage && (
+        <div class="mb-6 w-full overflow-hidden rounded-md border border-border/50">
+          <EditorialImage image={data.heroImage} class="h-auto w-full object-cover" />
+        </div>
+      )
+    }
 
     <!-- Case Study Subtitle / Executive Summary -->
     <p
