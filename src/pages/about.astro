@@ -106,33 +106,70 @@ const description =
         executive level in this period, with acknowledgements from the university.
       </p>
 
-      <!-- Hackathons & Speaking Photos (2 small side-by-side boxes centered with identical dimensions) -->
-      <div
-        class="mx-auto my-5 grid w-full max-w-[360px] grid-cols-2 items-center justify-center gap-2.5 sm:my-6 sm:max-w-[400px] sm:gap-3.5"
-      >
+      <!-- Interactive Single-Frame Hackathon Gallery (Hover to cycle 4 photos) -->
+      <figure class="my-6 text-center sm:my-8">
         <div
-          class="flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-xs bg-surface"
+          id="hackathon-gallery"
+          class="relative mx-auto aspect-[3/4] w-full max-w-[280px] cursor-pointer overflow-hidden rounded-xs bg-surface sm:max-w-[310px]"
         >
+          <!-- Image 1 -->
           <img
             src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWtmZAr7cQnrKpzJw3f7YOMlqGjXg4RLbCmdtx"
             alt="Hackathon trophy presentation"
-            class="h-full w-full scale-140 transform-gpu object-cover object-[center_35%]"
-            width={200}
-            height={266}
+            class="gallery-img absolute inset-0 h-full w-full scale-135 transform-gpu object-cover object-[center_35%] opacity-100 transition-opacity duration-300"
+            width={310}
+            height={413}
           />
-        </div>
-        <div
-          class="flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-xs bg-surface"
-        >
+          <!-- Image 2 -->
           <img
             src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWyOkfcpNLVfQKAYGNEJpzZXBwWulCeHhTx7UF"
             alt="Hackathon award photo"
-            class="h-full w-full object-cover object-[center_15%]"
-            width={200}
-            height={266}
+            class="gallery-img absolute inset-0 h-full w-full object-cover object-[center_15%] opacity-0 transition-opacity duration-300"
+            width={310}
+            height={413}
           />
+          <!-- Image 3 -->
+          <img
+            src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWuoQ0cst6DQk1MJ8vqLAdlsZXW3zgf2rmU0Ec"
+            alt="Hackathon recognition photo"
+            class="gallery-img absolute inset-0 h-full w-full object-cover object-[center_10%] opacity-0 transition-opacity duration-300"
+            width={310}
+            height={413}
+          />
+          <!-- Image 4 -->
+          <img
+            src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWDVuH3zqmEKlVdDQOrc6U9bai73TZ4xpzRGgw"
+            alt="Hackathon award presentation photo"
+            class="gallery-img absolute inset-0 h-full w-full object-cover object-center opacity-0 transition-opacity duration-300"
+            width={310}
+            height={413}
+          />
+
+          <!-- 4 Invisible Hover Zones for Left-to-Right scrubbing -->
+          <div class="absolute inset-0 z-10 flex h-full w-full">
+            <div class="gallery-zone h-full flex-1" data-target="0"></div>
+            <div class="gallery-zone h-full flex-1" data-target="1"></div>
+            <div class="gallery-zone h-full flex-1" data-target="2"></div>
+            <div class="gallery-zone h-full flex-1" data-target="3"></div>
+          </div>
+
+          <!-- Dot Indicators at bottom -->
+          <div
+            class="pointer-events-none absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/40 px-2.5 py-1 backdrop-blur-xs"
+          >
+            <span class="gallery-dot h-1.5 w-1.5 rounded-full bg-white transition-opacity"></span>
+            <span class="gallery-dot h-1.5 w-1.5 rounded-full bg-white/40 transition-opacity"
+            ></span>
+            <span class="gallery-dot h-1.5 w-1.5 rounded-full bg-white/40 transition-opacity"
+            ></span>
+            <span class="gallery-dot h-1.5 w-1.5 rounded-full bg-white/40 transition-opacity"
+            ></span>
+          </div>
         </div>
-      </div>
+        <figcaption class="mt-2.5 text-center text-xs text-muted sm:text-sm">
+          Hackathon wins & awards (hover to cycle)
+        </figcaption>
+      </figure>
 
       <p class="text-content">
         At this point, when you are reading this, I'll be looking for a new reason to build that
@@ -205,4 +242,49 @@ const description =
       <p class="font-medium text-content">— Ahmad</p>
     </div>
   </div>
+
+  <script>
+    function setupHackathonGallery() {
+      const gallery = document.getElementById('hackathon-gallery');
+      if (!gallery) return;
+
+      const images = gallery.querySelectorAll<HTMLImageElement>('.gallery-img');
+      const dots = gallery.querySelectorAll<HTMLElement>('.gallery-dot');
+      const zones = gallery.querySelectorAll<HTMLElement>('.gallery-zone');
+
+      function setActive(index: number) {
+        images.forEach((img, i) => {
+          if (i === index) {
+            img.classList.remove('opacity-0');
+            img.classList.add('opacity-100');
+          } else {
+            img.classList.remove('opacity-100');
+            img.classList.add('opacity-0');
+          }
+        });
+        dots.forEach((dot, i) => {
+          if (i === index) {
+            dot.classList.remove('bg-white/40');
+            dot.classList.add('bg-white');
+          } else {
+            dot.classList.remove('bg-white');
+            dot.classList.add('bg-white/40');
+          }
+        });
+      }
+
+      zones.forEach((zone, i) => {
+        zone.addEventListener('mouseenter', () => setActive(i));
+      });
+
+      let currentIndex = 0;
+      gallery.addEventListener('click', () => {
+        currentIndex = (currentIndex + 1) % images.length;
+        setActive(currentIndex);
+      });
+    }
+
+    setupHackathonGallery();
+    document.addEventListener('astro:page-load', setupHackathonGallery);
+  </script>
 </BaseLayout>
