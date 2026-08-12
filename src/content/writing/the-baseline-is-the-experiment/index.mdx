@@ -4,11 +4,7 @@ description: 'I built a disagreement-aware vision system with two models, uncert
 publishedAt: '2026-08-13T03:34:00+05:00'
 updatedAt: '2026-08-13T03:34:00+05:00'
 draft: false
-tags:
-  - machine-learning
-  - engineering
-  - experimentation
-  - uncertainty
+tags: []
 heroImage:
   src: 'https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTW12WGbIBEJOXaMd6mVRbKueZU39wPIB14qjnt'
   alt: 'Abstract cover for The Baseline Is the Experiment'
@@ -261,16 +257,75 @@ Argus had a fast path and a triggered path.
 
 Spatial analysis costs more than two ordinary forward passes, so the design was:
 
-```text
-Agent A + Agent B
-        ↓
-   JSD / entropy
-        ↓
- ┌──────┴────────┐
- │               │
-fast          inspect
-path          deeper
-```
+<figure class="my-8 rounded-control border border-border/60 bg-surface/50 p-6 font-publication sm:p-8">
+  <div class="mx-auto max-w-xl">
+    <svg viewBox="0 0 600 320" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-auto w-full text-content">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="currentColor" />
+        </marker>
+        <marker id="arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--sys-accent, #1d63ed)" />
+        </marker>
+      </defs>
+
+      {/* Input Models */}
+      <g transform="translate(100, 20)">
+        <rect x="0" y="0" width="170" height="46" rx="6" class="fill-surface stroke-border-strong" stroke-width="1.5"/>
+        <text x="85" y="28" text-anchor="middle" class="fill-content font-sans text-xs font-semibold">Agent A (EfficientNet-B4)</text>
+      </g>
+      <g transform="translate(330, 20)">
+        <rect x="0" y="0" width="170" height="46" rx="6" class="fill-surface stroke-border-strong" stroke-width="1.5"/>
+        <text x="85" y="28" text-anchor="middle" class="fill-content font-sans text-xs font-semibold">Agent B (ViT-B/16)</text>
+      </g>
+
+      {/* Arrows down to Evaluator */}
+      <path d="M 185 66 L 185 92 L 300 92" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <path d="M 415 66 L 415 92 L 300 92" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      {/* Disagreement Metric Evaluator */}
+      <g transform="translate(170, 104)">
+        <rect x="0" y="0" width="260" height="54" rx="6" class="fill-surface stroke-accent" stroke-width="1.5"/>
+        <text x="130" y="24" text-anchor="middle" class="fill-accent font-sans text-xs font-bold tracking-wider uppercase">Uncertainty Evaluator</text>
+        <text x="130" y="42" text-anchor="middle" class="fill-muted font-mono text-[11px]">JSD(p_A || p_B) + Entropy(p)</text>
+      </g>
+
+      {/* Arrow down to decision diamond */}
+      <path d="M 300 158 L 300 186" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      {/* Decision Gate */}
+      <g transform="translate(300, 215)">
+        <polygon points="0,-22 70,0 0,22 -70,0" class="fill-surface stroke-border-strong" stroke-width="1.5"/>
+        <text x="0" y="4" text-anchor="middle" class="fill-content font-sans text-xs font-semibold">JSD &gt; &tau; ?</text>
+      </g>
+
+      {/* Fast Path Branch */}
+      <path d="M 230 215 L 145 215 L 145 254" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="160" y="200" width="40" height="18" rx="3" class="fill-surface stroke-border" />
+      <text x="180" y="213" text-anchor="middle" class="fill-muted font-sans text-[10px] font-medium">No</text>
+
+      <g transform="translate(60, 256)">
+        <rect x="0" y="0" width="170" height="52" rx="6" class="fill-surface stroke-border-strong" stroke-width="1.5"/>
+        <text x="85" y="23" text-anchor="middle" class="fill-content font-sans text-xs font-bold">Fast Path</text>
+        <text x="85" y="40" text-anchor="middle" class="fill-muted font-sans text-[11px]">Arithmetic Mean Ensemble</text>
+      </g>
+
+      {/* Deep Inspection Path Branch */}
+      <path d="M 370 215 L 455 215 L 455 254" stroke="var(--sys-accent, #1d63ed)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-blue)"/>
+      <rect x="400" y="200" width="40" height="18" rx="3" class="fill-surface stroke-accent" />
+      <text x="420" y="213" text-anchor="middle" class="fill-accent font-sans text-[10px] font-bold">Yes</text>
+
+      <g transform="translate(365, 256)">
+        <rect x="0" y="0" width="180" height="52" rx="6" class="fill-surface stroke-accent" stroke-width="1.5"/>
+        <text x="90" y="23" text-anchor="middle" class="fill-accent font-sans text-xs font-bold">Deep Inspection Path</text>
+        <text x="90" y="40" text-anchor="middle" class="fill-muted font-sans text-[11px]">Grad-CAM++ &amp; Attention Rollout</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption class="mt-4 text-center font-publication text-xs text-muted sm:text-sm">
+    <strong class="font-semibold text-content">Figure 1.</strong> <em>Selective compute control flow gating mechanism in Argus Vision.</em> Outputs from Agent A and Agent B are evaluated for Jensen-Shannon divergence; cases exceeding threshold &tau; trigger spatial attention extraction.
+  </figcaption>
+</figure>
 
 If the models agreed confidently, skip the expensive spatial machinery. If uncertainty or disagreement crossed a threshold, compute the deeper analysis.
 

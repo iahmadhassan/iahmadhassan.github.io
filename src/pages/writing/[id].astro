@@ -275,10 +275,12 @@ const hasSecondaryMetadata =
 
     {
       data.heroImage && (
-        <figure class="mt-8">
-          <EditorialImage image={data.heroImage} class="h-auto w-full rounded-sm" />
+        <figure class="mt-8 text-center">
+          <div class="mx-auto max-w-[440px] overflow-hidden rounded-md">
+            <EditorialImage image={data.heroImage} class="h-auto w-full object-contain" />
+          </div>
           {data.heroImage.alt && (
-            <figcaption class="mt-2 text-center font-publication text-xs text-muted">
+            <figcaption class="mt-2.5 text-center font-publication text-xs text-muted">
               {data.heroImage.alt}
             </figcaption>
           )}
