@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ThemeControl from '../components/chrome/ThemeControl.astro';
 
 const title = 'About — Ahmad Hassan';
 const description =
@@ -10,6 +11,30 @@ const description =
   <div
     class="mx-auto w-full max-w-[48rem] px-4 py-8 text-left font-sans text-[17px] leading-[1.7] font-normal text-content sm:px-8 sm:py-16 sm:text-[19px]"
   >
+    <!-- Top Bar: Return Arrow (Left) & Theme Control (Right) -->
+    <div class="mb-8 flex items-center justify-between sm:mb-12">
+      <a
+        href="/"
+        aria-label="Return home"
+        class="inline-flex items-center gap-1.5 text-content/70 transition-colors hover:text-content"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.75"
+          stroke="currentColor"
+          class="size-5 sm:size-6"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"></path>
+        </svg>
+      </a>
+
+      <ThemeControl />
+    </div>
     <!-- Top 2-Column Section (50/50 Equal Height Editorial Spread) -->
     <div class="mb-10 grid grid-cols-1 items-stretch gap-6 sm:mb-16 sm:gap-8 md:grid-cols-2">
       <!-- Left: Portrait Photo (50% Width, Fills 100% Height) -->
