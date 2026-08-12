@@ -7,16 +7,16 @@ const description = 'Computer science student and AI systems engineer based in L
 
 <BaseLayout title={title} description={description} hideHeader={true}>
   <div
-    class="mx-auto w-full max-w-[48rem] px-5 py-10 font-publication text-[18px] leading-[1.65] font-normal text-content sm:px-8 sm:py-16 sm:text-[19px]"
+    class="mx-auto w-full max-w-[48rem] px-4 py-8 font-publication text-[17px] leading-[1.65] font-normal text-content sm:px-8 sm:py-16 sm:text-[19px]"
   >
     <!-- Top 2-Column Section -->
-    <div class="mb-12 grid grid-cols-1 items-start gap-8 sm:gap-10 md:grid-cols-[300px_1fr]">
+    <div class="mb-8 grid grid-cols-1 items-start gap-6 sm:mb-12 sm:gap-10 md:grid-cols-[280px_1fr]">
       <!-- Left: Portrait Photo -->
-      <div>
+      <div class="mx-auto w-full max-w-[280px] sm:mx-0 sm:max-w-none">
         <img
           src="/images/about.png"
           alt="Ahmad Hassan portrait"
-          class="aspect-[3/4] w-full object-cover"
+          class="aspect-[3/4] w-full rounded-xs object-cover"
           width={300}
           height={400}
         />
@@ -24,7 +24,7 @@ const description = 'Computer science student and AI systems engineer based in L
 
       <!-- Right: Intro Text & Lahore Photos -->
       <div class="space-y-4 text-content">
-        <h1 class="m-0 p-0 text-[18px] leading-[1.65] font-normal text-content sm:text-[19px]">
+        <h1 class="m-0 p-0 text-[17px] leading-[1.65] font-normal text-content sm:text-[19px]">
           I’m Ahmad Hassan, a final-year Computer Science student at the University of Management
           and Technology in Lahore.
         </h1>
@@ -36,7 +36,7 @@ const description = 'Computer science student and AI systems engineer based in L
         </p>
 
         <!-- Inline Small Images (2 side-by-side in same line) -->
-        <div class="my-3.5 grid max-w-[380px] grid-cols-2 gap-3">
+        <div class="my-3.5 grid w-full max-w-[380px] grid-cols-2 gap-2.5 sm:gap-3">
           <img
             src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWDfZnJBDqmEKlVdDQOrc6U9bai73TZ4xpzRGg"
             alt="Badshahi Mosque Lahore"
@@ -56,7 +56,7 @@ const description = 'Computer science student and AI systems engineer based in L
     </div>
 
     <!-- Section 2: Work & Research -->
-    <div class="my-12 space-y-6 text-content">
+    <div class="my-8 space-y-5 text-content sm:my-12 sm:space-y-6">
       <p class="text-content">
         Over the past two years, I’ve focused on building full-stack systems and applied AI
         projects, with a growing interest in research-oriented engineering. My work has taken me
@@ -66,8 +66,8 @@ const description = 'Computer science student and AI systems engineer based in L
       </p>
 
       <!-- Engineering & Systems Photo -->
-      <div class="my-8 text-center">
-        <div class="mx-auto max-w-[310px]">
+      <div class="my-6 text-center sm:my-8">
+        <div class="mx-auto w-full max-w-[280px] sm:max-w-[310px]">
           <img
             src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWu7hg61t6DQk1MJ8vqLAdlsZXW3zgf2rmU0Ec"
             alt="Engineering and systems workspace photo"
@@ -79,14 +79,17 @@ const description = 'Computer science student and AI systems engineer based in L
       </div>
 
       <p class="text-content">
-        Alongside university, I’ve competed in hackathons across Pakistan, organized technical
-        communities and events, and spoken or moderated at student and developer gatherings. Those
-        experiences have pushed me to become comfortable not only building systems, but also
-        explaining technical ideas clearly and working under tight constraints.
+        Alongside university, I’ve competed in and won 5 hackathons at top universities across
+        Pakistan, organized technical communities and events, and spoken or moderated at student and
+        developer gatherings. Those experiences have pushed me to become comfortable not only
+        building systems, but also explaining technical ideas clearly and working under tight
+        constraints.
       </p>
 
       <!-- Hackathons & Speaking Photos (2 small side-by-side boxes centered with identical dimensions) -->
-      <div class="mx-auto my-6 grid max-w-[400px] grid-cols-2 items-center justify-center gap-3.5">
+      <div
+        class="mx-auto my-5 grid w-full max-w-[360px] grid-cols-2 items-center justify-center gap-2.5 sm:my-6 sm:max-w-[400px] sm:gap-3.5"
+      >
         <div
           class="flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-xs bg-surface"
         >
@@ -120,7 +123,7 @@ const description = 'Computer science student and AI systems engineer based in L
     </div>
 
     <!-- Section 3: Personal Life & Interests -->
-    <div class="my-12 space-y-6 text-content">
+    <div class="my-8 space-y-5 text-content sm:my-12 sm:space-y-6">
       <p class="text-content">Outside of all that, I’m considerably less structured.</p>
 
       <p class="text-content">
@@ -145,8 +148,8 @@ const description = 'Computer science student and AI systems engineer based in L
     </div>
 
     <!-- Pak Tea House Image -->
-    <div class="my-12 text-center">
-      <div class="mx-auto max-w-[400px]">
+    <div class="my-8 text-center sm:my-12">
+      <div class="mx-auto w-full max-w-[340px] sm:max-w-[400px]">
         <img
           src="https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTWR9JvI6xvC0gmRJcdsknTx2pfz1yMAOQ693ut"
           alt="Pak Tea House Lahore facade"
@@ -158,7 +161,7 @@ const description = 'Computer science student and AI systems engineer based in L
     </div>
 
     <!-- Section 4: Philosophy & Building -->
-    <div class="my-12 space-y-6 text-content">
+    <div class="my-8 space-y-5 text-content sm:my-12 sm:space-y-6">
       <p class="text-content">
         Across all of these things, I’ve noticed one habit that keeps showing up: when something
         interests me, I want to understand what sits underneath it. I keep pulling at the
