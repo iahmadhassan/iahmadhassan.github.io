@@ -111,13 +111,51 @@ const profilePageJsonLd = {
           </div>
           {
             latestWork.length > 0 ? (
-              <ol class="space-y-6">
-                {latestWork.map((entry) => (
-                  <li>
-                    <WorkEntryItem entry={entry} mode="compact" />
-                  </li>
-                ))}
-              </ol>
+              latestWork.map((entry) => {
+                const chronology = formatCalendarRange(entry.data.startedOn, entry.data.completedOn);
+                return (
+                  <article class="flex items-start justify-between gap-6 py-4">
+                    <!-- Left Side: Title, Description, Meta -->
+                    <div class="flex-1 min-w-0 space-y-2">
+                      <h3 class="font-title text-[17px] font-semibold leading-snug">
+                        <a href={`/work/${entry.id}`} class="text-accent no-underline transition-opacity hover:opacity-85">
+                          {entry.data.title}
+                        </a>
+                      </h3>
+                      <p class="font-publication text-sm leading-relaxed text-content/85 text-justify">
+                        {entry.data.description}
+                      </p>
+                      <div class="flex items-center gap-2 text-[11px] font-medium tracking-wider text-muted font-interface uppercase">
+                        <span class="text-content capitalize">{entry.data.status}</span>
+                        <span aria-hidden="true" class="text-border/60">·</span>
+                        <span>{chronology}</span>
+                        {entry.data.technologies.length > 0 && (
+                          <>
+                            <span aria-hidden="true" class="text-border/60">·</span>
+                            <span>{entry.data.technologies.slice(0, 3).join(', ')}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <!-- Right Side: Wide Landscape Thumbnail Image -->
+                    <a
+                      href={`/work/${entry.id}`}
+                      class="relative w-[120px] sm:w-[150px] aspect-[16/10] shrink-0 overflow-hidden rounded-xs border border-border/60 bg-surface shadow-xs transition-transform duration-200 hover:scale-102"
+                    >
+                      <img
+                        src={entry.id === 'argus-vision'
+                          ? 'https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTW4U6phz5thjV5qo09seCgEFrz4kAKXL2l3RMO'
+                          : `/images/work/${entry.id}/thumbnail.png`}
+                        alt={entry.data.title}
+                        class="h-full w-full object-cover"
+                        width={150}
+                        height={94}
+                      />
+                    </a>
+                  </article>
+                );
+              })
             ) : (
               <div class="py-8">
                 <EmptyState message="No public work is available yet." />
@@ -183,12 +221,54 @@ const profilePageJsonLd = {
       </div>
       {
         remainingWork.length > 0 ? (
-          <ol class="space-y-6">
-            {remainingWork.map((entry) => (
-              <li>
-                <WorkEntryItem entry={entry} mode="compact" />
-              </li>
-            ))}
+          <ol class="space-y-4">
+            {remainingWork.map((entry) => {
+              const chronology = formatCalendarRange(entry.data.startedOn, entry.data.completedOn);
+              return (
+                <li>
+                  <article class="flex items-start justify-between gap-6 py-4 border-b border-border/40 last:border-b-0">
+                    <!-- Left Side: Title, Description, Meta -->
+                    <div class="flex-1 min-w-0 space-y-2">
+                      <h3 class="font-title text-[17px] font-semibold leading-snug">
+                        <a href={`/work/${entry.id}`} class="text-accent no-underline transition-opacity hover:opacity-85">
+                          {entry.data.title}
+                        </a>
+                      </h3>
+                      <p class="font-publication text-sm leading-relaxed text-content/85 text-justify">
+                        {entry.data.description}
+                      </p>
+                      <div class="flex items-center gap-2 text-[11px] font-medium tracking-wider text-muted font-interface uppercase">
+                        <span class="text-content capitalize">{entry.data.status}</span>
+                        <span aria-hidden="true" class="text-border/60">·</span>
+                        <span>{chronology}</span>
+                        {entry.data.technologies.length > 0 && (
+                          <>
+                            <span aria-hidden="true" class="text-border/60">·</span>
+                            <span>{entry.data.technologies.slice(0, 3).join(', ')}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <!-- Right Side: Wide Landscape Thumbnail Image -->
+                    <a
+                      href={`/work/${entry.id}`}
+                      class="relative w-[120px] sm:w-[150px] aspect-[16/10] shrink-0 overflow-hidden rounded-xs border border-border/60 bg-surface shadow-xs transition-transform duration-200 hover:scale-102"
+                    >
+                      <img
+                        src={entry.id === 'argus-vision'
+                          ? 'https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTW4U6phz5thjV5qo09seCgEFrz4kAKXL2l3RMO'
+                          : `/images/work/${entry.id}/thumbnail.png`}
+                        alt={entry.data.title}
+                        class="h-full w-full object-cover"
+                        width={150}
+                        height={94}
+                      />
+                    </a>
+                  </article>
+                </li>
+              );
+            })}
           </ol>
         ) : (
           <div class="py-8">
