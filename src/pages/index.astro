@@ -9,6 +9,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../config/site';
 import { getBuildPublicationInstant } from '../lib/content/build-time';
 import { getPublicResearch, getPublicWork, getPublicWriting } from '../lib/content/queries';
+import { formatCalendarRange } from '../lib/content/dates';
 
 const title = siteConfig.name;
 const description = siteConfig.description;
@@ -18,7 +19,8 @@ const [publicWork, publicWriting, publicResearch] = await Promise.all([
   getPublicWriting(buildInstant),
   getPublicResearch(buildInstant),
 ]);
-const latestWork = publicWork.slice(0, 3);
+const latestWork = publicWork.slice(0, 1);
+const remainingWork = publicWork.slice(1);
 const latestWriting = publicWriting.slice(0, 3);
 const latestResearch = publicResearch.slice(0, 2);
 const profilePageJsonLd = {
@@ -38,7 +40,7 @@ const profilePageJsonLd = {
 
 <BaseLayout title={title} description={description} structuredData={profilePageJsonLd}>
   <section class="mx-auto w-full max-w-editorial px-4 py-10 sm:px-8 sm:py-20 lg:pt-16 lg:pb-20">
-    <div class="grid grid-cols-1 items-start gap-10 md:grid-cols-[200px_1fr] md:gap-16">
+    <div class="grid grid-cols-1 items-start gap-10 md:grid-cols-[200px_1fr] md:gap-10">
       <!-- Left Column: Portrait & Profile Metadata -->
       <div class="flex flex-col items-center text-center md:items-stretch md:text-left">
         <!-- Sharp Editorial Portrait -->
@@ -87,30 +89,41 @@ const profilePageJsonLd = {
 
         <!-- Biography -->
         <p
-          class="mt-4 max-w-reading font-publication text-base leading-relaxed text-content/85 sm:text-lg"
+          class="mt-6 max-w-reading font-publication text-base leading-relaxed text-content/85 sm:mt-8 sm:text-lg text-justify"
         >
           {siteConfig.description}
         </p>
 
-        <!-- Current Focus Areas Grid to Balance Layout -->
-        <div class="mt-8 border-t border-border/40 pt-6 space-y-4">
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-accent font-interface">
-            Current Focus Areas
-          </h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
-            {
-              homepageConfig.focusAreas.map((area) => (
-                <div class="space-y-1">
-                  <h3 class="text-sm font-semibold text-content leading-tight">
-                    {area.label}
-                  </h3>
-                  <p class="text-[12.5px] text-muted leading-relaxed font-publication">
-                    {area.description}
-                  </p>
-                </div>
-              ))
-            }
+        <!-- Work Section -->
+        <div class="mt-8">
+          <div
+            class="mb-4 flex items-baseline justify-between gap-x-6 border-b border-border/40 pb-2.5"
+          >
+            <h2
+              id="home-work-heading"
+              class="text-xs font-semibold uppercase tracking-wider text-content font-interface whitespace-nowrap"
+            >
+              Latest Work
+            </h2>
+            <a href="/work" class="font-publication text-[11px] text-[#2563EB] hover:underline"
+              >View all work →</a
+            >
           </div>
+          {
+            latestWork.length > 0 ? (
+              <ol class="space-y-6">
+                {latestWork.map((entry) => (
+                  <li>
+                    <WorkEntryItem entry={entry} mode="compact" />
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <div class="py-8">
+                <EmptyState message="No public work is available yet." />
+              </div>
+            )
+          }
         </div>
       </div>
     </div>
@@ -153,25 +166,25 @@ const profilePageJsonLd = {
       }
     </section>
 
-    <!-- 2. Work Section -->
-    <section aria-labelledby="home-work-heading">
+    <!-- 2. More Work Section -->
+    <section aria-labelledby="home-more-work-heading">
       <div
         class="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-border/40 pb-4 sm:pb-6"
       >
         <h2
-          id="home-work-heading"
+          id="home-more-work-heading"
           class="font-title text-[26px] font-normal tracking-normal text-content sm:text-[38px]"
         >
-          Work
+          More Work
         </h2>
         <a href="/work" class="font-publication text-sm text-[#2563EB] hover:underline sm:text-base"
           >View all work →</a
         >
       </div>
       {
-        latestWork.length > 0 ? (
+        remainingWork.length > 0 ? (
           <ol class="space-y-6">
-            {latestWork.map((entry) => (
+            {remainingWork.map((entry) => (
               <li>
                 <WorkEntryItem entry={entry} mode="compact" />
               </li>
@@ -179,7 +192,7 @@ const profilePageJsonLd = {
           </ol>
         ) : (
           <div class="py-8">
-            <EmptyState message="No public work is available yet." />
+            <EmptyState message="No additional work is available yet." />
           </div>
         )
       }
