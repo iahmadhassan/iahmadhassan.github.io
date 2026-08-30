@@ -15,9 +15,9 @@ function normalizePathname(pathname: string): string {
 }
 ---
 
-<nav aria-label="Primary" class="min-w-0">
+<nav aria-label="Primary" class="w-full">
   <ul
-    class="flex flex-wrap items-center gap-x-3.5 gap-y-1 font-prose text-sm font-light sm:gap-x-7 sm:text-lg"
+    class="flex items-center gap-x-6 md:gap-x-10 overflow-x-auto whitespace-nowrap justify-start md:justify-center font-interface text-[14px] md:text-[15px] font-medium tracking-wide py-0 px-4 md:px-0"
   >
     {
       primaryNavigation.map(({ label, href }) => {
@@ -27,15 +27,15 @@ function normalizePathname(pathname: string): string {
         const ariaCurrent = isCurrentPage ? 'page' : isCurrentLocation ? 'location' : undefined;
 
         return (
-          <li>
+          <li class="relative flex items-center h-full">
             <a
               href={href}
               aria-current={ariaCurrent}
               class:list={[
-                'inline-flex items-center py-1 whitespace-nowrap transition-colors duration-150',
+                'inline-flex items-center py-2.5 md:py-3 whitespace-nowrap transition-colors duration-150 no-underline',
                 isCurrent
-                  ? 'font-medium text-content underline decoration-accent decoration-2 underline-offset-4'
-                  : 'font-normal text-muted no-underline hover:text-accent hover:no-underline',
+                  ? 'text-content font-semibold'
+                  : 'text-muted hover:text-content',
               ]}
             >
               {label}
@@ -46,3 +46,15 @@ function normalizePathname(pathname: string): string {
     }
   </ul>
 </nav>
+
+<style>
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  ul::-webkit-scrollbar {
+    display: none;
+  }
+  /* Hide scrollbar for IE, Edge and Firefox */
+  ul {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+</style>

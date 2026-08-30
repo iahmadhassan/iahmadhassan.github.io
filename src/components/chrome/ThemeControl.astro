@@ -1,40 +1,69 @@
 <div data-theme-control class="shrink-0">
-  <label for="theme-control" class="sr-only">Theme preference</label>
-  <div class="relative inline-flex items-center">
-    <select
-      id="theme-control"
-      data-theme-select
-      class="cursor-pointer appearance-none rounded-xs border border-border/80 bg-surface py-1.5 pr-8 pl-3 font-publication text-xs font-medium text-content shadow-2xs transition-colors hover:border-content focus:border-content focus:outline-none"
-    >
-      <option value="light">Light</option>
-      <option value="dark">Dark</option>
-    </select>
-    <svg
-      class="pointer-events-none absolute right-2.5 size-3.5 text-content/70"
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke-width="2"
-      stroke="currentColor"
-    >
-      <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"></path>
+  <button
+    id="theme-control"
+    data-theme-toggle
+    aria-label="Toggle theme"
+    class="flex size-9 cursor-pointer items-center justify-center rounded-full border border-border/80 bg-surface text-content shadow-2xs transition-colors hover:bg-muted/10 hover:border-content focus:border-content focus:outline-none"
+  >
+    <!-- Sun icon -->
+    <svg class="sun-icon size-5 text-content" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m0 13.5V21M5.197 5.197l1.591 1.591M17.213 17.213l1.591 1.591M3 12h2.25m13.5 0H21M5.197 18.803l1.591-1.591M17.213 6.687l1.591-1.591M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z" />
     </svg>
-  </div>
+    <!-- Moon icon -->
+    <svg class="moon-icon size-5 text-content" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+    </svg>
+  </button>
 </div>
+
+<style>
+  /* SVG visibility styling based on theme */
+  .sun-icon {
+    display: none;
+  }
+  .moon-icon {
+    display: block;
+  }
+
+  :root[data-theme='dark'] .sun-icon {
+    display: block;
+  }
+  :root[data-theme='dark'] .moon-icon {
+    display: none;
+  }
+
+  :root[data-theme='light'] .sun-icon {
+    display: none;
+  }
+  :root[data-theme='light'] .moon-icon {
+    display: block;
+  }
+
+  /* Support when user preference is not explicitly set (falls back to system preferences) */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .sun-icon {
+      display: block;
+    }
+    :root:not([data-theme]) .moon-icon {
+      display: none;
+    }
+  }
+</style>
 
 <script is:inline>
   (() => {
     const root = document.documentElement;
-    const select = document.querySelector('[data-theme-select]');
+    const toggleBtn = document.querySelector('[data-theme-toggle]');
 
-    if (!(select instanceof HTMLSelectElement) || select.dataset.themeControlReady === 'true') {
+    if (!toggleBtn || toggleBtn.dataset.themeControlReady === 'true') {
       return;
     }
 
     const getPreference = () => {
       try {
         const value = localStorage.getItem('theme');
-        return value === 'dark' ? 'dark' : 'light';
+        if (value === 'dark' || value === 'light') return value;
+        return root.dataset.theme === 'dark' ? 'dark' : 'light';
       } catch {
         return root.dataset.theme === 'dark' ? 'dark' : 'light';
       }
@@ -48,10 +77,15 @@
       } catch {}
     };
 
+    // Ensure we trigger active preference
     const initial = getPreference();
-    select.value = initial;
     setPreference(initial);
-    select.dataset.themeControlReady = 'true';
-    select.addEventListener('change', () => setPreference(select.value));
+
+    toggleBtn.dataset.themeControlReady = 'true';
+    toggleBtn.addEventListener('click', () => {
+      const current = getPreference();
+      const next = current === 'dark' ? 'light' : 'dark';
+      setPreference(next);
+    });
   })();
 </script>

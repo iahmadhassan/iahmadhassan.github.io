@@ -2,23 +2,375 @@
 import { siteConfig } from '../../config/site';
 import SiteNav from './SiteNav.astro';
 import ThemeControl from './ThemeControl.astro';
+import { getBuildPublicationInstant } from '../../lib/content/build-time';
+import { getPublicWork, getPublicWriting, getPublicResearch } from '../../lib/content/queries';
+
+const buildInstant = getBuildPublicationInstant();
+const [workEntries, writingEntries, researchEntries] = await Promise.all([
+  getPublicWork(buildInstant),
+  getPublicWriting(buildInstant),
+  getPublicResearch(buildInstant),
+]);
+
+// Map to unified search items
+const searchItems = [
+  ...workEntries.map((entry) => ({
+    type: 'work',
+    id: entry.id,
+    title: entry.data.title,
+    description: entry.data.description,
+    date: entry.data.startedOn ? new Date(entry.data.startedOn).toLocaleDateString('en-US', { year: 'numeric', month: 'short' }) : '',
+    url: `/work/${entry.id}`,
+    image: entry.id === 'argus-vision'
+      ? 'https://xweuy90tpt.ufs.sh/f/rmABj2bAaeTW4U6phz5thjV5qo09seCgEFrz4kAKXL2l3RMO'
+      : `/images/work/${entry.id}/thumbnail.png`,
+  })),
+  ...writingEntries.map((entry) => ({
+    type: 'writing',
+    id: entry.id,
+    title: entry.data.title,
+    description: entry.data.description,
+    date: new Date(entry.data.publishedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short' }),
+    url: `/writing/${entry.id}`,
+    image: entry.data.heroImage?.src || '',
+  })),
+  ...researchEntries.map((entry) => ({
+    type: 'research',
+    id: entry.id,
+    title: entry.data.title,
+    description: entry.data.researchQuestion || entry.data.description || '',
+    date: '',
+    url: `/research/${entry.id}`,
+    image: '',
+  })),
+];
 ---
 
-<header class="w-full border-b border-border/40">
-  <div
-    class="mx-auto flex w-full max-w-[62rem] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-4 sm:px-8 sm:py-8"
-  >
-    <a
-      href="/"
-      aria-label={`${siteConfig.name} home`}
-      class="font-prose text-lg font-light tracking-[-0.015em] whitespace-nowrap text-content no-underline transition-colors hover:text-accent hover:no-underline sm:text-[28px]"
-    >
-      {siteConfig.name}
-    </a>
+<header class="w-full bg-canvas border-b border-border/40">
+  <!-- Top Bar Row -->
+  <div class="w-full px-4 md:px-8 py-4 md:py-6">
+    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-4 w-full">
+      
+      <!-- Left Column (Empty to center the middle item) -->
+      <div></div>
 
-    <div class="flex items-center gap-3 sm:gap-8">
-      <SiteNav currentPathname={Astro.url.pathname} />
-      <ThemeControl />
+      <!-- Center Brand Logo -->
+      <div class="flex flex-col items-center justify-center gap-2">
+        <a href="/" aria-label="Home" class="flex items-center gap-3.5 no-underline group">
+          <img src="/images/logo.png" alt="Ahmad Hassan Logo" class="size-12 md:size-14 rounded-full object-cover group-hover:opacity-85 transition-opacity" />
+          <span class="font-prose text-xl md:text-[28px] font-light tracking-[-0.015em] whitespace-nowrap text-content no-underline group-hover:text-accent transition-colors">
+            {siteConfig.name}
+          </span>
+        </a>
+        <!-- Socials & CV Links -->
+        <div class="flex items-center gap-4 mt-0.5">
+          <a
+            href="https://github.com/Ahmadhassan30"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-muted hover:text-content transition-colors duration-150"
+            title="GitHub"
+          >
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+              <path d="M9 18c-4.51 2-5-2-7-2" />
+            </svg>
+          </a>
+          <a
+            href="https://www.linkedin.com/in/ahmad-hassan3110"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-muted hover:text-content transition-colors duration-150"
+            title="LinkedIn"
+          >
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+              <rect x="2" y="9" width="4" height="12" />
+              <circle cx="4" cy="4" r="2" />
+            </svg>
+          </a>
+          <a
+            href="mailto:iamahmadhassan.dev@gmail.com"
+            class="text-muted hover:text-content transition-colors duration-150"
+            title="Email"
+          >
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="16" x="2" y="4" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+          </a>
+          <a
+            href="/Ahmad_Hassan_CV.pdf"
+            target="_blank"
+            class="text-muted hover:text-content transition-colors duration-150"
+            title="Curriculum Vitae"
+          >
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+              <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+              <path d="M10 9H8" />
+              <path d="M16 13H8" />
+              <path d="M16 17H8" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Column (Search & Theme Switcher) -->
+      <div class="flex items-center gap-2 justify-self-end">
+        <button
+          id="search-trigger"
+          aria-label="Search"
+          class="flex size-9 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-muted/10 hover:text-content transition-colors focus:outline-none"
+        >
+          <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.602 10.602Z" />
+          </svg>
+        </button>
+        <ThemeControl />
+      </div>
+
     </div>
   </div>
+
+  <!-- Divider Line -->
+  <div class="w-full border-t border-border/40"></div>
+
+  <!-- Navigation Row -->
+  <div class="mx-auto w-full max-w-[62rem]">
+    <SiteNav currentPathname={Astro.url.pathname} />
+  </div>
 </header>
+
+<!-- Search Modal Overlay -->
+<div id="search-modal" class="fixed inset-0 z-100 hidden items-start justify-center bg-black/45 backdrop-blur-xs p-4 pt-16 md:pt-24" aria-modal="true" role="dialog">
+  <div class="w-full max-w-[62rem] mx-auto relative flex justify-center h-[calc(100vh-8rem)] px-4">
+    <!-- Search Card -->
+    <div class="relative w-full max-w-lg scale-95 opacity-0 bg-surface border border-border rounded-lg shadow-xl transition-all duration-300 flex flex-col h-[500px] overflow-hidden transform">
+      <!-- Search Input Header -->
+      <div class="flex items-center gap-3 border-b border-border px-4 py-3.5 shrink-0">
+        <svg class="size-5 text-muted shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.602 10.602Z" />
+        </svg>
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Search work, writing, and research..."
+          class="w-full bg-transparent border-0 text-content placeholder-muted focus:outline-none font-interface text-[15px]"
+          autocomplete="off"
+        />
+        <!-- Close Button -->
+        <button id="search-close" aria-label="Close search" class="text-muted hover:text-content size-7 flex items-center justify-center rounded-full hover:bg-muted/10 transition-colors focus:outline-none cursor-pointer">
+          <svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Search Results List -->
+      <div id="search-results" class="flex-1 overflow-y-auto px-4 py-4 space-y-6">
+        <!-- Dynamic results loaded via script -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ searchItems }}>
+  (() => {
+    const searchTrigger = document.getElementById('search-trigger');
+    const searchModal = document.getElementById('search-modal');
+    const searchClose = document.getElementById('search-close');
+    const searchInput = document.getElementById('search-input');
+    const resultsContainer = document.getElementById('search-results');
+
+    if (!searchTrigger || !searchModal || !searchClose || !searchInput || !resultsContainer) return;
+
+    const renderItem = (item) => {
+      const fallbackImage = item.type === 'work'
+        ? `<div class="size-10 rounded-xs bg-muted/20 border border-border/50 shrink-0 flex items-center justify-center text-muted font-bold text-[10px] uppercase font-interface">${item.type}</div>`
+        : item.type === 'writing'
+        ? `<div class="size-10 rounded-xs bg-muted/20 border border-border/50 shrink-0 flex items-center justify-center text-muted font-bold text-[10px] uppercase font-interface">${item.type}</div>`
+        : `<div class="size-10 rounded-xs bg-muted/20 border border-border/50 shrink-0 flex items-center justify-center text-muted font-bold text-[10px] uppercase font-interface">Res</div>`;
+
+      const imgTag = item.image
+        ? `<img src="${item.image}" alt="${item.title}" class="size-10 rounded-xs object-cover border border-border/50 shrink-0" />`
+        : fallbackImage;
+
+      return `
+        <a href="${item.url}" class="flex items-start gap-3.5 p-2 rounded-md hover:bg-muted/10 transition-colors group no-underline">
+          ${imgTag}
+          <div class="flex-1 min-w-0">
+            <h5 class="text-[14px] font-semibold text-content group-hover:text-accent transition-colors leading-snug line-clamp-1">${item.title}</h5>
+            <p class="text-[12px] text-muted leading-normal mt-0.5 line-clamp-1">
+              ${item.description} ${item.date ? `· <time>${item.date}</time>` : ''}
+            </p>
+          </div>
+        </a>
+      `;
+    };
+
+    const updateSearch = () => {
+      const query = searchInput.value.trim().toLowerCase();
+      
+      if (!query) {
+        // Show default popular / recent entries
+        let defaultHtml = `
+          <div class="space-y-3">
+            <h4 class="text-[11px] font-bold text-muted uppercase tracking-wider font-interface px-2">People</h4>
+            <a href="/about" class="flex items-center gap-3 p-2 rounded-md hover:bg-muted/10 transition-colors group no-underline">
+              <img src="/images/logo.png" alt="Ahmad Hassan" class="size-10 rounded-full object-cover border border-border/60 shrink-0" />
+              <div class="flex flex-col">
+                <span class="text-[14px] font-semibold text-content group-hover:text-accent transition-colors leading-tight">Ahmad Hassan</span>
+                <span class="text-[12px] text-muted leading-tight mt-0.5">AI Engineer, software builder, and writer</span>
+              </div>
+            </a>
+          </div>
+        `;
+
+        if (searchItems.length > 0) {
+          defaultHtml += `
+            <div class="space-y-2 pt-2">
+              <h4 class="text-[11px] font-bold text-muted uppercase tracking-wider font-interface px-2">Recent Posts</h4>
+              <div class="space-y-1">
+                ${searchItems.slice(0, 5).map(renderItem).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        resultsContainer.innerHTML = defaultHtml;
+        return;
+      }
+
+      // Filter results
+      const filtered = searchItems.filter(item => 
+        item.title.toLowerCase().includes(query) || 
+        item.description.toLowerCase().includes(query)
+      );
+
+      const matchesPeople = "ahmad hassan".includes(query) || "ai engineer".includes(query) || "writer".includes(query) || "software".includes(query);
+
+      let html = '';
+
+      if (matchesPeople) {
+        html += `
+          <div class="space-y-3">
+            <h4 class="text-[11px] font-bold text-muted uppercase tracking-wider font-interface px-2">People</h4>
+            <a href="/about" class="flex items-center gap-3 p-2 rounded-md hover:bg-muted/10 transition-colors group no-underline">
+              <img src="/images/logo.png" alt="Ahmad Hassan" class="size-10 rounded-full object-cover border border-border/60 shrink-0" />
+              <div class="flex flex-col">
+                <span class="text-[14px] font-semibold text-content group-hover:text-accent transition-colors leading-tight">Ahmad Hassan</span>
+                <span class="text-[12px] text-muted leading-tight mt-0.5">AI Engineer, software builder, and writer</span>
+              </div>
+            </a>
+          </div>
+        `;
+      }
+
+      // Group results by type
+      const workMatches = filtered.filter(item => item.type === 'work');
+      const writingMatches = filtered.filter(item => item.type === 'writing');
+      const researchMatches = filtered.filter(item => item.type === 'research');
+
+      if (workMatches.length > 0) {
+        html += `
+          <div class="space-y-2 pt-2">
+            <h4 class="text-[11px] font-bold text-muted uppercase tracking-wider font-interface px-2">Work</h4>
+            <div class="space-y-1">
+              ${workMatches.map(renderItem).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (writingMatches.length > 0) {
+        html += `
+          <div class="space-y-2 pt-2">
+            <h4 class="text-[11px] font-bold text-muted uppercase tracking-wider font-interface px-2">Writing</h4>
+            <div class="space-y-1">
+              ${writingMatches.map(renderItem).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (researchMatches.length > 0) {
+        html += `
+          <div class="space-y-2 pt-2">
+            <h4 class="text-[11px] font-bold text-muted uppercase tracking-wider font-interface px-2">Research</h4>
+            <div class="space-y-1">
+              ${researchMatches.map(renderItem).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (html === '') {
+        resultsContainer.innerHTML = `
+          <div class="flex flex-col items-center justify-center py-10 text-center">
+            <svg class="size-10 text-muted/60 mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.602 10.602Z" />
+            </svg>
+            <span class="text-[14px] font-medium text-content">No results found for "${query}"</span>
+            <span class="text-[12px] text-muted mt-1">Check spelling or try different keywords</span>
+          </div>
+        `;
+      } else {
+        resultsContainer.innerHTML = html;
+      }
+    };
+
+    const showSearch = () => {
+      searchModal.classList.remove('hidden');
+      searchModal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+      
+      requestAnimationFrame(() => {
+        const dialog = searchModal.querySelector('.relative > .relative');
+        if (dialog) {
+          dialog.classList.remove('scale-95', 'opacity-0');
+          dialog.classList.add('scale-100', 'opacity-100');
+        }
+      });
+
+      setTimeout(() => {
+        searchInput.focus();
+      }, 100);
+
+      updateSearch();
+    };
+
+    const hideSearch = () => {
+      const dialog = searchModal.querySelector('.relative > .relative');
+      if (dialog) {
+        dialog.classList.remove('scale-100', 'opacity-100');
+        dialog.classList.add('scale-95', 'opacity-0');
+      }
+
+      setTimeout(() => {
+        searchModal.classList.remove('flex');
+        searchModal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+        searchInput.value = '';
+      }, 300);
+    };
+
+    searchTrigger.addEventListener('click', showSearch);
+    searchClose.addEventListener('click', hideSearch);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !searchModal.classList.contains('hidden')) {
+        hideSearch();
+      }
+    });
+
+    searchModal.addEventListener('click', (e) => {
+      const dialogCard = searchModal.querySelector('.relative > .relative');
+      if (dialogCard && !dialogCard.contains(e.target) && e.target !== searchTrigger) {
+        hideSearch();
+      }
+    });
+
+    searchInput.addEventListener('input', updateSearch);
+  })();
+</script>

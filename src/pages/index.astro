@@ -37,29 +37,82 @@ const profilePageJsonLd = {
 ---
 
 <BaseLayout title={title} description={description} structuredData={profilePageJsonLd}>
-  <section class="mx-auto w-full max-w-editorial px-4 py-10 sm:px-8 sm:py-20 lg:pt-10 lg:pb-24">
-    <div
-      class="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)] md:gap-14 lg:gap-20"
-    >
-      <div class="min-w-0 md:self-end">
-        <p
-          class="max-w-reading text-xs leading-[1.3] font-normal tracking-wider text-accent uppercase sm:text-[clamp(1rem,2vw,1.25rem)]"
+  <section class="mx-auto w-full max-w-editorial px-4 py-10 sm:px-8 sm:py-20 lg:pt-16 lg:pb-20">
+    <div class="grid grid-cols-1 items-start gap-10 md:grid-cols-[200px_1fr] md:gap-16">
+      <!-- Left Column: Portrait & Profile Metadata -->
+      <div class="flex flex-col items-center text-center md:items-stretch md:text-left">
+        <!-- Sharp Editorial Portrait -->
+        <div class="w-[200px] overflow-hidden rounded-xs border border-border bg-surface shadow-xs">
+          <EditorialImage
+            image={homepageConfig.portrait}
+            loading="eager"
+            fetchPriority="high"
+            class="h-auto w-full object-cover"
+          />
+        </div>
+
+        <!-- Structured Metadata Directory -->
+        <div
+          class="mt-6 w-full space-y-4 border-t border-border/40 pt-5 text-left font-publication text-xs text-muted"
         >
-          {siteConfig.role}
-        </p>
+          <div>
+            <span class="block text-[10px] font-semibold tracking-wider text-accent uppercase"
+              >Research Focus</span
+            >
+            <span class="mt-0.5 block font-normal text-content/90">{siteConfig.role}</span>
+          </div>
+          <div>
+            <span class="block text-[10px] font-semibold tracking-wider text-accent uppercase"
+              >Affiliation & Location</span
+            >
+            <span class="mt-0.5 block font-normal text-content/90">{siteConfig.location}</span>
+          </div>
+          <div>
+            <span class="block text-[10px] font-semibold tracking-wider text-accent uppercase"
+              >Timezone</span
+            >
+            <span class="mt-0.5 block font-normal text-content/90">{siteConfig.timeZone}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Statement & Biography -->
+      <div class="flex flex-col justify-start pt-1">
+        <!-- Research Statement in Serif (Accent Blue) -->
         <h1
-          class="mt-4 max-w-reading font-prose text-[24px] leading-[1.3] font-light tracking-[-0.015em] text-balance text-content sm:mt-7 sm:text-[clamp(1.75rem,3.5vw,2.125rem)]"
+          class="font-title text-[28px] leading-[1.3] font-normal tracking-tight text-balance text-accent sm:text-[36px]"
         >
           {siteConfig.brandStatement}
         </h1>
-      </div>
 
-      <EditorialImage
-        image={homepageConfig.portrait}
-        loading="eager"
-        fetchPriority="high"
-        class="h-auto w-full max-w-[16rem] justify-self-center sm:max-w-[22rem] md:justify-self-end"
-      />
+        <!-- Biography -->
+        <p
+          class="mt-4 max-w-reading font-publication text-base leading-relaxed text-content/85 sm:text-lg"
+        >
+          {siteConfig.description}
+        </p>
+
+        <!-- Current Focus Areas Grid to Balance Layout -->
+        <div class="mt-8 border-t border-border/40 pt-6 space-y-4">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-accent font-interface">
+            Current Focus Areas
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+            {
+              homepageConfig.focusAreas.map((area) => (
+                <div class="space-y-1">
+                  <h3 class="text-sm font-semibold text-content leading-tight">
+                    {area.label}
+                  </h3>
+                  <p class="text-[12.5px] text-muted leading-relaxed font-publication">
+                    {area.description}
+                  </p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
