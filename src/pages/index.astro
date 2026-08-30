@@ -39,12 +39,12 @@ const profilePageJsonLd = {
 ---
 
 <BaseLayout title={title} description={description} structuredData={profilePageJsonLd}>
-  <section class="mx-auto w-full max-w-editorial px-4 py-10 sm:px-8 sm:py-20 lg:pt-16 lg:pb-20">
-    <div class="grid grid-cols-1 items-start gap-10 md:grid-cols-[200px_1fr] md:gap-10">
+  <section class="mx-auto w-full max-w-editorial px-4 py-8 sm:px-8 sm:py-16 lg:pt-16 lg:pb-20">
+    <div class="grid grid-cols-[140px_1fr] items-start gap-5 sm:grid-cols-[170px_1fr] sm:gap-8 md:grid-cols-[200px_1fr] md:gap-10">
       <!-- Left Column: Portrait & Profile Metadata -->
-      <div class="flex flex-col items-center text-center md:items-stretch md:text-left">
+      <div class="flex flex-col items-start text-left">
         <!-- Sharp Editorial Portrait -->
-        <div class="w-[200px] overflow-hidden rounded-xs border border-border bg-surface shadow-xs">
+        <div class="w-full overflow-hidden rounded-xs border border-border bg-surface shadow-xs">
           <EditorialImage
             image={homepageConfig.portrait}
             loading="eager"
@@ -55,41 +55,41 @@ const profilePageJsonLd = {
 
         <!-- Structured Metadata Directory -->
         <div
-          class="mt-6 w-full space-y-4 border-t border-border/40 pt-5 text-left font-publication text-xs text-muted"
+          class="mt-4 w-full space-y-3 border-t border-border/40 pt-4 text-left font-publication text-xs text-muted"
         >
           <div>
-            <span class="block text-[10px] font-semibold tracking-wider text-accent uppercase"
+            <span class="block text-[9px] sm:text-[10px] font-semibold tracking-wider text-accent uppercase"
               >Research Focus</span
             >
-            <span class="mt-0.5 block font-normal text-content/90">{siteConfig.role}</span>
+            <span class="mt-0.5 block text-[11px] sm:text-xs font-normal text-content/90">{siteConfig.role}</span>
           </div>
           <div>
-            <span class="block text-[10px] font-semibold tracking-wider text-accent uppercase"
+            <span class="block text-[9px] sm:text-[10px] font-semibold tracking-wider text-accent uppercase"
               >Affiliation & Location</span
             >
-            <span class="mt-0.5 block font-normal text-content/90">{siteConfig.location}</span>
+            <span class="mt-0.5 block text-[11px] sm:text-xs font-normal text-content/90">{siteConfig.location}</span>
           </div>
           <div>
-            <span class="block text-[10px] font-semibold tracking-wider text-accent uppercase"
+            <span class="block text-[9px] sm:text-[10px] font-semibold tracking-wider text-accent uppercase"
               >Timezone</span
             >
-            <span class="mt-0.5 block font-normal text-content/90">{siteConfig.timeZone}</span>
+            <span class="mt-0.5 block text-[11px] sm:text-xs font-normal text-content/90">{siteConfig.timeZone}</span>
           </div>
         </div>
       </div>
 
       <!-- Right Column: Statement & Biography -->
-      <div class="flex flex-col justify-start pt-1">
+      <div class="flex flex-col justify-start pt-0.5">
         <!-- Research Statement in Serif (Accent Blue) -->
         <h1
-          class="font-title text-[28px] leading-[1.3] font-normal tracking-tight text-balance text-accent sm:text-[36px]"
+          class="font-title text-[20px] leading-[1.3] font-normal tracking-tight text-balance text-accent sm:text-[28px] md:text-[36px]"
         >
           {siteConfig.brandStatement}
         </h1>
 
         <!-- Biography -->
         <p
-          class="mt-6 max-w-reading font-publication text-base leading-relaxed text-content/85 sm:mt-8 sm:text-lg text-justify"
+          class="mt-4 max-w-reading font-publication text-[13px] leading-relaxed text-content/85 sm:mt-6 sm:text-base md:text-lg text-justify"
         >
           {siteConfig.description}
         </p>
@@ -114,15 +114,15 @@ const profilePageJsonLd = {
               latestWork.map((entry) => {
                 const chronology = formatCalendarRange(entry.data.startedOn, entry.data.completedOn);
                 return (
-                  <article class="flex items-start justify-between gap-6 py-4">
-                    <!-- Left Side: Title, Description, Meta -->
-                    <div class="flex-1 min-w-0 space-y-2">
-                      <h3 class="font-title text-[21px] leading-[27px] font-normal tracking-normal text-accent sm:text-[25px] sm:leading-[31px]">
+                  <article class="flex items-start justify-between gap-3 sm:gap-4 md:gap-6 py-3 sm:py-4">
+                    <!-- Left Side: Title, Description -->
+                    <div class="flex-1 min-w-0 space-y-1.5 sm:space-y-2">
+                      <h3 class="font-title text-[15px] leading-[21px] font-normal tracking-normal text-accent sm:text-[19px] sm:leading-[25px] md:text-[25px] md:leading-[31px]">
                         <a href={`/work/${entry.id}`} class="text-accent no-underline transition-opacity hover:opacity-85">
                           {entry.data.title}
                         </a>
                       </h3>
-                      <p class="font-publication text-[14.5px] leading-relaxed text-content sm:text-[16px]">
+                      <p class="font-publication text-[12px] leading-relaxed text-content sm:text-[14.5px] md:text-[16px]">
                         {entry.data.description}
                       </p>
                     </div>
@@ -130,7 +130,7 @@ const profilePageJsonLd = {
                     <!-- Right Side: Wide Landscape Thumbnail Image -->
                     <a
                       href={`/work/${entry.id}`}
-                      class="relative w-[120px] sm:w-[150px] aspect-[16/10] shrink-0 overflow-hidden rounded-xs border border-border/60 bg-surface shadow-xs transition-transform duration-200 hover:scale-102"
+                      class="relative w-[75px] sm:w-[100px] md:w-[150px] aspect-[16/10] shrink-0 overflow-hidden rounded-xs border border-border/60 bg-surface shadow-xs transition-transform duration-200 hover:scale-102"
                     >
                       <img
                         src={entry.id === 'argus-vision'
@@ -215,15 +215,15 @@ const profilePageJsonLd = {
               const chronology = formatCalendarRange(entry.data.startedOn, entry.data.completedOn);
               return (
                 <li>
-                  <article class="flex items-start justify-between gap-6 py-4 border-b border-border/40 last:border-b-0">
-                    <!-- Left Side: Title, Description, Meta -->
-                    <div class="flex-1 min-w-0 space-y-2">
-                      <h3 class="font-title text-[21px] leading-[27px] font-normal tracking-normal text-accent sm:text-[25px] sm:leading-[31px]">
+                  <article class="flex items-start justify-between gap-3 sm:gap-5 md:gap-6 py-3 sm:py-4 border-b border-border/40 last:border-b-0">
+                    <!-- Left Side: Title, Description -->
+                    <div class="flex-1 min-w-0 space-y-1.5 sm:space-y-2">
+                      <h3 class="font-title text-[17px] leading-[23px] font-normal tracking-normal text-accent sm:text-[22px] sm:leading-[28px] md:text-[25px] md:leading-[31px]">
                         <a href={`/work/${entry.id}`} class="text-accent no-underline transition-opacity hover:opacity-85">
                           {entry.data.title}
                         </a>
                       </h3>
-                      <p class="font-publication text-[14.5px] leading-relaxed text-content sm:text-[16px]">
+                      <p class="font-publication text-[12.5px] leading-relaxed text-content sm:text-[14.5px] md:text-[16px]">
                         {entry.data.description}
                       </p>
                     </div>
@@ -231,7 +231,7 @@ const profilePageJsonLd = {
                     <!-- Right Side: Wide Landscape Thumbnail Image -->
                     <a
                       href={`/work/${entry.id}`}
-                      class="relative w-[120px] sm:w-[150px] aspect-[16/10] shrink-0 overflow-hidden rounded-xs border border-border/60 bg-surface shadow-xs transition-transform duration-200 hover:scale-102"
+                      class="relative w-[90px] sm:w-[130px] md:w-[150px] aspect-[16/10] shrink-0 overflow-hidden rounded-xs border border-border/60 bg-surface shadow-xs transition-transform duration-200 hover:scale-102"
                     >
                       <img
                         src={entry.id === 'argus-vision'
