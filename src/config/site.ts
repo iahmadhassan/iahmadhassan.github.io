@@ -7,6 +7,6 @@ export const siteConfig = {
     'I engineer multi-agent systems and write about their architecture, failure modes, and optimization.',
   description:
     'AI engineer and software builder working across intelligent systems, applied research, and developer tools.',
-  affiliation: 'BS Computer Science Candidate, UMT (2027)',
+  affiliation: 'Final-year BS CS, UMT (2027)',
   currently: 'building Argus-LEAF · AWS AI & ML Scholar 2026',
 } as const;
