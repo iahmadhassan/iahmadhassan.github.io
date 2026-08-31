@@ -8,5 +8,5 @@ export const siteConfig = {
   description:
     'AI engineer and software builder working across intelligent systems, applied research, and developer tools.',
   affiliation: 'Final-year BS CS, UMT (2027)',
-  currently: 'building Argus-LEAF · AWS AI & ML Scholar 2026',
+  currently: 'Undergraduate Researcher',
 } as const;
