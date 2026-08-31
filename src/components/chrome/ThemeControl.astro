@@ -78,6 +78,20 @@ const { id = 'theme-control' } = Astro.props;
       display: none;
     }
   }
+
+  /* Global View Transition styles for circular clip expansion */
+  :global(::view-transition-old(root)),
+  :global(::view-transition-new(root)) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  :global(::view-transition-old(root)) {
+    z-index: 1;
+  }
+  :global(::view-transition-new(root)) {
+    z-index: 9999;
+  }
 </style>
 
 <script is:inline>
@@ -112,10 +126,54 @@ const { id = 'theme-control' } = Astro.props;
         return;
       }
       toggleBtn.dataset.themeControlReady = 'true';
-      toggleBtn.addEventListener('click', () => {
+      toggleBtn.addEventListener('click', (e) => {
         const current = getPreference();
         const next = current === 'dark' ? 'light' : 'dark';
-        setPreference(next);
+
+        // Check if View Transition API is supported and if user prefers reduced motion
+        const isTransitionSupported =
+          document.startViewTransition &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (!isTransitionSupported) {
+          setPreference(next);
+          return;
+        }
+
+        // Get coordinates from the click event or default to button center
+        const rect = toggleBtn.getBoundingClientRect();
+        const x = e.clientX ?? rect.left + rect.width / 2;
+        const y = e.clientY ?? rect.top + rect.height / 2;
+
+        // Compute radius of the circle that covers the entire screen
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y),
+        );
+
+        // Start transition
+        const transition = document.startViewTransition(() => {
+          setPreference(next);
+        });
+
+        transition.ready.then(() => {
+          const clipPath = [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ];
+
+          // Animate the root element
+          document.documentElement.animate(
+            {
+              clipPath: clipPath,
+            },
+            {
+              duration: 400,
+              easing: 'ease-in-out',
+              pseudoElement: '::view-transition-new(root)',
+            },
+          );
+        });
       });
     });
   })();
