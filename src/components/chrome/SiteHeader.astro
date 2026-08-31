@@ -86,6 +86,31 @@ const searchItems = [
         </a>
       </div>
 
+      <!-- Right Column (Search & Theme Switcher) -->
+      <div class="col-span-1 flex items-center gap-1.5 justify-self-end sm:col-start-3 sm:gap-2">
+        <button
+          id="search-trigger"
+          aria-label="Search"
+          class="flex size-9 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-muted/10 hover:text-content focus:outline-none"
+        >
+          <svg
+            class="size-5"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.602 10.602Z"
+            ></path>
+          </svg>
+        </button>
+        <ThemeControl />
+      </div>
+
       <!-- Socials & CV Links (Second row on mobile, below brand on desktop) -->
       <div
         class="col-span-2 mt-1 flex items-center justify-center gap-4 sm:col-span-1 sm:col-start-2 sm:mt-0.5"
@@ -174,31 +199,6 @@ const searchItems = [
             <path d="M16 17H8"></path>
           </svg>
         </a>
-      </div>
-
-      <!-- Right Column (Search & Theme Switcher) -->
-      <div class="col-span-1 flex items-center gap-1.5 justify-self-end sm:col-start-3 sm:gap-2">
-        <button
-          id="search-trigger"
-          aria-label="Search"
-          class="flex size-9 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-muted/10 hover:text-content focus:outline-none"
-        >
-          <svg
-            class="size-5"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.602 10.602Z"
-            ></path>
-          </svg>
-        </button>
-        <ThemeControl />
       </div>
     </div>
   </div>
