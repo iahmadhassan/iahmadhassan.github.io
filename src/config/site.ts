@@ -3,8 +3,7 @@ export const siteConfig = {
   location: 'Lahore, Pakistan',
   timeZone: 'Asia/Karachi',
   role: 'AI systems, Quantum computing & bio-computing',
-  brandStatement:
-    'I engineer multi-agent systems and write about their architecture, failure modes, and optimization.',
+  brandStatement: 'I build intelligent systems and write about how they work, fail, and improve.',
   description:
     'AI engineer and software builder working across intelligent systems, applied research, and developer tools.',
   affiliation: 'Final-year BS CS, UMT (2027)',
