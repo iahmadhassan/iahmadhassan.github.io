@@ -140,10 +140,10 @@ const { id = 'theme-control' } = Astro.props;
           return;
         }
 
-        // Get coordinates from the click event or default to button center
+        // Get coordinates from the button center (robust on mobile touch/clicks)
         const rect = toggleBtn.getBoundingClientRect();
-        const x = e.clientX ?? rect.left + rect.width / 2;
-        const y = e.clientY ?? rect.top + rect.height / 2;
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
 
         // Compute radius of the circle that covers the entire screen
         const endRadius = Math.hypot(
