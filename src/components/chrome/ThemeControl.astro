@@ -1,6 +1,14 @@
+---
+interface Props {
+  id?: string;
+}
+
+const { id = 'theme-control' } = Astro.props;
+---
+
 <div data-theme-control class="shrink-0">
   <button
-    id="theme-control"
+    id={id}
     data-theme-toggle
     aria-label="Toggle theme"
     class="flex size-9 cursor-pointer items-center justify-center rounded-full border border-border/80 bg-surface text-content shadow-2xs transition-colors hover:border-content hover:bg-muted/10 focus:border-content focus:outline-none"
@@ -75,11 +83,7 @@
 <script is:inline>
   (() => {
     const root = document.documentElement;
-    const toggleBtn = document.querySelector('[data-theme-toggle]');
-
-    if (!toggleBtn || toggleBtn.dataset.themeControlReady === 'true') {
-      return;
-    }
+    const toggleBtns = document.querySelectorAll('[data-theme-toggle]');
 
     const getPreference = () => {
       try {
@@ -103,11 +107,16 @@
     const initial = getPreference();
     setPreference(initial);
 
-    toggleBtn.dataset.themeControlReady = 'true';
-    toggleBtn.addEventListener('click', () => {
-      const current = getPreference();
-      const next = current === 'dark' ? 'light' : 'dark';
-      setPreference(next);
+    toggleBtns.forEach((toggleBtn) => {
+      if (toggleBtn.dataset.themeControlReady === 'true') {
+        return;
+      }
+      toggleBtn.dataset.themeControlReady = 'true';
+      toggleBtn.addEventListener('click', () => {
+        const current = getPreference();
+        const next = current === 'dark' ? 'light' : 'dark';
+        setPreference(next);
+      });
     });
   })();
 </script>
