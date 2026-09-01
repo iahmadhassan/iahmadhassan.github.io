@@ -79,6 +79,16 @@ const { id = 'theme-control' } = Astro.props;
     }
   }
 
+  /* Keyframe animation for circular theme reveal originating from toggle button */
+  @keyframes theme-reveal {
+    from {
+      clip-path: circle(0px at var(--theme-x, 50%) var(--theme-y, 50%));
+    }
+    to {
+      clip-path: circle(var(--theme-r, 100vmax) at var(--theme-x, 50%) var(--theme-y, 50%));
+    }
+  }
+
   /* Global View Transition styles for circular clip expansion */
   :global(::view-transition-old(root)),
   :global(::view-transition-new(root)) {
@@ -89,15 +99,16 @@ const { id = 'theme-control' } = Astro.props;
   :global(::view-transition-old(root)) {
     z-index: 1;
   }
+
   :global(::view-transition-new(root)) {
     z-index: 9999;
+    animation: theme-reveal 400ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
   }
 </style>
 
 <script is:inline>
   (() => {
     const root = document.documentElement;
-    const toggleBtns = document.querySelectorAll('[data-theme-toggle]');
 
     const getPreference = () => {
       try {
@@ -121,60 +132,73 @@ const { id = 'theme-control' } = Astro.props;
     const initial = getPreference();
     setPreference(initial);
 
-    toggleBtns.forEach((toggleBtn) => {
-      if (toggleBtn.dataset.themeControlReady === 'true') {
-        return;
-      }
-      toggleBtn.dataset.themeControlReady = 'true';
-      toggleBtn.addEventListener('click', (e) => {
-        const current = getPreference();
-        const next = current === 'dark' ? 'light' : 'dark';
+    const initThemeControls = () => {
+      const toggleBtns = document.querySelectorAll('[data-theme-toggle]');
 
-        // Check if View Transition API is supported and if user prefers reduced motion
-        const isTransitionSupported =
-          document.startViewTransition &&
-          !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        if (!isTransitionSupported) {
-          setPreference(next);
+      toggleBtns.forEach((toggleBtn) => {
+        if (toggleBtn.dataset.themeControlReady === 'true') {
           return;
         }
+        toggleBtn.dataset.themeControlReady = 'true';
+        toggleBtn.addEventListener('click', () => {
+          const current = getPreference();
+          const next = current === 'dark' ? 'light' : 'dark';
 
-        // Get coordinates from the button center (robust on mobile touch/clicks)
-        const rect = toggleBtn.getBoundingClientRect();
-        const x = rect.left + rect.width / 2;
-        const y = rect.top + rect.height / 2;
+          // Check if View Transition API is supported and if user prefers reduced motion
+          const isTransitionSupported =
+            document.startViewTransition &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // Compute radius of the circle that covers the entire screen
-        const endRadius = Math.hypot(
-          Math.max(x, window.innerWidth - x),
-          Math.max(y, window.innerHeight - y),
-        );
+          if (!isTransitionSupported) {
+            setPreference(next);
+            return;
+          }
 
-        // Start transition
-        const transition = document.startViewTransition(() => {
-          setPreference(next);
-        });
+          // Get coordinates from the button center (robust on desktop & mobile)
+          const rect = toggleBtn.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
 
-        transition.ready.then(() => {
-          const clipPath = [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${endRadius}px at ${x}px ${y}px)`,
-          ];
-
-          // Animate the root element
-          document.documentElement.animate(
-            {
-              clipPath: clipPath,
-            },
-            {
-              duration: 400,
-              easing: 'ease-in-out',
-              pseudoElement: '::view-transition-new(root)',
-            },
+          // Compute radius of the circle that covers the entire screen
+          const endRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y),
           );
+
+          // Set CSS custom variables on root for cross-browser CSS keyframes (Safari / WebKit / Firefox / Chrome)
+          root.style.setProperty('--theme-x', `${x}px`);
+          root.style.setProperty('--theme-y', `${y}px`);
+          root.style.setProperty('--theme-r', `${endRadius}px`);
+
+          // Start view transition
+          const transition = document.startViewTransition(() => {
+            setPreference(next);
+          });
+
+          // Optional Web Animations API trigger for browsers supporting JS pseudoElement target
+          if (transition && transition.ready) {
+            transition.ready.then(() => {
+              try {
+                const clipPath = [
+                  `circle(0px at ${x}px ${y}px)`,
+                  `circle(${endRadius}px at ${x}px ${y}px)`,
+                ];
+
+                root.animate(
+                  { clipPath },
+                  {
+                    duration: 400,
+                    easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+                    pseudoElement: '::view-transition-new(root)',
+                  },
+                );
+              } catch {}
+            });
+          }
         });
       });
-    });
+    };
+
+    initThemeControls();
   })();
 </script>
