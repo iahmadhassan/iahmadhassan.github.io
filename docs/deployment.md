@@ -89,3 +89,14 @@ host is selected.
 - 404 noindex
 - no `portfolio.invalid` output
 - no localhost output
+
+## GitHub Pages
+
+This repository deploys through GitHub Actions. The `Deploy to GitHub Pages` workflow runs the
+production release check with `SITE_URL=https://iahmadhassan.github.io`, then publishes the generated
+`dist/` artifact with the official Pages actions. In the repository's **Settings → Pages**, set the
+build and deployment source to **GitHub Actions**. Do not select branch-root/Jekyll publishing; the
+repository contains Astro source rather than a prebuilt website.
+
+The `iahmadhassan.github.io` user-site repository is served from the domain root, so the site's
+root-relative links and asset paths remain valid without an Astro `base` prefix.
