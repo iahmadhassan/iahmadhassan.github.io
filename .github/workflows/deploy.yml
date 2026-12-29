@@ -14,6 +14,9 @@ concurrency:
 
 jobs:
   build:
+    # Only the user-site repository has GitHub Pages. Elsewhere this job, and the deploy job
+    # that needs it, are skipped.
+    if: github.repository == 'iahmadhassan/iahmadhassan.github.io'
     runs-on: ubuntu-latest
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
